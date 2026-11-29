@@ -29,6 +29,7 @@ import {
 } from "@/lib/memory";
 import type { FrameLandmarks } from "@/lib/landmarks";
 import { DEFAULT_MODEL, naiveSentence } from "@/lib/sentence";
+import { ModeNav } from "./mode-nav";
 import { PersonalizeSheet } from "./personalize";
 import { Slider } from "./slider";
 import { Switch } from "./switch";
@@ -612,6 +613,7 @@ export default function Home() {
   return (
     <div className="shell">
       <header className="topbar">
+        <ModeNav />
         <div className="topbar-right">
           <span className={`health ${health?.ok ? "ok" : health ? "bad" : "wait"}`} title={health?.checkpoint}>
             <i className="health-dot" />

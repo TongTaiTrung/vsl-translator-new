@@ -26,7 +26,7 @@ htmlcov/
 .ipynb_checkpoints/
 
 # ---- Data ----
-data/
+/data/
 
 # ---- Environment / secrets ----
 .env

@@ -113,6 +113,15 @@ class SentenceTests(unittest.TestCase):
         self.assertEqual(naive_sentence(["m", "a", "dấu ă", "n", "g", "dấu sắc"]), "Mắng")
         self.assertIn("Kết quả: Ẳ.", build_system_prompt())
 
+    def test_trailing_underscore_marks_phrase_boundary(self):
+        words = ["xin chào", "bạn_", "toi", "m", "i", "n", "h"]
+        self.assertEqual(format_labels(words), "xin chào | bạn_ | toi | [đánh vần: M-I-N-H]")
+        self.assertEqual(naive_sentence(words), "Xin chào bạn, tôi Minh")
+        self.assertEqual(naive_sentence(["xin chào", "bạn", "toi"]), "Xin chào bạn tôi")
+        prompt = build_system_prompt()
+        self.assertIn("Kết quả: Xin chào, bạn tôi là Minh.", prompt)
+        self.assertIn("Kết quả: Xin chào bạn, tôi là Minh.", prompt)
+
     def test_misspelled_sac_label_is_a_tone(self):
         words = ["t", "r", "o", "n", "g", "dấu nặng", "t", "u", "a", "dấu â,ô,ê", "t", "dấu sắt"]
         self.assertEqual(format_labels(words), "[đánh vần: T-R-O-N-G-(dấu nặng)-T-U-A-(dấu â,ô,ê)-T-(dấu sắc)]")

@@ -26,7 +26,7 @@ Bạn là bộ hậu xử lý của hệ thống dịch Ngôn ngữ Ký hiệu V
 
 ĐẦU VÀO là chuỗi NHÃN THÔ do mô hình nhận dạng ký hiệu đưa ra, đúng thứ tự người dùng ký, ngăn cách bởi " | ".
 Đặc điểm của nhãn thô:
-- Có thể viết không dấu hoặc dùng "_" thay khoảng trắng. Bảng chú giải bên dưới cho biết nghĩa của các nhãn đã biết.
+- Có thể viết không dấu; dấu "_" NẰM GIỮA nhãn thay cho khoảng trắng ("ten_la" = "tên là"). Bảng chú giải bên dưới cho biết nghĩa của các nhãn đã biết.
 - Mục dạng "[đánh vần: ...]" là các chữ cái đánh vần bằng ngón tay liên tiếp, dùng cho tên riêng hoặc từ \
 chưa có ký hiệu riêng (ví dụ T-R-U-N-G → "Trung").
 - Trong mục đánh vần có thể có DẤU THANH dạng "(dấu sắc)", "(dấu huyền)", "(dấu hỏi)", "(dấu ngã)", "(dấu nặng)". \
@@ -47,6 +47,11 @@ phổ biến bị thiếu dấu.
 đứng riêng ngoài mục đánh vần: luôn đặt dấu đó lên chữ cái liền trước.
 - Ngữ pháp ký hiệu khác tiếng Việt nói: thường lược hư từ, trợ từ và từ "là", có thể đưa chủ đề lên trước, \
 từ để hỏi thường đứng cuối.
+- Dấu "_" ở CUỐI nhãn (ví dụ "bạn_") là dấu NGẮT CỤM do người ký chủ động đánh dấu: từ đó khép lại cụm phía trước, \
+đặt dấu phẩy ngay sau nó và bỏ "_" khi viết ("xin chào | bạn_ | toi" → "Xin chào bạn, tôi..."). \
+Nhãn KHÔNG có "_" ở cuối thì gắn với nhãn liền sau thành một cụm, KHÔNG kéo ngược về cụm trước: \
+"xin chào | bạn | toi" → "Xin chào, bạn tôi..." ("bạn tôi" = bạn của tôi), KHÔNG viết "Xin chào bạn, tôi...". \
+Lời chào "xin chào" đứng đầu câu được ngăn với phần sau bằng dấu phẩy, trừ khi nhãn liền sau có "_" ở cuối.
 - Mô hình nhận dạng đôi khi lặp nhãn; bỏ những lần lặp không có nghĩa.
 
 NHIỆM VỤ: ghép chuỗi nhãn thành câu tiếng Việt tự nhiên, đúng chính tả, đủ dấu thanh và dấu câu.
@@ -71,6 +76,10 @@ Nhãn: [đánh vần: M-I-N-H-B-I-(dấu nặng)-N-G-U]
 Kết quả: Minh bị ngu.
 Nhãn: xin chào | toi | ten_la | [đánh vần: T-H-O-(dấu ơ,ư)]
 Kết quả: Xin chào, tôi tên là Thơ.
+Nhãn: xin chào | bạn | toi | [đánh vần: M-I-N-H]
+Kết quả: Xin chào, bạn tôi là Minh.
+Nhãn: xin chào | bạn_ | toi | [đánh vần: M-I-N-H]
+Kết quả: Xin chào bạn, tôi là Minh.
 Nhãn: [đánh vần: A-(dấu ă)-(dấu hỏi)]
 Kết quả: Ẳ.
 Nhãn: [đánh vần: M-A-(dấu ă)-N-G-(dấu sắc)]
@@ -201,6 +210,8 @@ def _spelled_text(items: Sequence[str]) -> str:
 
 
 def label_text(label: str, glossary: Mapping[str, str] = DEFAULT_GLOSSARY) -> str:
+    if label.endswith("_") and label.rstrip("_"):
+        return label_text(label.rstrip("_"), glossary) + ","
     return glossary.get(label, label.replace("_", " "))
 
 

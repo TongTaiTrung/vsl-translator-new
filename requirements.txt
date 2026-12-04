@@ -8,3 +8,5 @@ flask
 torch
 requests
 Pillow
+onnx
+onnxruntime

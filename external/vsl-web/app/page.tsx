@@ -2,6 +2,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_OPTIONS,
@@ -612,6 +613,7 @@ export default function Home() {
   return (
     <div className="shell">
       <header className="topbar">
+        <Link className="nav-pill" href="/nguoc">Văn bản / giọng nói → Kí hiệu</Link>
         <div className="topbar-right">
           <span className={`health ${health?.ok ? "ok" : health ? "bad" : "wait"}`} title={health?.checkpoint}>
             <i className="health-dot" />

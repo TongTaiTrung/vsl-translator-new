@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toán học pipeline VSL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical reference read by the project's own engineers, calm and exact
+   IDEA a control-room logbook of the signal path: every stage is a station with its exact shape
+   PICTURE the signal rail at the top, landmarks to word, each station showing its tensor shape
+   COLOUR steel panel #d5dbe0, black ink, white, alarm red #e8251a for the findings that change behaviour
+   TYPE Inter Tight 600 for titles and numerals, Inter for text, MathJax SVG for formulas
+   LAYOUT title and conclusion over the full-width rail; then one reading column of 780px with definitions, propositions and proofs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#e9ecef);--muted:light-dark(#4b5560,#a3adb7);--panel:light-dark(#d5dbe0,#262b30);--panel2:light-dark(#eef1f3,#1e2226);--line:light-dark(#b9c2ca,#3a4148);--red:light-dark(#d01e12,#ff5a4c);--code:light-dark(#f2f4f6,#20252a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 14px}
+h2{font-size:clamp(24px,3.2vw,32px);margin:56px 0 14px;padding-top:14px;border-top:3px solid var(--ink)}
+h3{font-size:19px;margin:30px 0 8px}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--panel)}
+.top .inner{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;max-width:900px;margin:0 0 8px}
+.lead b{color:var(--red)}
+.src{color:var(--muted);font-size:14px;margin:0 0 22px}
+.rail{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:10px}
+.rail li{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 12px 10px}
+.rail .k{font-size:13px;color:var(--muted);display:block}
+.rail .n{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:21px;line-height:1.15;display:block;margin:2px 0 4px;white-space:nowrap}
+.rail .d{font-size:13.5px;display:block;line-height:1.35}
+.rail li.hot{border-color:var(--red)}
+.rail li.hot .n{color:var(--red)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:22px 0 0;font-size:14px}
+.toc a{text-decoration:none;border-bottom:1px solid var(--line);padding:4px 0}
+.toc a:hover{border-color:var(--ink)}
+main{max-width:820px;margin:0 auto;padding:8px max(4vw,16px) 80px}
+p{margin:10px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.box{margin:16px 0;padding:14px 16px;border-radius:6px}
+.box>.t{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;display:block;margin-bottom:4px}
+.def{background:var(--panel2);border:1px solid var(--line)}
+.thm{border:1px solid var(--ink)}
+.thm.hot{border-color:var(--red)}
+.thm.hot>.t{color:var(--red)}
+.hyp{border:1px dashed var(--line)}
+.prf{margin:6px 0 18px;padding:0 0 0 16px;border-left:1px solid var(--line)}
+.prf>.t{font-style:italic;font-weight:500}
+.prf::after{content:"∎";display:block;text-align:right;font-size:18px;line-height:1}
+.rem{color:var(--muted);font-size:15.5px}
+.rem b{color:var(--ink)}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important;padding:2px 0}
+mjx-container:not([display="true"]) svg{max-width:100%}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+.foot{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:56px;padding-top:14px}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 5px}.rail .n{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="inner">
+<h1>Từ landmarks đến nhãn: toàn bộ phép biến đổi và chứng minh</h1>
+<p class="lead">Mỗi bước được viết thành định nghĩa có công thức, kèm các mệnh đề về nó và chứng minh. Bước chuẩn hoá theo sự hiện diện của tay có một điều chỉnh: cột presence không đưa điểm mềm vào mạng mà thay bằng cờ nhị phân. Chứng minh cũng cho ra ba kết luận ảnh hưởng tới hành vi thực tế. <b>(1)</b> Với tham số mặc định, điều kiện từ chối chỉ còn là \(\bar p_{(1)}\ge 0.65\), vì phép thử khoảng cách 0.08 không bao giờ ràng buộc. <b>(2)</b> Phép gán tay bằng Hungarian rồi lọc theo ngưỡng 0.8 không phải là phép gán tối ưu. <b>(3)</b> Vận tốc được đo theo thời gian chuẩn hoá của clip, không theo giây.</p>
+<p class="src">Nguồn: mã trong <code>src/</code> và checkpoint <code>runs/best/ensemble.pt</code>: VSLNet, <code>presence_norm=True</code>, 6 model (5 fold + 1 full), 32 lớp, \(T\approx1\), FEATURE_VERSION 8.</p>
+<ol class="rail" aria-label="Dây chuyền suy luận">
+<li><span class="k">Đầu vào</span><span class="n">33×4 + ≤2×21×3</span><span class="d">landmarks pose, tay, tay-world</span></li>
+<li><span class="k">extract, mỗi frame</span><span class="n">ℝ³⁸³</span><span class="d">hệ trục thân, hình dạng tay</span></li>
+<li><span class="k">process_sequence</span><span class="n">30×434</span><span class="d">lấp, lọc gai, lấy mẫu lại, vận tốc, nét</span></li>
+<li><span class="k">chuẩn hoá ×6</span><span class="n">30×434</span><span class="d">z-score theo tay có mặt</span></li>
+<li><span class="k">GroupStem</span><span class="n">30×128</span><span class="d">9 nhóm cột → 226 → 128</span></li>
+<li><span class="k">2 MultiScaleBlock</span><span class="n">30×128</span><span class="d">tích chập k = 3, 5, 9</span></li>
+<li><span class="k">BiGRU</span><span class="n">30×192</span><span class="d">2 chiều × 96</span></li>
+<li><span class="k">Gộp + head</span><span class="n">576 → 32</span><span class="d">attention, mean, max</span></li>
+<li><span class="k">Ensemble</span><span class="n">p̄ ∈ Δ³¹</span><span class="d">trung bình 6 softmax</span></li>
+<li class="hot"><span class="k">Quyết định</span><span class="n">p̄₍₁₎ ≥ 0.65</span><span class="d">nhãn hoặc từ chối</span></li>
+<li><span class="k">Luồng realtime</span><span class="n">3 / 5 phiếu</span><span class="d">ổn định, bỏ phiếu → từ</span></li>
+<li><span class="k">Ghép câu</span><span class="n">LLM</span><span class="d">hộp đen, ngoài phạm vi chứng minh</span></li>
+</ol>
+<nav class="toc" aria-label="Mục lục">
+<a href="#quy-uoc">0 Quy ước</a><a href="#dau-vao">1 Đầu vào</a><a href="#than">2 Hệ trục thân</a><a href="#gan-tay">3 Gán tay</a><a href="#vi-tri">4 Vị trí, tiếp xúc</a><a href="#hinh-dang">5 Hình dạng tay</a><a href="#cong">6 Độ cong ngón</a><a href="#khep">7 Độ khép</a><a href="#kich-thuoc">8 Kích thước 383</a><a href="#chuoi">9 Xử lý chuỗi</a><a href="#chuan-hoa">10 Chuẩn hoá</a><a href="#mang">11 VSLNet</a><a href="#ensemble">12 Ensemble</a><a href="#quyet-dinh">13 Quyết định</a><a href="#realtime">14 Realtime</a><a href="#tham-so">15 Tham số học</a><a href="#kiem-chung">Kiểm chứng số</a>
+</nav>
+</div>
+</header>
+
+<main>
+
+<h2 id="quy-uoc">0. Quy ước và giả thiết</h2>
+<p>Vectơ là vectơ cột, \(\|\cdot\|\) là chuẩn Euclid. Ký hiệu \(\operatorname{unit}(v)=v/(\|v\|+\epsilon)\). Mã dùng \(\epsilon\in\{10^{-6},10^{-9},10^{-12}\}\) ở nhiều chỗ để tránh chia cho 0. Mọi đẳng thức dưới đây đúng chính xác khi \(\epsilon\to0\) và khi bỏ qua sai số dấu phẩy động float32. Mã viết dạng hàng (<code>points @ R</code>), tài liệu viết dạng cột (\(R^\top p\)); hai cách là một. \(e_x,e_y,e_z\) là các vectơ đơn vị chuẩn, \(M=S=\operatorname{diag}(-1,1,1)\) là phép phản xạ qua mặt \(x=0\), \(\sigma(\cdot)\) là hàm sigmoid. Chỉ số frame là \(t\), số frame thô là \(N\), số frame sau lấy mẫu lại là \(T=30\), số lớp là \(C=32\).</p>
+<p>Đẳng thức đồng nhất dùng nhiều lần: với \(Q\) trực giao,</p>
+\[(Qa)\times(Qb)=\det(Q)\,Q\,(a\times b).\tag{0.1}\]
+<div class="prf"><span class="t">Chứng minh (0.1).</span> Với mọi \(c\),
+\[\begin{aligned}\big((Qa)\times(Qb)\big)\cdot(Qc)&amp;=\det[Qa,Qb,Qc]=\det Q\,\det[a,b,c]\\&amp;=\det Q\,(a\times b)\cdot c=\det Q\,\big(Q(a\times b)\big)\cdot(Qc).\end{aligned}\]
+Vì \(Qc\) chạy khắp \(\mathbb R^3\), hai vectơ bằng nhau.</div>
+<div class="box hyp"><span class="t">Giả thiết làm việc (không phải định lý)</span>
+<p><b>H1 (MediaPipe).</b> Các landmark do mô hình học trả về. Mọi mệnh đề chỉ nói về phép biến đổi tất định áp lên chúng, không nói gì về độ chính xác của chúng.</p>
+<p><b>H2 (ảnh vuông).</b> Toạ độ chuẩn hoá \((x,y)\in[0,1]^2\) được đo trên khung vuông 1280×1280 (<code>src/features/frame.py:14</code>). Khi đó ánh xạ pixel → toạ độ chuẩn hoá là một phép đồng dạng: cùng một hệ số cho \(x\) và \(y\). Client gửi thẳng landmarks lên <code>/stream</code> phải tự bảo đảm điều này. Nếu landmarks được đo trên khung 16:9, \(x\) và \(y\) bị co giãn khác nhau, và các mệnh đề bất biến ở mục 2 và 5 không còn áp dụng.</p>
+<p><b>H3 (gương).</b> Ảnh lật ngang cho landmark lật: \(P'_i=MP_{\pi(i)}+e_x\), trong đó \(\pi\) đổi chỉ số trái ↔ phải. Tay ảnh và tay-world cũng lật, và nhãn tay trái/phải đổi cho nhau. Giả thiết này chỉ dùng ở Mệnh đề 2.3 và Định lý 5.4.</p>
+</div>
+
+<h2 id="dau-vao">1. Đầu vào: landmarks của một frame</h2>
+<div class="box def"><span class="t">Định nghĩa 1.1 (frame landmark)</span>
+Một frame là bộ \(\mathcal F=(P,\{h^{(i)}\}_{i\lt H},\{w^{(i)}\}_{i\lt H})\), với \(H\in\{0,1,2\}\). Trong đó:
+<ul>
+<li>\(P\in\mathbb R^{33\times4}\) là pose: các cột \(x,y,z\) và visibility \(v\). Pose có thể vắng.</li>
+<li>\(h^{(i)}\in\mathbb R^{21\times3}\) là tay trên ảnh, \(x,y\) chuẩn hoá và \(z\) là độ sâu tương đối so với cổ tay.</li>
+<li>\(w^{(i)}\in\mathbb R^{21\times3}\) là tay-world, tính bằng mét quanh tâm bàn tay.</li>
+</ul>
+<code>dict_to_results</code> (<code>src/features/landmarks.py:37</code>) từ chối frame nếu sai shape, có NaN/∞, có hơn 2 tay, hoặc số tay-world khác số tay. Đường REST <code>/stream</code> (<code>src/app/server.py:91</code>) nhận 1 đến 60 frame mỗi lần gửi.</div>
+<div class="box thm"><span class="t">Mệnh đề 1.1</span> Mọi frame vượt qua kiểm tra có toàn bộ toạ độ hữu hạn và đúng shape. Vì vậy mọi phép tính ở mục 2 đến 7 đều xác định, trừ hai trường hợp suy biến đã được xử lý riêng: \(w\lt0.02\) (trả NaN) và các phép chia có \(\epsilon\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> <code>_array</code> (<code>landmarks.py:21–30</code>) ép kiểu float64, kiểm shape và từ chối khi <code>np.isfinite</code> sai ở bất kỳ phần tử nào. Các phép toán ở mục 2 đến 7 chỉ gồm cộng, nhân, chuẩn, tích có hướng, \(\exp\), \(\operatorname{atan2}\). Chúng xác định trên số hữu hạn. Phép chia chỉ chia cho \(w\ge0.02\) hoặc cho đại lượng \(+\epsilon\gt0\).</div>
+<p>Từ đây, \(P_i\) chỉ phần \((x_i,y_i,\zeta z_i)\) với \(\zeta=Z_{POSE}=0.5\) (<code>extract.py:318–319</code>). Visibility chỉ dùng để quyết định cẳng tay ở mục 5.</p>
+
+<h2 id="than">2. Hệ trục thân (torso frame)</h2>
+<div class="box def"><span class="t">Định nghĩa 2.1</span> (<code>extract.py:321–336</code>)
+Đặt \(L=P_{11}\), \(R=P_{12}\) (vai trái, vai phải), \(m=\tfrac12(L+R)\) và \(w=\|(L-R)_{xy}\|\). Nếu \(w\lt0.02\), cả frame nhận giá trị NaN. Ngược lại, với \(D_T=\operatorname{diag}(1,1,0.3)\):
+\[\hat x=\operatorname{unit}\!\big(D_T(L-R)\big),\qquad \hat y=\operatorname{unit}\!\big(e_y-(e_y\!\cdot\!\hat x)\hat x\big),\qquad \hat z=\hat x\times\hat y,\qquad R_T=[\hat x\;\hat y\;\hat z].\]
+Toạ độ thân của một điểm \(q\) là \(\phi(q)=R_T^\top(q-m)/w\). Đơn vị là "bề rộng vai", và \(\hat y\) hướng xuống dưới ảnh, vì trục \(y\) của ảnh hướng xuống.</div>
+<div class="box thm"><span class="t">Mệnh đề 2.1 (trực chuẩn, thuận chiều)</span>
+Nếu \(\hat x\neq\pm e_y\) thì \(R_T\in SO(3)\), nghĩa là \(R_T^\top R_T=I\) và \(\det R_T=1\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(w\ge0.02\) nên \(L\ne R\), và \(D_T\) khả nghịch nên \(D_T(L-R)\ne0\). Do đó \(\|\hat x\|=1\). Vì \(\hat x\ne\pm e_y\), vectơ \(u=e_y-(e_y\cdot\hat x)\hat x\ne0\), nên \(\|\hat y\|=1\). Ta có \(\hat x\cdot u=e_y\cdot\hat x-(e_y\cdot\hat x)\|\hat x\|^2=0\), nên \(\hat x\perp\hat y\). Hai vectơ đơn vị vuông góc có \(\|\hat x\times\hat y\|=\|\hat x\|\|\hat y\|\sin\frac\pi2=1\), và tích có hướng vuông góc với cả hai thừa số, nên \(\{\hat x,\hat y,\hat z\}\) trực chuẩn và \(R_T^\top R_T=I\). Cuối cùng, \(\det R_T=(\hat x\times\hat y)\cdot\hat z=\|\hat z\|^2=1\).</div>
+<div class="box thm"><span class="t">Mệnh đề 2.2 (bất biến với tịnh tiến và co giãn đều)</span>
+Giả sử mọi điểm pose và mọi điểm tay toàn cục (Định nghĩa 4.1) cùng biến đổi theo \(q\mapsto sq+b\) với \(s\gt0\) và \(b\in\mathbb R^3\). Khi đó \(\phi'(q')=\phi(q)\) với mọi điểm.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(L'-R'=s(L-R)\). Vì \(D_T\) tuyến tính và \(\operatorname{unit}(sv)=\operatorname{unit}(v)\) với \(s\gt0\), ta có \(\hat x'=\hat x\). \(e_y\) không đổi nên \(\hat y'=\hat y\) và \(\hat z'=\hat z\), tức \(R_T'=R_T\). Hơn nữa \(m'=sm+b\) và \(w'=sw\). Vậy \(\phi'(q')=R_T^\top(sq+b-sm-b)/(sw)=\phi(q)\).</div>
+<p class="rem"><b>Ý nghĩa.</b> Người ký đứng xa/gần hoặc lệch trái/phải trong khung không làm đổi \(\phi\), với điều kiện H2. Hệ trục <b>không</b> bất biến với phép quay quanh trục máy ảnh (roll), vì \(e_y\) là trục dọc cố định của ảnh. Đây là chủ ý từ v6: bỏ trục cột sống dựa vào hông.</p>
+<div class="box thm"><span class="t">Mệnh đề 2.3 (gương = đổi dấu toạ độ thứ nhất)</span>
+Dưới H3, \(R_T'=MR_TS\) và \(\phi'(q')=S\,\phi(q)\) với \(q'=Mq+e_x\). Nói cách khác, trong hệ trục thân, lật ảnh chỉ đổi dấu toạ độ \(x\) và đổi nhãn trái ↔ phải.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Theo H3, vai trái mới là ảnh của vai phải cũ: \(L'=MR+e_x\) và \(R'=ML+e_x\). Suy ra \(L'-R'=-M(L-R)\). \(D_T\) chéo nên giao hoán với \(M\), do đó \(\hat x'=-M\hat x\). Vì \(Me_y=e_y\) và \(M\) đối xứng, \(e_y\cdot\hat x'=-(Me_y)\cdot\hat x=-e_y\cdot\hat x\). Vậy
+\[e_y-(e_y\cdot\hat x')\hat x'=e_y-(e_y\cdot\hat x)M\hat x=M\big(e_y-(e_y\cdot\hat x)\hat x\big),\]
+nên \(\hat y'=M\hat y\). Theo (0.1) với \(\det M=-1\): \(\hat z'=(-M\hat x)\times(M\hat y)=-\det(M)M(\hat x\times\hat y)=M\hat z\). Do đó \(R_T'=[-M\hat x,\;M\hat y,\;M\hat z]=MR_TS\). Ngoài ra \(m'=Mm+e_x\) và \(w'=w\). Ta được
+\[\phi'(q')=(MR_TS)^\top M(q-m)/w=S R_T^\top M^\top M(q-m)/w=S\phi(q).\]</div>
+
+<h2 id="gan-tay">3. Gán tay cho bên trái/phải và điểm hiện diện</h2>
+<div class="box def"><span class="t">Định nghĩa 3.1</span> (<code>extract.py:241–256</code>)
+Chi phí giữa tay \(i\) và bên \(j\) là \(C_{ij}=\|h^{(i)}_{0,xy}-P_{15+j,xy}\|/w\), với \(j=0\) cho cổ tay trái và \(j=1\) cho cổ tay phải. Thuật toán Hungarian (<code>linear_sum_assignment</code>) cho cặp ghép \(\mu\) có tổng chi phí nhỏ nhất. Sau đó bên \(j\) nhận tay \(i\) nếu \((i,j)\in\mu\) và \(C_{ij}\le0.8\). Điểm hiện diện của bên \(j\) là
+\[\pi_j=\exp\!\big(-(\delta_j/0.35)^2\big)\,\mathbf 1[\delta_j\le0.8],\qquad \delta_j=C_{i j}\ \text{với tay đã gán};\qquad \pi_j=0\ \text{nếu không có tay}.\]</div>
+<div class="box thm"><span class="t">Mệnh đề 3.1</span> Phép gán là đơn ánh: hai bên không thể nhận cùng một tay, và \(\pi_j\in\{0\}\cup[e^{-(0.8/0.35)^2},1]=\{0\}\cup[0.0054,1]\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Hungarian trả về một cặp ghép, tức đơn ánh từng phần. Bước lọc chỉ bỏ bớt cặp nên tính đơn ánh vẫn giữ. \(\delta\mapsto e^{-(\delta/0.35)^2}\) giảm trên \([0,0.8]\), đạt 1 tại 0 và \(e^{-(0.8/0.35)^2}\approx0.0054\) tại 0.8.</div>
+<div class="box thm hot"><span class="t">Phản ví dụ 3.2 (Hungarian rồi lọc ≠ tối ưu)</span>
+Với hai tay A, B và \(C=\begin{pmatrix}0.9&amp;0.5\\0.7&amp;0.1\end{pmatrix}\), Hungarian chọn \(\{A\!\to\!0,B\!\to\!1\}\) (tổng 1.0 \(\lt\) 1.2). Bước lọc bỏ \(A\to0\) vì \(0.9\gt0.8\), nên chỉ còn một tay. Trong khi đó cặp ghép \(\{A\!\to\!1,B\!\to\!0\}\) có cả hai chi phí \(\le0.8\) và giữ được cả hai tay.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Chỉ có hai cặp ghép đầy đủ, tổng chi phí 1.0 và 1.2, nên Hungarian chọn cặp thứ nhất. Đã kiểm chứng bằng <code>scipy</code> ở phần Kiểm chứng số. Bài toán "tối đa số tay giữ được rồi mới tối thiểu chi phí" cần đặt chi phí \(+\infty\) (hoặc rất lớn) cho các cặp vượt ngưỡng <em>trước khi</em> chạy Hungarian.</div>
+<p class="rem"><b>Lưu ý.</b> Với <code>presence_norm=True</code>, mạng không thấy \(\pi_j\). Bước chuẩn hoá thay cột presence bằng cờ nhị phân (mục 10). \(\pi_j\) chỉ ảnh hưởng đầu ra như sau: NaN → 0, và bằng 0 khi tay bị loại.</p>
+
+<h2 id="vi-tri">4. Vị trí, tiếp xúc, véc-tơ mặt và kích thước tay</h2>
+<div class="box def"><span class="t">Định nghĩa 4.1 (điểm tay trong hệ thân)</span> (<code>extract.py:358–364</code>)
+Với bên \(j\) đã có tay \(h\), điểm toàn cục là \(g_k=(h_{k,x},h_{k,y},P_{15+j,z}+\zeta h_{k,z})\). Tâm lòng bàn tay là \(c=\frac15\sum_{k\in\{0,5,9,13,17\}}\phi(g_k)\) và đầu ngón là \(\tau_k=\phi(g_k)\) với \(k\in\{4,8,12,16,20\}\). Tập 6 điểm \(\mathcal H=\{c,\tau_4,\tau_8,\tau_{12},\tau_{16},\tau_{20}\}\).</div>
+<div class="box def"><span class="t">Định nghĩa 4.2 (các nhóm cột)</span> (<code>extract.py:392–399</code>)
+<ul>
+<li><b>hand_pos</b> (9/bên): \((c,\tau_4,\tau_8)\).</li>
+<li><b>inter_hand_vec</b> (3, chung): \(c_L-c_R\).</li>
+<li><b>body_contact</b> (11/bên): với 11 điểm neo \(a\) và \(D_C=\operatorname{diag}(1,1,0.25)\), \(\displaystyle \kappa_a=\max_{q\in\mathcal H}\exp\!\big(-\gamma_a\|D_C(a-q)\|^2\big)\).</li>
+<li><b>hand_contact</b> (4, chung): \(\exp(-8d^2)\) với
+\[d\in\Big\{\|c_L-c_R\|,\ \|\tau_{4,L}-\tau_{4,R}\|,\ \|\tau_{8,L}-\tau_{8,R}\|,\ \min_{q\in\mathcal H_L,\,q'\in\mathcal H_R}\|q-q'\|\Big\}.\]</li>
+<li><b>face_vec</b> (6/bên): \((c-\nu,\;\tau_8-\nu)\), với \(\nu=\phi(P_0)\) là mũi.</li>
+<li><b>hand_scale</b> (1/bên): \(\frac15\sum_{(a,b)}\|h_a-h_b\|/w\) trên 5 xương lòng bàn tay \((0,5),(0,9),(0,13),(0,17),(5,17)\), đo trên ảnh.</li>
+</ul>
+Điểm neo, theo hệ thân (<code>extract.py:155–169</code>): gọi \(\bar e\) là trung điểm hai mắt \((P_2,P_5)\) và \(\mu\) là trung điểm miệng \((P_9,P_{10})\). Trán \(=\bar e+0.8(\bar e-\mu)\), mũi \(\nu\), miệng \(\mu\), cằm \(=\mu+1.2(\mu-\nu)\), cổ \(=\tfrac12\)cằm, má trái/phải \(=\tfrac12(P_{7/8}+\mu)\). Thêm các hằng số ngực \((0,0.35,0)\), bụng \((0,0.9,0)\), vai \((\pm0.5,0,0)\). \(\gamma=(18,18,18,18,18,18,10,6,4,8,8)\).</div>
+<div class="box thm"><span class="t">Mệnh đề 4.1 (nhân tiếp xúc)</span>
+\(k_\gamma(d)=e^{-\gamma d^2}\) có các tính chất sau trên \(d\ge0\). Nó thuộc \((0,1]\), giảm chặt, và \(k_\gamma(d)=1\iff d=0\). Nó đạt \(\tfrac12\) tại \(d_{1/2}=\sqrt{\ln2/\gamma}\). Ngoài ra \(\kappa_a=k_{\gamma_a}\big(\min_{q\in\mathcal H}\|D_C(a-q)\|\big)\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(k'_\gamma(d)=-2\gamma d\,e^{-\gamma d^2}\lt0\) với \(d\gt0\), và \(k_\gamma(0)=1\). Giải \(e^{-\gamma d^2}=\tfrac12\) được \(d=\sqrt{\ln2/\gamma}\). Một hàm giảm chặt biến max thành min: \(\max_q k(d_q)=k(\min_q d_q)\).</div>
+<div class="scroll"><table>
+<thead><tr><th>Điểm neo</th><th class="r">\(\gamma\)</th><th class="r">\(d_{1/2}\) (bề rộng vai)</th></tr></thead>
+<tbody>
+<tr><td>trán, mũi, miệng, cằm, 2 má</td><td class="r">18</td><td class="r">0.196</td></tr>
+<tr><td>cổ</td><td class="r">10</td><td class="r">0.263</td></tr>
+<tr><td>ngực</td><td class="r">6</td><td class="r">0.340</td></tr>
+<tr><td>bụng</td><td class="r">4</td><td class="r">0.416</td></tr>
+<tr><td>2 vai; tiếp xúc tay–tay</td><td class="r">8</td><td class="r">0.294</td></tr>
+</tbody></table></div>
+<p class="rem">Trục \(z\) bị nhân 0.25 trong \(D_C\). Thành phần độ sâu nhiễu của pose vì thế chỉ đóng góp \(1/16\) vào \(d^2\). Đây là lý do tay đặt lên ngực vẫn được tính là chạm (phân biệt <code>toi</code> với <code>m</code>).</p>
+<div class="box thm"><span class="t">Mệnh đề 4.2</span>
+hand_scale bất biến với \(q\mapsto sq+b\), \(s\gt0\), áp lên toạ độ ảnh. Dưới H3, các cột \(x\) của hand_pos và face_vec đổi dấu, và body_contact đổi chỗ các cặp (má trái, má phải), (vai trái, vai phải).</div>
+<div class="prf"><span class="t">Chứng minh.</span> hand_scale là tỉ số hai độ dài và cả hai cùng nhân \(s\). Với phần thứ hai, Mệnh đề 2.3 cho \(\phi'=S\phi\), nên \(c\) và \(\tau_k\) đổi dấu \(x\). Mũi nằm trên trục giữa (\(\pi(0)=0\)), nên \(\nu'=S\nu\) và face_vec cũng đổi dấu \(x\). Các neo trán, mũi, miệng, cằm, cổ được dựng từ cặp đối xứng (mắt \(2\leftrightarrow5\), miệng \(9\leftrightarrow10\)), nên chúng biến thành \(S\cdot\). Má trái dựng từ tai trái \(P_7\), và \(\pi(7)=8\), nên má trái mới \(=S\cdot\)má phải cũ. Ngực và bụng có \(x=0\) nên \(S\) giữ nguyên. Vai \((0.5,0,0)\) qua \(S\) thành \((-0.5,0,0)\), tức đổi chỗ cho nhau. \(D_C\) chéo nên giao hoán với \(S\), do đó \(\|D_C(Sa-Sq)\|=\|D_C(a-q)\|\). Kết luận khớp với hoán vị \((4,5),(9,10)\) và các dấu ở <code>extract.py:90–105</code>.</div>
+
+<h2 id="hinh-dang">5. Hình dạng tay: hệ trục bàn tay, hand_local, handshape, orientation</h2>
+<div class="box def"><span class="t">Định nghĩa 5.1</span> (<code>extract.py:259–309, 366–372</code>)
+Đặt \(\ell_k=R_T^\top w_k\) (tay-world biểu diễn theo trục thân; nếu không có world thì dùng điểm ảnh). Định nghĩa:
+\[\rho=\|\ell_9-\ell_0\|,\quad d=\operatorname{unit}(\ell_9-\ell_0),\quad n=s\cdot\operatorname{unit}\big((\ell_5-\ell_0)\times(\ell_{17}-\ell_0)\big),\quad s=\begin{cases}-1&amp;\text{tay trái}\\+1&amp;\text{tay phải}\end{cases}\]
+\[a=\operatorname{unit}(\ell_{17}-\ell_5),\qquad f=\operatorname{unit}\big(d-(d\cdot a)a-(d\cdot n)n\big),\qquad B=[f\;a\;n].\]
+Khi đó <b>hand_local</b> \(=\big(B^\top(\ell_k-\ell_0)/\rho\big)_{k=1}^{20}\in\mathbb R^{60}\).</div>
+<div class="box thm"><span class="t">Bổ đề 5.1</span> \(a\perp n\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(\ell_{17}-\ell_5=(\ell_{17}-\ell_0)-(\ell_5-\ell_0)\) nằm trong mặt phẳng sinh bởi \(u=\ell_5-\ell_0\) và \(v=\ell_{17}-\ell_0\). Vectơ \(u\times v\) vuông góc với cả \(u\) và \(v\), nên vuông góc với mọi tổ hợp tuyến tính của chúng.</div>
+<div class="box thm"><span class="t">Mệnh đề 5.2</span> Nếu \(u\times v\ne0\) và \(d\notin\operatorname{span}(a,n)\) thì \(B\) trực giao: \(B^\top B=I\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(a\) và \(n\) là vectơ đơn vị và vuông góc (Bổ đề 5.1). \(r=d-(d\cdot a)a-(d\cdot n)n\) là phần dư của phép chiếu trực giao \(d\) lên \(\operatorname{span}(a,n)\). Theo giả thiết \(r\ne0\), và \(r\cdot a=d\cdot a-(d\cdot a)=0\), \(r\cdot n=0\). Chuẩn hoá \(r\) được \(f\), nên \(\{f,a,n\}\) trực chuẩn.</div>
+<div class="box thm"><span class="t">Mệnh đề 5.3 (bất biến đồng dạng)</span>
+Thay \(\ell_k\) bằng \(sQ\ell_k+b\) với \(Q\in SO(3)\) và \(s\gt0\). Khi đó hand_local và cả 38 cột handshape không đổi.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Mọi hiệu \(\ell_i-\ell_j\) biến thành \(sQ(\ell_i-\ell_j)\). Do đó \(\rho'=s\rho\), \(d'=Qd\), \(a'=Qa\). Theo (0.1) với \(\det Q=1\): \(n'=s_{\text{bên}}\operatorname{unit}(s^2Q(u\times v))=Qn\). Phép chiếu trực giao giao hoán với \(Q\), nên \(f'=Qf\) và \(B'=QB\). Vậy \(B'^\top(\ell'_k-\ell'_0)/\rho'=B^\top Q^\top sQ(\ell_k-\ell_0)/(s\rho)\) giữ nguyên. Mỗi cột handshape (Định nghĩa 5.2) là tích vô hướng giữa các vectơ đơn vị đã quay, hoặc độ dài chia cho \(\rho\) hay \(\|\ell_{17}-\ell_5\|\), hoặc \(e^{-3x^2}\) của một tỉ số như vậy. Tất cả bất biến theo cùng lập luận.</div>
+<div class="box def"><span class="t">Định nghĩa 5.2 (handshape, 38/bên)</span>
+<ul>
+<li><b>joint_cos</b> (15): \(\hat b_{\text{vào}}\cdot\hat b_{\text{ra}}\) tại các khớp 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19.</li>
+<li><b>tip_ext</b> (5): \(\|\ell_{\text{tip}}-\ell_0\|/\rho\).</li>
+<li><b>spread</b> (4): cos góc giữa hướng các ngón liền kề, với hướng ngón \(\operatorname{unit}(\ell_{\text{tip}}-\ell_{\text{gốc}})\).</li>
+<li><b>intra</b> (8): \(e^{-3(\|\ell_i-\ell_j\|/\rho)^2}\) với các cặp (4, 8), (4, 12), (4, 16), (4, 20), (8, 12), (12, 16), (16, 20), (4, 6).</li>
+<li><b>thumb</b> (3): \(\big((\ell_4-\ell_5)\cdot a/\alpha,\;(\ell_4-\bar c)\cdot n/\rho,\;(\ell_4-\ell_0)\cdot d/\rho\big)\), với \(\alpha=\|\ell_{17}-\ell_5\|\) và \(\bar c\) là tâm 5 điểm lòng bàn tay.</li>
+<li><b>tip_order</b> (3): \((\ell_{12}-\ell_8,\ \ell_{16}-\ell_{12},\ \ell_{20}-\ell_{16})\cdot a/\alpha\).</li>
+</ul>
+<b>Orientation</b> (9/bên) gồm \((d,\;n,\;\omega)\). Ở đây \(\omega=(\varphi\cdot d,\varphi\cdot n,\varphi\cdot\varsigma)\), với \(\varsigma=\operatorname{unit}(d\times n)\) và \(\varphi=\operatorname{unit}(\phi(P_{\text{cổ tay}})-\phi(P_{\text{khuỷu}}))\). Nếu visibility của cổ tay hoặc khuỷu \(\lt0.3\) thì \(\omega=\text{NaN}\).</div>
+<div class="box thm"><span class="t">Định lý 5.4 (đối xứng gương của tay)</span>
+Giả sử \(\ell'_k=S\ell_k\) và cờ tay trái/phải bị đổi. Khi đó hand_local và handshape giữ nguyên, còn orientation đổi dấu đúng ba thành phần: \(d_x\) (+0), \(n_x\) (+3) và \(\varphi\cdot\varsigma\) (+8).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Từ \(d'=Sd\) và \(a'=Sa\), theo (0.1) với \(\det S=-1\) ta có \((Su)\times(Sv)=-S(u\times v)\). Vì dấu \(s\) đổi, \(n'=(-s)\operatorname{unit}(-S(u\times v))=Sn\). Phép chiếu giao hoán với \(S\) trực giao, nên \(f'=Sf\) và \(B'=SB\). Do đó \(B'^\top S(\ell_k-\ell_0)/\rho=B^\top S^\top S(\ell_k-\ell_0)/\rho\) giữ nguyên hand_local. Handshape chỉ gồm tích vô hướng và độ dài của các vectơ cùng biến đổi bởi \(S\), nên không đổi. Với orientation: \(Sd\) và \(Sn\) chỉ đổi dấu toạ độ \(x\), tức cột +0 và +3. Ta có \(\varsigma'=\operatorname{unit}(Sd\times Sn)=-S\varsigma\) theo (0.1), và \(\varphi'=S\varphi\) theo Mệnh đề 2.3. Suy ra \(\omega'=(\varphi\cdot d,\;\varphi\cdot n,\;-\varphi\cdot\varsigma)\). Riêng ảnh tay-world: dưới H3 \(w'=Mw\), nên \(\ell'=(MR_TS)^\top Mw=S\ell\) đúng như giả thiết của định lý.</div>
+<p class="rem">Định lý này suy ra đúng các chỉ số đổi dấu trong <code>LEFT_MIRROR</code> (<code>extract.py:94</code>): orientation +0, +3, +8. Đã kiểm chứng số: sai khác hand_local và handshape bằng 0.0.</p>
+
+<h2 id="cong">6. Độ cong ngón (finger_curl, 45/bên)</h2>
+<div class="box def"><span class="t">Định nghĩa 6.1</span> (<code>extract.py:189–204</code>)
+Với mỗi ngón có chuỗi \(p_0\to p_1\to p_2\to p_3\to p_4\) (cổ tay → đầu ngón), các xương là \(b_r=p_r-p_{r-1}\). Góc tại khớp \(r=1,2,3\) là
+\[\theta_r=\operatorname{atan2}\big(\|b_r\times b_{r+1}\|,\;b_r\cdot b_{r+1}\big).\]
+Từ đó: tổng \(=\theta_1+\theta_2+\theta_3\); móc \(=\theta_2+\theta_3\) (PIP+DIP); độ thẳng \(=\|p_4-p_1\|/(\|b_2\|+\|b_3\|+\|b_4\|)\). Trên ảnh lấy 15 góc, 5 tổng, 5 móc, 5 độ thẳng. Trên tay-world lấy 5 tổng, 5 móc, 5 độ thẳng. Tổng cộng 45.</div>
+<div class="box thm"><span class="t">Bổ đề 6.1</span> Với \(b,b'\ne0\), \(\operatorname{atan2}(\|b\times b'\|,b\cdot b')\) bằng đúng góc \(\theta\in[0,\pi]\) giữa \(b\) và \(b'\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Ta có \(\|b\times b'\|=\|b\|\|b'\|\sin\theta\) và \(b\cdot b'=\|b\|\|b'\|\cos\theta\), với \(r=\|b\|\|b'\|\gt0\) và \(\sin\theta\ge0\) trên \([0,\pi]\). \(\operatorname{atan2}(r\sin\theta,r\cos\theta)\) là góc cực của điểm \((r\cos\theta,r\sin\theta)\), nằm ở nửa mặt phẳng trên, nên bằng \(\theta\).</div>
+<div class="box thm"><span class="t">Mệnh đề 6.2 (vì sao không dùng arccos)</span>
+Gần ngón thẳng (\(\theta\to0\)), một sai số \(\eta\) trên \(u=\cos\theta\) gây sai số \(\approx\sqrt{2\eta}\) trên \(\arccos u\). Trong khi đó sai số tương đối \(\eta\) trên hai đối số của \(\operatorname{atan2}\) chỉ gây sai số \(O(\eta)\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(\arccos(1-\eta)=\theta\) với \(1-\cos\theta=\eta\), và \(1-\cos\theta=\theta^2/2+O(\theta^4)\), nên \(\theta\approx\sqrt{2\eta}\). Với float32 (\(\eta\approx6\cdot10^{-8}\)) điều này cho khoảng \(3.5\cdot10^{-4}\) rad nhiễu sàn. Với \(g(y,x)=\operatorname{atan2}(y,x)\): \(\|\nabla g\|=1/\sqrt{x^2+y^2}=1/r\). Do đó nhiễu tương đối \(\eta\) trên \((y,x)\), tức nhiễu tuyệt đối \(\le\eta r\sqrt2\), chỉ gây sai số \(\le\sqrt2\,\eta\).</div>
+<div class="box thm"><span class="t">Mệnh đề 6.3</span> Các góc, tổng, móc và độ thẳng bất biến với \(p\mapsto sQp+b\), trong đó \(Q\) trực giao (kể cả phản xạ) và \(s\gt0\). Độ thẳng thuộc \((0,1]\) và bằng 1 khi và chỉ khi \(b_2,b_3,b_4\) cùng hướng.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Theo (0.1), \(\|Qb\times Qb'\|=|\det Q|\,\|Q(b\times b')\|=\|b\times b'\|\), và \(Qb\cdot Qb'=b\cdot b'\). Nhân \(s^2\gt0\) cả hai đối số không đổi \(\operatorname{atan2}\). Độ thẳng là tỉ số độ dài nên bất biến. Vì \(p_4-p_1=b_2+b_3+b_4\), bất đẳng thức tam giác cho \(\|p_4-p_1\|\le\sum\|b_r\|\). Dấu bằng xảy ra khi và chỉ khi các \(b_r\) là bội không âm của cùng một vectơ.</div>
+
+<h2 id="khep">7. Độ khép ngón cái–trỏ (hand_closure, 8/bên)</h2>
+<div class="box def"><span class="t">Định nghĩa 7.1</span> (<code>extract.py:213–228</code>)
+Gọi \(\bar\rho\) là trung bình độ dài 5 xương lòng bàn tay, \(t=p_4\) là đầu ngón cái, \(g_i=\|t-p_8\|\) và \(g_m=\|t-p_{12}\|\). Gọi \(\delta_{\text{seg}}\) là khoảng cách nhỏ nhất từ \(t\) đến 6 đoạn [5, 6], [6, 7], [7, 8], [9, 10], [10, 11], [11, 12], và \(\lambda\) là độ dài đường gấp khúc \(4\to3\to2\to5\to6\to7\to8\). Bốn đặc trưng là \(\big(g_i/\bar\rho,\;g_m/\bar\rho,\;\delta_{\text{seg}}/\bar\rho,\;g_i/(g_i+\lambda)\big)\), tính trên ảnh và trên world.</div>
+<div class="box thm"><span class="t">Bổ đề 7.1 (khoảng cách điểm–đoạn)</span>
+Với đoạn \(\{s+\lambda v:\lambda\in[0,1]\}\), điểm gần \(t\) nhất ứng với \(\lambda^\star=\operatorname{clip}\big((t-s)\cdot v/\|v\|^2,0,1\big)\), đúng như mã tính.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Hàm
+\[F(\lambda)=\|t-s-\lambda v\|^2=\|v\|^2\lambda^2-2\lambda(t-s)\cdot v+\|t-s\|^2\]
+là hàm bậc hai lồi, có cực tiểu tự do tại \(\lambda_0=(t-s)\cdot v/\|v\|^2\). Nó giảm trên \((-\infty,\lambda_0]\) và tăng trên \([\lambda_0,\infty)\). Vì vậy cực tiểu trên \([0,1]\) đạt tại \(\lambda_0\) nếu \(\lambda_0\in[0,1]\), và tại đầu mút gần \(\lambda_0\) nếu ngược lại. Đó chính là \(\operatorname{clip}(\lambda_0,0,1)\).</div>
+<div class="box thm"><span class="t">Mệnh đề 7.2</span> Tỉ lệ hở \(g_i/(g_i+\lambda)\in[0,\tfrac12]\). Nó bằng 0 khi và chỉ khi đầu ngón cái chạm đầu ngón trỏ, và bất biến đồng dạng.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(\lambda\) là độ dài một đường đi từ \(p_4\) tới \(p_8\), nên theo bất đẳng thức tam giác \(\lambda\ge\|p_4-p_8\|=g_i\). Do đó \(g_i/(g_i+\lambda)\le g_i/(2g_i)=\tfrac12\) khi \(g_i\gt0\). Tỉ số bằng 0 khi và chỉ khi \(g_i=0\). Bất biến vì đây là tỉ số độ dài. Các giá trị đo được trong dự án (<code>o</code> ≈ 0.09, <code>c</code> ≈ 0.22) nằm trong khoảng này.</div>
+
+<h2 id="kich-thuoc">8. Bổ đề kích thước: 383 cột mỗi frame</h2>
+<div class="box thm"><span class="t">Bổ đề 8.1</span> \(\dim x_t=383\). Cụ thể, mỗi bên có 188 cột và phần chung có 7 cột.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Mỗi bên: hand_pos 9 + body_contact 11 + face_vec 6 + hand_scale 1 + handshape \(15+5+4+8+3+3=38\) + hand_local \(20\cdot3=60\) + finger_curl \(15+5+5+5+15=45\) + hand_closure \(4+4=8\) + orientation 9 + presence 1 \(=188\). Phần chung: inter_hand_vec 3 + hand_contact 4 \(=7\). Tổng \(2\cdot188+7=383\), khớp với <code>_GROUPS</code> (<code>extract.py:27–46</code>).</div>
+<p class="rem">Khi thiếu pose hoặc \(w\lt0.02\), cả vectơ là NaN. Khi một bên không có tay, mọi cột của bên đó là NaN, trừ presence \(=0\). Các cột chung cũng là NaN, vì phép tính có NaN cho ra NaN.</p>
+
+<h2 id="chuoi">9. process_sequence: từ \(N\times383\) đến \(30\times434\)</h2>
+<p>Đầu vào là \(X\in\mathbb R^{N\times383}\) (<code>extract.py:479–537</code>). Các bước dưới đây chạy đúng theo thứ tự này.</p>
+
+<h3>9.1 Presence và tay buông</h3>
+<div class="box def"><span class="t">Định nghĩa 9.1</span> Đặt presence NaN → 0. Với mỗi bên, lấy trung vị của \(c_y\) (toạ độ \(y\) của tâm lòng bàn tay, hướng xuống) trên các frame không NaN. Nếu trung vị \(\gt\) REST_Y \(=0.9\) bề rộng vai, tức tay để thấp hơn vai gần một bề rộng vai, thì mọi cột của bên đó và mọi cột chung thành NaN, và presence của bên đó thành 0 (<code>extract.py:439–446</code>).</div>
+<div class="box thm"><span class="t">Mệnh đề 9.0</span> Một bên bị loại ở bước này có presence đúng bằng 0 ở mọi frame. Sau 9.2, mọi cột thô của bên đó và mọi cột chung bằng 0, nên \(v_{t,j}=0\) với mọi \(t\) (Định nghĩa 9.4).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Presence được gán trực tiếp bằng 0. Mỗi cột còn lại của bên đó là NaN ở mọi frame, nên rơi vào nhánh "thiếu toàn bộ" của 9.2 và thành 0. Bước 9.3 không đổi một cột hằng 0: \(\Delta^-\Delta^+=0\), không \(\gt0\). Vì vậy hand_pos \(=0\) và \(v_{t,j}=0\).</div>
+
+<h3>9.2 Lấp khoảng trống</h3>
+<div class="box def"><span class="t">Định nghĩa 9.2</span> (<code>extract.py:413–426</code>) Xét riêng từng cột \(x\in\mathbb R^N\), với tập chỉ số bị thiếu \(\mathcal M\).
+<ul>
+<li>Nếu \(\mathcal M=\varnothing\), giữ nguyên. Nếu thiếu toàn bộ, đặt \(x=0\).</li>
+<li>Ngược lại, \(x_t\leftarrow\) nội suy tuyến tính <code>np.interp</code> giữa hai mẫu đã biết gần nhất. Trước mẫu biết đầu tiên và sau mẫu biết cuối cùng, giá trị biên được giữ nguyên.</li>
+<li>Sau đó mọi đoạn thiếu liên tiếp dài \(\gt6\) frame bị đặt lại bằng 0, kể cả đoạn ở biên.</li>
+</ul></div>
+<div class="box thm"><span class="t">Mệnh đề 9.1 (sai số nội suy trong)</span>
+Giả sử \(x_t=f(t)\) với \(f\in C^2\), và \(t\) nằm trong một khoảng trống bên trong giữa hai mẫu đã biết \(a\lt t\lt b\), \(b-a\le7\). Khi đó
+\[|f(t)-\mathcal Lf(t)|=\tfrac12|f''(\xi)|(t-a)(b-t)\le\tfrac{(b-a)^2}{8}\max|f''|\le\tfrac{49}{8}\max|f''|.\]
+Ở biên clip không có bảo đảm này: giá trị bị giữ hằng.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Cố định \(t\) và đặt \(G(u)=f(u)-\mathcal Lf(u)-K(u-a)(u-b)\), với \(K\) chọn sao cho \(G(t)=0\). \(G\) có ba nghiệm \(a\lt t\lt b\). Áp dụng định lý Rolle hai lần, có \(\xi\) với \(G''(\xi)=0\). Vì \(\mathcal Lf\) tuyến tính, \(G''=f''-2K\), nên \(K=f''(\xi)/2\). Thay \(u=t\) được đẳng thức. Cuối cùng, \((t-a)(b-t)\le(b-a)^2/4\) theo bất đẳng thức AM–GM.</div>
+
+<h3>9.3 Lọc gai một frame</h3>
+<div class="box def"><span class="t">Định nghĩa 9.3</span> (<code>extract.py:499–507</code>) Với \(1\le t\le N-2\) và mỗi cột \(c\), đặt \(\Delta^-=x_t-x_{t-1}\), \(\Delta^+=x_t-x_{t+1}\) và \(\mu=\min(|\Delta^-|,|\Delta^+|)\). Frame \(t\) là gai nếu
+\[\Delta^-\Delta^+\gt0,\qquad \mu\gt0.45\,s_c,\qquad |x_{t+1}-x_{t-1}|\lt\tfrac12\mu.\]
+Ngưỡng \(s_c\) là 1 cho hand_pos, inter_hand_vec, face_vec; 0.5 cho hand_scale; \(\infty\) cho presence; 2 cho các cột còn lại. Frame gai được thay bằng \(\tfrac12(x_{t-1}+x_{t+1})\). Mọi điều kiện được tính đồng thời trên chuỗi gốc.</div>
+<div class="box thm"><span class="t">Mệnh đề 9.2</span>
+(a) Một chuỗi đơn điệu, đặc biệt là chuyển động tuyến tính, không bao giờ bị sửa. (b) Cột presence không bao giờ bị sửa. (c) Giá trị mới cách mỗi láng giềng \(\lt\mu/4\), trong khi giá trị cũ cách \(\ge\mu\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Nếu \(x_{t-1}\le x_t\le x_{t+1}\) thì \(\Delta^-\ge0\ge\Delta^+\), nên \(\Delta^-\Delta^+\le0\). Trường hợp giảm tương tự. Với \(x_t=\alpha+\beta t\), \(\Delta^-\Delta^+=-\beta^2\le0\). (b) \(\mu\gt\infty\) không bao giờ đúng. (c)
+\[\big|\tfrac12(x_{t-1}+x_{t+1})-x_{t\pm1}\big|=\tfrac12|x_{t+1}-x_{t-1}|\lt\mu/4.\]</div>
+
+<h3>9.4 Cờ hợp lệ của tay</h3>
+<div class="box def"><span class="t">Định nghĩa 9.4</span> (<code>extract.py:454–457</code>) \(v_{t,j}=\mathbf 1\big[\sum|\operatorname{hand\_pos}_j|\gt0\big]\cdot\mathbf 1[c_{y}\le0.9]\). Một tay bị loại ở 9.1, hoặc thiếu \(\gt6\) frame ở 9.2, có hand_pos \(=0\) nên \(v=0\).</div>
+
+<h3>9.5 Lấy mẫu lại về \(T=30\)</h3>
+<div class="box def"><span class="t">Định nghĩa 9.5</span> (<code>extract.py:509–519</code>) Với \(N\ge2\), đặt \(\tau_j=j\frac{N-1}{T-1}\) với \(j=0,\dots,29\), và \(k=\lfloor\tau_j\rfloor\), \(\lambda=\tau_j-k\). Khi đó \(\tilde x_j=(1-\lambda)x_k+\lambda x_{k+1}\). Với \(N=1\), lặp lại frame duy nhất. Cờ hợp lệ được nội suy theo cùng cách rồi đặt \(\tilde v_j=\mathbf 1[\tilde v_j\gt1-10^{-6}]\).</div>
+<div class="box thm"><span class="t">Mệnh đề 9.3</span>
+(a) \(\tilde x_0=x_0\) và \(\tilde x_{29}=x_{N-1}\). (b) Nếu \(x_k=\alpha+\beta k\) thì \(\tilde x_j=\alpha+\beta\tau_j\). (c) \(\min x\le\tilde x_j\le\max x\). (d) Bỏ qua các trọng số \(\lt10^{-6}\), \(\tilde v_j=1\) khi và chỉ khi mọi frame có trọng số dương đều hợp lệ.</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) \(\tau_0=0\) và \(\tau_{29}=N-1\), với \(\lambda=0\) tại đầu mút (scipy xử lý \(\tau=N-1\) như mẫu cuối). (b) \((1-\lambda)(\alpha+\beta k)+\lambda(\alpha+\beta(k+1))=\alpha+\beta(k+\lambda)\). (c) \(\tilde x_j\) là tổ hợp lồi của hai mẫu. (d) \(\tilde v_j=(1-\lambda)v_k+\lambda v_{k+1}\) với \(v\in\{0,1\}\). Tổng này bằng 1 khi và chỉ khi mọi số hạng có trọng số dương đều có \(v=1\). Nếu một frame không hợp lệ có trọng số \(\lambda\ge10^{-6}\), thì \(\tilde v_j\le1-10^{-6}\) và bị loại.</div>
+
+<h3>9.6 Vận tốc (39 cột)</h3>
+<div class="box def"><span class="t">Định nghĩa 9.6</span> (<code>extract.py:524–528</code>) Gọi \(K\) là 39 cột hand_pos (18), inter_hand_vec (3) và orientation (18). Đệm biên bằng giá trị đầu/cuối rồi làm mượt:
+\[\hat x_t=\tfrac14x_{t-1}+\tfrac12x_t+\tfrac14x_{t+1}.\]
+Vận tốc là \(\dot x_t=(T-1)\,\nabla\hat x_t\), trong đó \(\nabla\) là sai phân trung tâm \(\tfrac12(\hat x_{t+1}-\hat x_{t-1})\) ở giữa và sai phân một phía ở hai đầu (<code>np.gradient</code>).</div>
+<div class="box thm"><span class="t">Mệnh đề 9.4 (đáp ứng tần số)</span>
+Ở phần trong, bộ lọc có \(H(\omega)=\cos^2(\omega/2)\in[0,1]\). Vì vậy nó giữ nguyên hằng số (\(H(0)=1\)) và xoá hoàn toàn dao động răng cưa frame-đổi-frame (\(H(\pi)=0\)).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Với \(x_t=e^{i\omega t}\):
+\[\hat x_t=e^{i\omega t}\big(\tfrac12+\tfrac14e^{-i\omega}+\tfrac14e^{i\omega}\big)=e^{i\omega t}\big(\tfrac12+\tfrac12\cos\omega\big)=e^{i\omega t}\cos^2\tfrac\omega2.\]</div>
+<div class="box thm hot"><span class="t">Mệnh đề 9.5 (đơn vị và sai lệch ở biên)</span>
+Lấy \(x_t=\alpha+\beta t\). Khi đó \(\nabla\hat x_t=\beta\) với \(2\le t\le T-3\), còn ở hai đầu \(\nabla\hat x_0=\nabla\hat x_{T-1}=\tfrac34\beta\) và \(\nabla\hat x_1=\nabla\hat x_{T-2}=\tfrac78\beta\). Viết theo thời gian chuẩn hoá \(s=t/(T-1)\in[0,1]\), một tín hiệu \(x=\alpha+\kappa s\) cho \(\dot x=\kappa\) ở phần trong. Vậy vận tốc đo "lượng thay đổi trên toàn clip", không phải trên giây.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Nhân đối xứng có tổng 1 giữ nguyên hàm tuyến tính: \(\tfrac14(x_t-\beta)+\tfrac12x_t+\tfrac14(x_t+\beta)=x_t\) với \(1\le t\le T-2\). Ở đầu, do đệm \(x_{-1}=x_0\): \(\hat x_0=\tfrac34x_0+\tfrac14x_1=\alpha+\tfrac\beta4\), và đối xứng \(\hat x_{T-1}=x_{T-1}-\tfrac\beta4\). Tính trực tiếp: \(\nabla\hat x_0=\hat x_1-\hat x_0=\tfrac34\beta\) và \(\nabla\hat x_1=\tfrac12(\hat x_2-\hat x_0)=\tfrac12(2\beta-\tfrac\beta4)=\tfrac78\beta\). Phần trong cho \(\tfrac12\cdot2\beta=\beta\). Với \(\beta=\kappa/(T-1)\), nhân \((T-1)\) được \(\kappa\).</div>
+<p class="rem">Hệ quả: ở đường <code>/stream</code>, cửa sổ luôn là 30 frame ở 15 fps (≈2 s), nên \(\dot x\) tỉ lệ với tốc độ thật. Ở <code>predict_frames</code> trên clip có độ dài tuỳ ý, cùng một động tác thực hiện nhanh hay chậm gấp đôi cho cùng \(\dot x\), miễn là clip chỉ chứa động tác đó.</p>
+
+<h3>9.7 Nét (stroke, 12 cột)</h3>
+<div class="box def"><span class="t">Định nghĩa 9.7</span> (<code>extract.py:460–476, 530–535</code>)
+<ul>
+<li>Co cờ hợp lệ: \(v'_t=v_{t-1}\wedge v_t\wedge v_{t+1}\), có đệm biên.</li>
+<li>Đặt \(\mathcal L=\min(5,T-1)=5\). Với mỗi bên và mỗi cửa sổ \(W_k=\{k,\dots,k+5\}\), \(k=0,\dots,24\), cửa sổ hợp lệ nếu \(v'\) đúng trên toàn \(W_k\).</li>
+<li>Điểm số \(\sigma_k=\|D_C(\hat\tau_{8,k+5}-\hat\tau_{8,k})\|\) nếu hợp lệ và \(-1\) nếu không, với \(D_C=\operatorname{diag}(1,1,0.25)\) và \(\hat\tau_8\) là đầu ngón trỏ đã làm mượt.</li>
+<li>\(k^\star=\arg\max_k\sigma_k\), chọn chỉ số nhỏ nhất nếu hoà. Nét của bên đó là \(\big(\hat\tau_{8,k^\star+5}-\hat\tau_{8,k^\star},\;\hat c_{k^\star+5}-\hat c_{k^\star}\big)\in\mathbb R^6\), lặp lại ở cả 30 frame. Nếu không có cửa sổ hợp lệ nào, nét bằng 0.</li>
+</ul></div>
+<div class="box thm"><span class="t">Mệnh đề 9.6</span>
+(a) \(k^\star\) cực đại hoá độ dịch có trọng số trên các cửa sổ hợp lệ. (b) Một tay vừa xuất hiện không tạo ra nét giả. Cụ thể, nếu \(v_t=0\) với mọi \(t\lt t_0\), thì mọi cửa sổ chứa một frame \(\le t_0\) đều không hợp lệ. (c) Nét khác 0 đòi hỏi ít nhất 8 frame hợp lệ liên tiếp, trừ ở biên do đệm.</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Mọi cửa sổ hợp lệ có \(\sigma_k\ge0\gt-1\), nên argmax rơi vào một cửa sổ hợp lệ có \(\sigma\) lớn nhất. (b) \(v'_{t_0}=v_{t_0-1}\wedge\dots=0\), nên mọi \(W_k\ni t\) với \(t\le t_0\) đều chứa một \(v'=0\). (c) Cần \(v'=1\) trên 6 frame liên tiếp \(k..k+5\), và mỗi \(v'_t\) cần \(v_{t-1},v_t,v_{t+1}\). Do đó cần \(v=1\) trên \(k-1..k+6\), tức 8 frame.</div>
+<p class="rem"><b>Lưu ý.</b> Điểm số chọn cửa sổ dùng \(z\) với trọng số 0.25 (<code>extract.py:472</code>). Ngược lại, <code>stroke_magnitude</code> (dùng để xác định lớp "có nét") chỉ dùng \(x,y\) (<code>extract.py:547</code>).</p>
+<div class="box thm"><span class="t">Bổ đề 9.7 (kích thước 434)</span> \(383+39+12=434\). Mỗi bên có 212 cột: 188 thô, 18 vận tốc, 6 nét. Phần chung có 10 cột: 7 thô, 3 vận tốc.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(|K|=18+3+18=39\). Mỗi bên chiếm 9 cột hand_pos và 9 cột orientation trong \(K\), tức 18; nét 6/bên. \(188+18+6=212\) và \(7+3=10\), nên \(2\cdot212+10=434\). Khớp với <code>SIDE_COLUMNS</code>.</div>
+
+<h2 id="chuan-hoa">10. Chuẩn hoá theo sự hiện diện của tay</h2>
+<div class="box def"><span class="t">Định nghĩa 10.1</span> (<code>training.py:184–216</code>)
+Mỗi model \(m\) có \((\mu_m,\sigma_m)\in\mathbb R^{434}\times\mathbb R^{434}\), tính trên tập train của fold đó.
+<ul>
+<li>Cột bên trái: lấy trên các frame có tay trái hợp lệ. Cột bên phải: tương tự với tay phải. Cột chung: trên các frame có cả hai tay.</li>
+<li>\(\sigma\leftarrow\max(\sigma,10^{-3})\). Presence: \(\mu=0\), \(\sigma=1\).</li>
+<li>Với \(v_L,v_R\in\{0,1\}\) (hand_pos \(\ne0\)), đầu vào của mạng là
+\[u=\operatorname{nan\_to\_0}\big(\operatorname{clip}((x-\mu)/\sigma,-8,8)\big)\odot\big(\mathbf 1_{\text{khác}}+v_L\mathbf 1_L+v_R\mathbf 1_R+v_Lv_R\mathbf 1_{\text{chung}}\big).\]</li>
+<li>Sau đó hai cột presence bị <b>thay</b> bằng \((v_L,v_R)\).</li>
+</ul></div>
+<div class="box thm"><span class="t">Mệnh đề 10.1</span>
+(a) Trên chính tập train, trước bước clip, mỗi cột bên trái có trung bình 0 và độ lệch chuẩn 1 trên các frame có tay trái, nếu \(\sigma\ge10^{-3}\). (b) Đầu ra của mạng không phụ thuộc giá trị thô của các cột tay trái tại những frame \(v_L=0\). Tương tự cho tay phải và cột chung.</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Gọi \(\mathcal T\) là tập frame có tay trái. Khi đó \(\frac1{|\mathcal T|}\sum_{\mathcal T}(x-\mu)/\sigma=0\) và \(\frac1{|\mathcal T|}\sum_{\mathcal T}(x-\mu)^2/\sigma^2=1\), theo đúng định nghĩa của \(\mu,\sigma\). (b) Tại các frame đó, những cột này bị nhân với 0, nên \(u\) không phụ thuộc vào chúng. Mạng chỉ đọc \(u\).</div>
+
+<h2 id="mang">11. VSLNet (chế độ suy luận)</h2>
+<p>Ở chế độ <code>eval</code>: dropout là ánh xạ đồng nhất, BatchNorm dùng thống kê chạy, không có group-drop. Đầu vào \(U\in\mathbb R^{30\times434}\).</p>
+<div class="box def"><span class="t">Định nghĩa 11.1 (GroupStem)</span> (<code>training.py:351–381</code>)
+Có 9 nhóm cột \(\mathcal G\): [0, 61), [61, 137), [137, 257), [257, 347), [347, 363), [363, 381), [381, 383), [383, 422), [422, 434). Lần lượt là: vị trí–tiếp xúc–mặt–kích thước, handshape, hand_local, finger_curl, hand_closure, orientation, presence, vận tốc, nét. Với mỗi nhóm \(g\) và frame \(t\):
+\[e_{t,g}=\operatorname{GELU}\big(\operatorname{LN}(W_gU_{t,g}+b_g)\big)\in\mathbb R^{h_g},\qquad h_g=\min(64,\max(8,\operatorname{round}(|g|/2))).\]
+Nhóm presence nhân thêm 0.25. Sau đó
+\[z_t=\operatorname{GELU}\big(\operatorname{LN}(W_p[e_{t,1};\dots;e_{t,9}]+b_p)\big)\in\mathbb R^{128}.\]</div>
+<div class="box thm"><span class="t">Mệnh đề 11.1</span> \(\sum_gh_g=226\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Kích thước nhóm là 61, 76, 120, 90, 16, 18, 2, 39, 12. Python làm tròn về số chẵn gần nhất, nên round(30.5)=30 và round(19.5)=20. Ta được \(h=30,38,60,45,8,9,8,20,8\), và tổng bằng 226.</div>
+<div class="box def"><span class="t">Định nghĩa 11.2 (MultiScaleBlock, ×2)</span> (<code>training.py:384–396</code>)
+Với \(Z\in\mathbb R^{128\times30}\) và \(k\in\{3,5,9\}\), \(\mathrm{DW}_k\) là tích chập theo từng kênh, kernel \(k\), đệm 0 kích thước \(\lfloor k/2\rfloor\). Khối tính
+\[Z\leftarrow Z+\operatorname{GELU}\Big(\operatorname{BN}\big(W_{1\times1}[\mathrm{DW}_3Z;\mathrm{DW}_5Z;\mathrm{DW}_9Z]\big)\Big),\qquad \operatorname{BN}(y)=\gamma\frac{y-\hat\mu}{\sqrt{\hat\sigma^2+\epsilon}}+\beta.\]</div>
+<div class="box thm"><span class="t">Mệnh đề 11.2</span> (a) Mỗi khối giữ nguyên độ dài 30. (b) Sau 2 khối, mỗi \(z_t\) phụ thuộc vào nhiều nhất 17 frame \(t-8..t+8\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Với \(k\) lẻ và \(p=(k-1)/2\), độ dài ra là \(30+2p-k+1=30\). (b) Quy nạp. Khối với kernel lớn nhất 9 lấy thông tin từ \(t\pm4\). Phép 1×1, BN, GELU và nhánh dư đều theo từng frame. Hai khối nối tiếp cho \(t\pm8\), tức trường tiếp nhận \(1+2\cdot8=17\). BiGRU phía sau mở rộng ra toàn chuỗi.</div>
+<div class="box def"><span class="t">Định nghĩa 11.3 (BiGRU, 96 mỗi chiều, dạng PyTorch)</span>
+\[\begin{aligned}r_t&amp;=\sigma(W_{ir}z_t+b_{ir}+W_{hr}h_{t-1}+b_{hr}),\\ q_t&amp;=\sigma(W_{iz}z_t+b_{iz}+W_{hz}h_{t-1}+b_{hz}),\\ \tilde h_t&amp;=\tanh\big(W_{in}z_t+b_{in}+r_t\odot(W_{hn}h_{t-1}+b_{hn})\big),\\ h_t&amp;=(1-q_t)\odot\tilde h_t+q_t\odot h_{t-1},\qquad h_0=0.\end{aligned}\]
+Chiều ngược chạy trên chuỗi đảo. Ghép hai chiều được \(H_t\in\mathbb R^{192}\).</div>
+<div class="box thm"><span class="t">Mệnh đề 11.3</span> \(\|h_t\|_\infty\lt1\) với mọi \(t\ge1\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Quy nạp trên từng toạ độ. \(|h_0|=0\lt1\). Giả sử \(|h_{t-1}|\lt1\). Vì \(q_t\in(0,1)\) và \(|\tilde h_t|\lt1\) (tanh), \(h_t\) là tổ hợp lồi của hai số có trị tuyệt đối \(\lt1\), nên \(|h_t|\le(1-q_t)|\tilde h_t|+q_t|h_{t-1}|\lt1\).</div>
+<div class="box def"><span class="t">Định nghĩa 11.4 (gộp thời gian và head)</span> (<code>training.py:424–432</code>)
+\[\alpha_t=\frac{\exp(a^\top H_t+b)}{\sum_s\exp(a^\top H_s+b)},\qquad \mathbf s=\Big[\textstyle\sum_t\alpha_tH_t;\ \frac1{30}\sum_tH_t;\ \max_tH_t\Big]\in\mathbb R^{576},\qquad \mathbf z=W\operatorname{LN}(\mathbf s)+c\in\mathbb R^{32}.\]</div>
+<div class="box thm"><span class="t">Mệnh đề 11.4</span> (a) \(\alpha\) không phụ thuộc \(b\). (b) \(\sum_t\alpha_tH_t\in\operatorname{conv}\{H_t\}\subset(-1,1)^{192}\). (c) \(\mathbf s\in(-1,1)^{576}\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Nhân tử \(e^b\) xuất hiện ở cả tử và mẫu nên triệt tiêu. (b) \(\alpha_t\gt0\) và \(\sum\alpha_t=1\). Theo Mệnh đề 11.3, mọi \(H_t\in(-1,1)^{192}\), một tập lồi. (c) Trung bình và max theo toạ độ của các phần tử trong \((-1,1)\) vẫn nằm trong \((-1,1)\).</div>
+<p class="rem">Mỗi model có 301 317 tham số (đếm bằng <code>build_model</code> với cấu hình checkpoint). Ensemble 6 model có khoảng 1.81 triệu tham số.</p>
+
+<h2 id="ensemble">12. Ensemble và nhiệt độ</h2>
+<div class="box def"><span class="t">Định nghĩa 12.1</span> (<code>training.py:919–924</code>)
+\[\bar p(X)=\frac1M\sum_{m=1}^{M}\operatorname{softmax}\!\big(\mathbf z_m(u_m(X))/T\big),\qquad M=6,\ T=1.0000002.\]
+Mỗi \(u_m\) dùng \((\mu_m,\sigma_m)\) riêng của model \(m\).</div>
+<div class="box thm"><span class="t">Mệnh đề 12.1</span> (a) \(\bar p\in\Delta^{C-1}\). (b) Softmax bất biến khi cộng một hằng số vào mọi logit. (c) Với mỗi model riêng lẻ, mọi \(T\gt0\) giữ nguyên argmax.</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) Mỗi softmax nằm trong đơn hình, và đơn hình lồi nên trung bình cũng nằm trong. (b) \(e^{z_j+c}/\sum_ke^{z_k+c}=e^{z_j}/\sum_ke^{z_k}\). (c) \(z\mapsto z/T\) và \(\exp\) đều đơn điệu tăng.</div>
+<div class="box thm"><span class="t">Mệnh đề 12.2 (Jensen)</span> \(-\log\bar p_y\le\frac1M\sum_m-\log p_{m,y}\). Nghĩa là log-loss của ensemble không lớn hơn trung bình log-loss của các thành viên.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(-\log\) lồi trên \((0,\infty)\), nên \(-\log\big(\frac1M\sum p_{m,y}\big)\le\frac1M\sum-\log p_{m,y}\).</div>
+<p class="rem">Một \(T\) chung có thể đổi argmax của <em>trung bình</em>, dù không đổi argmax của từng model. Với \(T\approx1\), trong thực tế không có gì thay đổi.</p>
+
+<h2 id="quyet-dinh">13. Quy tắc quyết định</h2>
+<div class="box def"><span class="t">Định nghĩa 13.1</span> (<code>predict.py:77, 80–111</code>)
+Sắp xếp \(\bar p_{(1)}\ge\bar p_{(2)}\ge\dots\). Ngưỡng hiệu dụng là
+\[\theta=\max(\tau_{\text{ckpt}},\theta_{\min})=\max(0.20,0.65)=0.65,\qquad g=0.08.\]
+Kết quả là
+\[\text{accepted}\iff\bar p_{(1)}\ge\theta\ \wedge\ \bar p_{(1)}-\bar p_{(2)}\ge g.\]
+Nhãn là \(\arg\max\bar p\) nếu được chấp nhận và <code>None</code> nếu không. Lý do từ chối: <code>low_confidence</code> nếu \(\bar p_{(1)}\lt\theta\), ngược lại là <code>ambiguous</code>.</div>
+<div class="box thm hot"><span class="t">Định lý 13.1 (điều kiện khoảng cách là thừa)</span>
+Với mọi \(p\in\Delta^{C-1}\): nếu \(\theta\ge\frac{1+g}2\) thì \(\text{accepted}\iff p_{(1)}\ge\theta\). Với tham số mặc định, \(\frac{1+0.08}2=0.54\le0.65\), nên:
+<ul>
+<li>lý do <code>ambiguous</code> không bao giờ xảy ra;</li>
+<li>mỗi kết quả được chấp nhận có \(p_{(1)}-p_{(2)}\ge2\theta-1=0.30\).</li>
+</ul></div>
+<div class="prf"><span class="t">Chứng minh.</span> \(p_{(1)}+p_{(2)}\le\sum_jp_j=1\), nên \(p_{(2)}\le1-p_{(1)}\). Nếu \(p_{(1)}\ge\theta\) thì \(p_{(1)}-p_{(2)}\ge2p_{(1)}-1\ge2\theta-1\ge g\). Vậy điều kiện thứ hai luôn đúng khi điều kiện thứ nhất đúng.</div>
+<div class="box thm"><span class="t">Mệnh đề 13.2 (khi nào điều kiện khoảng cách có tác dụng)</span>
+Nếu \(\tfrac12\le\theta\lt\frac{1+g}2\), phân phối \(p=(\theta,1-\theta,0,\dots)\) có \(p_{(1)}\ge\theta\) nhưng bị từ chối vì <code>ambiguous</code>.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(\theta\ge\frac12\) nên \(p_{(2)}=1-\theta\le\theta\), tức thứ tự đúng. Khoảng cách \(2\theta-1\lt g\).</div>
+<p class="rem">Định lý vẫn đúng khi bật <code>MemoryEnsemble</code> (<code>memory.py:92–103</code>), vì đầu ra vẫn là trung bình các softmax nên vẫn thuộc đơn hình. Muốn điều kiện khoảng cách có tác dụng thì phải hạ <code>--min-confidence</code> xuống dưới \((1+g)/2\), hoặc tăng <code>--min-gap</code> lên trên \(2\theta-1\).</p>
+
+<h2 id="realtime">14. Luồng thời gian thực: từ chuỗi xác suất đến từ</h2>
+<h3>14.1 Đường REST <code>/stream</code> (landmarks từ client)</h3>
+<div class="box def"><span class="t">Định nghĩa 14.1</span> (<code>server.py:98–160, 456–505</code>)
+Mỗi lần gửi có 1 đến 60 frame, mỗi frame qua <code>extract</code> thành \(x_t\in\mathbb R^{383}\) và gắn mốc thời gian \(\vartheta_t\) tăng chặt. Bộ đệm giữ các frame với \(\vartheta_{\text{cuối}}-\vartheta_{\text{đầu}}\le W\Delta-\tfrac12\bar\Delta\), trong đó \(W=30\), \(\Delta=1000/\text{fps}\) ms (mặc định 15 fps) và \(\bar\Delta\) là trung vị khoảng cách mốc. Gọi "buffered" là số frame mà bộ đệm phủ. Dự đoán chạy khi buffered \(\ge\) <code>min_frames</code> (mặc định \(=W\)). Đầu vào model là chính các frame gần nhất (fill=<code>interp</code>, nên <code>process_sequence</code> lấy mẫu lại về 30), hoặc chúng được lặp chỉ số \(\lfloor jN/30\rfloor\) (fill=<code>repeat</code>). Đường này không bỏ phiếu: client nhận nguyên kết quả của mục 13.</div>
+<div class="box thm"><span class="t">Mệnh đề 14.0</span> buffered \(\le30\). Với mặc định (<code>min_frames</code> \(=30\), fill=<code>interp</code>, mốc đều \(\Delta\)), model chỉ chạy khi cửa sổ có đúng 30 frame. Khi đó <code>process_sequence</code> không lấp lại mẫu (\(N=T\)), và theo Mệnh đề 9.5 một đơn vị thời gian chuẩn hoá tương ứng \(29\Delta\approx1.93\) s.</div>
+<div class="prf"><span class="t">Chứng minh.</span> buffered \(=\min(W,\cdot)\le W=30\) theo <code>server.py:151–160</code>. Với mốc đều cách nhau \(\Delta\), bộ đệm giữ các frame có \(\vartheta_{\text{cuối}}-\vartheta_{\text{đầu}}\le30\Delta-\Delta/2\), tức nhiều nhất 30 frame. Điều kiện buffered \(\ge30\) buộc đủ 30 frame. Với \(N=T=30\), nhánh lấy mẫu lại bị bỏ qua (<code>extract.py:510</code>). Khi đó \(s=t/29\), nên \(\Delta s=1\) ứng với \(29\Delta=29/15\approx1.93\) s.</div>
+
+<h3>14.2 <code>VSLStreamSession</code> và <code>RealtimeTranslator</code></h3>
+<div class="box def"><span class="t">Định nghĩa 14.2</span> (<code>predict.py:24–43, 185–246</code>)
+<ul>
+<li>Frame đến nhanh hơn \(1/15\) s bị bỏ.</li>
+<li>Tay "có mặt" nếu \(c_y\le0.9\) cho ít nhất một bên (<code>active_presence</code>; NaN so sánh cho kết quả sai). Lịch sử giữ 2 s. Nếu không có tay quá 0.6 s, mọi trạng thái bị xoá.</li>
+<li>Trạng thái <code>ready</code> khi tay có mặt, có ít nhất 8 frame và đã qua ít nhất 1.5 s. Khi đó cứ mỗi <code>predict_every</code> frame dự đoán một lần (mặc định 3; <code>RealtimeTranslator</code> dùng 1).</li>
+<li><code>stable_label</code> \(=\ell\) khi và chỉ khi 3 dự đoán gần nhất đều trả về cùng nhãn \(\ell\ne\)<code>None</code>.</li>
+</ul></div>
+<div class="box thm"><span class="t">Mệnh đề 14.1 (độ trễ tối thiểu)</span>
+Với <code>predict_every</code> \(=k\), nhãn ổn định đầu tiên không thể xuất hiện sớm hơn \(1.5+2k\cdot(1/15-0.001)\) giây sau khi tay xuất hiện. Với \(k=3\) là khoảng 1.89 s; với \(k=1\) khoảng 1.63 s.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Dự đoán đầu tiên cần thời lượng \(\ge1.5\) s kể từ frame đầu của lịch sử. Hai dự đoán tiếp theo cách nhau \(k\) frame đã xử lý mỗi lần. Bộ lọc fps bảo đảm hai frame đã xử lý cách nhau \(\ge1/15-10^{-3}\) s (<code>predict.py:190</code>). Một frame không có tay ở giữa sẽ xoá <code>recent_labels</code>, khiến độ trễ chỉ có thể dài thêm.</div>
+<div class="box def"><span class="t">Định nghĩa 14.3 (bỏ phiếu)</span> (<code>voting.py:32–52</code>, <code>realtime.py:37–60</code>)
+Mỗi dự đoán mới đưa nhãn \(\ell_n\) vào <code>WordVoter</code>. \(\ell_n=\)<code>None</code> làm ngắt chuỗi phiếu. Ứng viên \(\ell\) được <b>chốt</b> khi nó thắng 5 phiếu liên tiếp (<code>--min-consecutive</code>) và \(\ell\ne\) nhãn bị chặn \(\beta\). Sau khi chốt, đặt \(\beta\leftarrow\ell\) và reset phiên (<code>reset_after_commit=True</code>). \(\beta\) được giải phóng mỗi khi trạng thái là <code>idle</code>, hoặc khi gọi <code>undo</code>/<code>clear</code>.</div>
+<div class="box thm"><span class="t">Mệnh đề 14.2</span>
+(a) Một từ \(\ell\) được chốt khi và chỉ khi \(\ell\ne\beta\) và có 5 dự đoán được chấp nhận liên tiếp cùng nhãn \(\ell\), không xen nhãn nào khác và không xen <code>None</code>. (b) Cùng một từ không thể được chốt hai lần liên tiếp nếu giữa hai lần không có frame nào ở trạng thái <code>idle</code>. Ngay sau một lần chốt, <b>một</b> frame không có tay hoạt động đã đủ tạo trạng thái <code>idle</code>. Ngoài trường hợp đó, <code>idle</code> cần không thấy tay quá 0.6 s.</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) <code>count</code> tăng 1 khi nhãn trùng ứng viên. Nó về 1 khi gặp nhãn khác, và về 0 khi gặp <code>None</code> hoặc <code>collecting</code>. Điều kiện chốt là <code>count</code> \(\ge5\) và \(\ell\ne\beta\) (<code>voting.py:43</code>). Chế độ chốt sớm bị tắt khi <code>early_votes=None</code>. Khi \(\ell=\beta\), <code>count</code> vẫn tăng nhưng không chốt. (b) Sau khi chốt, \(\beta=\ell\). Lần chốt sau với cùng \(\ell\) cần \(\ell\ne\beta\), tức \(\beta\) phải được giải phóng qua <code>release()</code>. Hàm này chỉ được gọi ở trạng thái <code>idle</code> (<code>realtime.py:46–47</code>), <code>undo</code> hoặc <code>clear</code>. Về điều kiện để có <code>idle</code>: lần chốt gọi <code>session.reset()</code>, hàm này đặt <code>last_hand_time=None</code>. Ở frame kế tiếp không có tay hoạt động, <code>update_features</code> đi vào nhánh <code>last_hand_time is None</code> (<code>predict.py:210</code>), và trạng thái trả về là <code>idle</code>. Nếu không có lần chốt nào trước đó, <code>last_hand_time</code> là mốc frame cuối có tay. Khi đó nhánh này cần <code>now − last_hand_time</code> \(\gt0.6\) s.</div>
+<p class="rem">Bước cuối, ghép chuỗi từ thành câu bằng LLM (<code>src/app/sentence.py</code>), là một hộp đen. Không có mệnh đề toán học nào về nó.</p>
+
+<h2 id="tham-so">15. Các tham số học từ dữ liệu: \(T\), \(\tau\), hàm mất mát</h2>
+<div class="box def"><span class="t">Định nghĩa 15.1 (nhiệt độ)</span> (<code>training.py:940–973</code>)
+Trên logit out-of-fold \(\{(z_i,y_i)\}_{i=1}^n\) (mỗi mẫu gốc được một model fold không thấy nó dự đoán), tìm
+\[T^\star=\arg\min_{T\in(1,10)}\ \mathcal N(T),\qquad \mathcal N(T)=\frac1n\sum_i\Big[-z_{i,y_i}/T+\log\sum_je^{z_{ij}/T}\Big].\]
+Ràng buộc được thực hiện bằng \(T=\exp(\log1+(\log10-\log1)\sigma(r))\), tối ưu bằng LBFGS. Nếu \(T\) chạm biên (\(\le1.01\) hoặc \(\ge10/1.01\)), trạng thái là <code>at_bound</code>.</div>
+<div class="box thm"><span class="t">Mệnh đề 15.1</span> Theo \(\beta=1/T\), \(f(\beta)=\mathcal N(1/\beta)\) lồi và \(f''(\beta)=\frac1n\sum_i\operatorname{Var}_{p_i(\beta)}(z_i)\ge0\), trong đó \(p_i(\beta)=\operatorname{softmax}(\beta z_i)\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> Đặt \(A(\beta)=\log\sum_je^{\beta z_j}\). Khi đó \(A'(\beta)=\sum_jp_jz_j=\mathbb E_p[z]\), và \(A''(\beta)=\sum_jp_jz_j^2-\big(\sum_jp_jz_j\big)^2=\operatorname{Var}_p(z)\ge0\). Số hạng \(-\beta z_{y}\) tuyến tính. Tổng các hàm lồi là hàm lồi.</div>
+<div class="box thm"><span class="t">Hệ quả 15.2 (đọc kết quả <code>at_bound</code>, \(T\approx1\))</span>
+Ràng buộc \(T\in[1,10]\) tương đương \(\beta\in[0.1,1]\). Hàm \(f\) lồi trên khoảng này và đạt cực tiểu tại biên \(\beta=1\), nên \(f'(1)\le0\). Do tính lồi, cực tiểu tự do (nếu có) có \(\beta^\star\ge1\), tức \(T^\star\le1\). Trên OOF, mô hình không quá tự tin; nếu có thì nó hơi thiếu tự tin. Lưu ý thêm: \(T\) được khớp trên logit của <em>từng</em> model fold, nhưng được áp lên cả 6 model rồi lấy trung bình. Vì vậy chưa chứng minh được rằng ensemble đã hiệu chỉnh.</div>
+<div class="prf"><span class="t">Chứng minh.</span> Nếu \(f'(1)\gt0\) thì \(f\) giảm khi \(\beta\) giảm từ 1, và cực tiểu trên \([0.1,1]\) không nằm ở \(\beta=1\), trái giả thiết. Với hàm lồi, \(f'\) không giảm, nên \(f'(\beta)\le f'(1)\le0\) với mọi \(\beta\le1\). Do đó mọi điểm dừng phải có \(\beta\ge1\).</div>
+<div class="box def"><span class="t">Định nghĩa 15.2 (ngưỡng từ chối)</span> (<code>training.py:976–990</code>)
+Với độ tin \(\kappa_i=\max_jp_{ij}\), đặt \(\operatorname{cov}(\tau)=\frac1n\#\{\kappa_i\ge\tau\}\) và \(\operatorname{acc}(\tau)\) là độ chính xác trên các mẫu được giữ. Chọn \(\tau\) nhỏ nhất trong lưới \(\{0.20,0.25,\dots,0.95\}\) thoả \(\operatorname{acc}\ge0.95\) và \(\operatorname{cov}\ge0.5\). Nếu không có, dùng 0.5. Checkpoint hiện tại có \(\tau=0.20\) và CV acc 0.995.</div>
+<div class="box thm"><span class="t">Mệnh đề 15.3</span> \(\operatorname{cov}\) không tăng theo \(\tau\). Ngược lại, \(\operatorname{acc}\) <b>không</b> nhất thiết đơn điệu.</div>
+<div class="prf"><span class="t">Chứng minh.</span> \(\tau\le\tau'\) kéo theo \(\{\kappa\ge\tau'\}\subseteq\{\kappa\ge\tau\}\). Phản ví dụ cho acc: hai mẫu (độ tin 0.9, sai) và (0.5, đúng). Khi đó \(\operatorname{acc}(0.2)=0.5\), còn \(\operatorname{acc}(0.6)=0\).</div>
+<p class="rem">Vì \(\theta=\max(0.20,0.65)\), giá trị \(\tau\) học được không có tác dụng khi chạy thật (Định lý 13.1).</p>
+<div class="box def"><span class="t">Định nghĩa 15.3 (hàm mất mát một bước)</span> (<code>training.py:829–847</code>)
+Với \(\epsilon=0.1\) và nhãn mềm \(q=(1-\epsilon)e_y+\epsilon/C\):
+\[\mathcal L=\underbrace{-\textstyle\sum_jq_j\log p_j}_{\text{CE}}+0.25\max\!\big(0,\,0.8+\max_{j\ne y}z_j-z_y\big)+0.5\,\mathrm{CE}(\text{tay nhiễu})+0.12\,\mathrm{KL}(p\,\|\,p_{\text{nhiễu}})+0.5\,\mathcal U(\text{mẫu đứng yên}),\]
+trong đó \(\mathcal U(z)=-\frac1C\sum_j\log p_j-\log C\). Mixup tắt vì \(\alpha=0\). Trọng số EMA: \(\theta_{\text{ema}}\leftarrow d_k\theta_{\text{ema}}+(1-d_k)\theta\), với \(d_k=\min\big(0.99,\frac{1+k}{10+k}\big)\).</div>
+<div class="box thm"><span class="t">Mệnh đề 15.4</span> (a) \(\mathcal U(z)=\mathrm{KL}(\mathcal U_C\,\|\,p)\ge0\), bằng 0 khi và chỉ khi \(p\) đều. (b) Số hạng hinge bằng 0 khi và chỉ khi logit đúng vượt mọi logit khác ít nhất 0.8. (c) \(d_k\) tăng chặt từ \(d_0=0.1\) và bằng 0.99 khi \(k\ge890\).</div>
+<div class="prf"><span class="t">Chứng minh.</span> (a) \(\mathrm{KL}(\mathcal U_C\|p)=\sum_j\frac1C\log\frac{1/C}{p_j}=-\log C-\frac1C\sum_j\log p_j\). Bất đẳng thức Gibbs cho \(\mathrm{KL}\ge0\), với dấu bằng khi và chỉ khi \(p=\mathcal U_C\). (b) \(\max(0,s)=0\iff s\le0\iff z_y-\max_{j\ne y}z_j\ge0.8\). (c) \(\frac{d}{dk}\frac{1+k}{10+k}=\frac9{(10+k)^2}\gt0\), và \(\frac{1+k}{10+k}\ge0.99\iff1+k\ge9.9+0.99k\iff k\ge890\).</div>
+<p class="rem">Mục (a) giải thích mẫu âm đứng yên: số hạng \(\mathcal U\) kéo dự đoán của bản "chỉ giữ tư thế" về phân phối đều. Nếu mục tiêu này đạt được thì \(\bar p_{(1)}\approx1/32\ll0.65\), và theo Định lý 13.1 bản đó bị từ chối. Đây là mục tiêu huấn luyện, không phải điều đã được chứng minh cho mọi đầu vào.</p>
+
+<h2 id="kiem-chung">Phụ lục: kiểm chứng số</h2>
+<p>Các mệnh đề có thể sai dấu khi chứng minh tay đã được chạy lại trên chính mã dự án (<code>.venv</code>, điểm ngẫu nhiên, seed 0).</p>
+<div class="scroll"><table>
+<thead><tr><th>Mệnh đề</th><th>Kiểm tra</th><th class="r">Kết quả</th></tr></thead>
+<tbody>
+<tr><td>5.3</td><td>hand_local sau quay ngẫu nhiên, ×2.7, tịnh tiến</td><td class="r">sai khác 1.5·10⁻⁶</td></tr>
+<tr><td>5.4</td><td>hand_local, handshape: tay phải vs gương + cờ trái</td><td class="r">0.0, 0.0</td></tr>
+<tr><td>5.4</td><td>cột orientation đổi dấu</td><td class="r">+0, +3, +8</td></tr>
+<tr><td>6.3</td><td>finger_curl dưới phản xạ ×3</td><td class="r">4·10⁻¹¹</td></tr>
+<tr><td>9.2</td><td>lấp: biên giữ hằng; đoạn 7 frame → 0</td><td class="r">đúng</td></tr>
+<tr><td>9.2 (a)</td><td>\(\max\Delta^-\Delta^+\) trên đường thẳng</td><td class="r">−1 \(\lt0\)</td></tr>
+<tr><td>9.5</td><td>\(\nabla\hat x\) ở biên với \(\beta=1\)</td><td class="r">0.75, 0.875, 1</td></tr>
+<tr><td>3.2</td><td>Hungarian trên \(C\) của phản ví dụ</td><td class="r">{A0, B1}</td></tr>
+<tr><td>11.1</td><td>\(h_g\) của GroupStem</td><td class="r">tổng 226</td></tr>
+<tr><td>13.1</td><td>min \(p_{(1)}-p_{(2)}\) khi \(p_{(1)}\ge0.65\), 200 000 phân phối Dirichlet</td><td class="r">0.340 ≥ 0.30</td></tr>
+</tbody></table></div>
+<p class="foot">Tài liệu phản ánh mã ở commit <code>ff8afe5</code>, checkpoint <code>runs/best</code>, FEATURE_VERSION 8. Nếu thay đổi <code>extract.py</code>, <code>process_sequence</code> hoặc các tham số mặc định ở <code>predict.py</code>, cần đối chiếu lại các mục tương ứng.</p>
+</main>
+
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],tags:"none"},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+</body>
+</html>

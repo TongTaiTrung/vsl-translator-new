@@ -18,7 +18,7 @@ for i in range(30):
     pose_res, hand_res, _ = landmarkers.detect(padded)
     features = extract(pose_res,hand_res)
     sequences.append(features)
-    cv2.waitKey(66)
+    cv2.waitKey(66) # 30/1000
     cv2.imshow("its ok bro",padded)
 
 sequences = np.array(sequences)

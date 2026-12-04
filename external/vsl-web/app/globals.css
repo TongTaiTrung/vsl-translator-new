@@ -2093,3 +2093,209 @@ html.immersive .stage {
   }
 }
 
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 200ms;
+}
+
+.nav-pill:hover {
+  background: var(--celadon);
+}
+
+.reverse {
+  display: grid;
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.reverse-title {
+  margin: 0 0 12px;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 600;
+}
+
+.reverse-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  resize: vertical;
+}
+
+.reverse-text:focus {
+  outline: 2px solid var(--jade);
+  outline-offset: -1px;
+}
+
+.reverse-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 200ms, transform 300ms var(--ease-out);
+}
+
+.pill-button:hover:not(:disabled) {
+  background: var(--celadon);
+}
+
+.pill-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.pill-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pill-button.primary {
+  border-color: var(--jade);
+  background: var(--jade);
+  color: var(--jade-ink);
+}
+
+.pill-button.primary:hover:not(:disabled) {
+  background: var(--jade);
+  filter: brightness(1.08);
+}
+
+.rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.pill-button.recording {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.pill-button.recording .rec-dot {
+  animation: blink 0.8s ease-in-out infinite alternate;
+}
+
+.reverse-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+}
+
+.reverse-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+
+
+
+
+.sign-words {
+  display: grid;
+  gap: 20px;
+}
+
+.sign-word-text {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.sign-word-text em {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.sign-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.sign-card {
+  display: grid;
+  flex: none;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  margin: 0;
+}
+
+.sign-card img {
+  height: 120px;
+  width: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.sign-card.missing {
+  width: 140px;
+}
+
+.sign-missing {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sign-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .sign-card img {
+    height: 88px;
+  }
+
+  .nav-pill {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+}
+
+.sign-card img {
+  background: #fff;
+}

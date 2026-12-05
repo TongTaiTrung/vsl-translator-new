@@ -184,7 +184,7 @@ def _membership(feature_dim: int, device=None) -> torch.Tensor | None:
 def normalize_features(features: torch.Tensor, mean: torch.Tensor, std: torch.Tensor,
                        presence_aware: bool = False) -> torch.Tensor:
     normalized = torch.nan_to_num(((features - mean) / std).clamp(-8.0, 8.0), nan=0.0)
-    membership = _membership(features.shape[-1], features.device) if presence_aware else None
+    membership = _membership(int(features.shape[-1]), features.device) if presence_aware else None
     if membership is None:
         return normalized
     validity = hand_validity(features)

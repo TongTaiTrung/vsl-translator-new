@@ -28,6 +28,6 @@ res = predictor.predict_raw(sequences)
 print(res)
 print(time.time() - current) # milliseconds
 
-landmarkers.close()
+landmarkers.close() 
 cap.release()
 cv2.destroyAllWindows()

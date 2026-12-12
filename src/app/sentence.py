@@ -40,6 +40,11 @@ KHÔNG phải một từ và KHÔNG kết thúc âm tiết.
 - MỘT mục đánh vần có thể chứa NHIỀU âm tiết/từ viết liền, không có ký hiệu ngăn cách. Hãy tách chuỗi chữ cái thành \
 các âm tiết tiếng Việt hợp lệ sao cho ghép lại có nghĩa nhất (ví dụ M-I-N-H-B-I-(dấu nặng)-N-G-U → "Minh bị ngu"). \
 Viết hoa chữ đầu của tên riêng; các từ thường viết thường.
+- Khi tách, MỌI âm tiết phải là âm tiết tiếng Việt có thật. Phụ âm nằm giữa hai nguyên âm có thể là phụ âm cuối của \
+âm tiết trước HOẶC phụ âm đầu của âm tiết sau ("N-G-I" có thể là "ng|i" hoặc "n|gi"; "N-H-A" có thể là "nh|a" hoặc "n|ha"): \
+hãy thử cả hai cách và chọn cách cho các từ có nghĩa. Một âm tiết bắt đầu bằng nguyên âm ngay sau âm tiết kết thúc bằng \
+phụ âm thường là dấu hiệu tách sai (B-A-N-G-I-A-M-(dấu sắc) → "ban giám", KHÔNG phải "bang iám"; "iám" không phải \
+âm tiết tiếng Việt).
 - BẮT BUỘC giữ mọi dấu thanh đã được ký, kể cả khi bỏ dấu cũng ra một tên/từ có thật (H-O-A-(dấu huyền) là "Hòa", \
 không phải "Hoa"). Âm tiết không có dấu thanh đi kèm thì giữ thanh ngang, trừ khi chắc chắn đó là tên/từ tiếng Việt \
 phổ biến bị thiếu dấu.
@@ -84,6 +89,8 @@ Nhãn: [đánh vần: A-(dấu ă)-(dấu hỏi)]
 Kết quả: Ẳ.
 Nhãn: [đánh vần: M-A-(dấu ă)-N-G-(dấu sắc)]
 Kết quả: Mắng.
+Nhãn: xin chào | [đánh vần: B-A-N-G-I-A-M-(dấu sắc)-K-H-A-O-(dấu hỏi)]
+Kết quả: Xin chào ban giám khảo.
 """
 
 _THINK_RE = re.compile(r"<think>.*?(</think>|$)", re.DOTALL | re.IGNORECASE)
@@ -155,17 +162,21 @@ def _spell_token(label: str) -> str:
 _SYLLABLE_RE = re.compile(
     r"^(ngh|ng|gh|gi|kh|nh|ph|th|tr|ch|qu|[bcdđghklmnprstvx])?([aăâeêioôơuưy]{1,3})(ng|nh|ch|[cmnpt])?$")
 _MAX_SYLLABLE = 7
+_OPEN_ONLY = {"ia", "ua", "ưa"}
 
 
 def _split_syllables(run: str) -> list[str]:
-    best: list[list[str] | None] = [[]] + [None] * len(run)
+    best: list[tuple[int, int, list[str]] | None] = [(0, 0, [])] + [None] * len(run)
     for end in range(1, len(run) + 1):
         for start in range(end - 1, max(0, end - _MAX_SYLLABLE) - 1, -1):
             prev = best[start]
-            if prev is not None and _SYLLABLE_RE.match(run[start:end]):
-                if best[end] is None or len(prev) + 1 < len(best[end]):
-                    best[end] = prev + [run[start:end]]
-    return best[-1] or [run]
+            match = _SYLLABLE_RE.match(run[start:end])
+            if prev is not None and match:
+                odd = int(bool(match.group(3)) and match.group(2)[-2:] in _OPEN_ONLY)
+                cost = (prev[0] + 1, prev[1] + odd, prev[2] + [run[start:end]])
+                if best[end] is None or cost[:2] < best[end][:2]:
+                    best[end] = cost
+    return best[-1][2] if best[-1] else [run]
 
 
 def _apply_tone(syllable: str, mark: str) -> str:

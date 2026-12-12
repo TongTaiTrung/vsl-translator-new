@@ -133,6 +133,12 @@ class SentenceTests(unittest.TestCase):
         self.assertEqual(naive_sentence(list("anhem")), "Anh em")
         self.assertEqual(naive_sentence(list("xyz")), "Xyz")
 
+    def test_consonant_between_vowels_starts_next_syllable(self):
+        words = ["xin chào", "b", "a", "n", "g", "i", "a", "m", "dấu sắc", "k", "h", "a", "o", "dấu hỏi"]
+        self.assertEqual(format_labels(words), "xin chào | [đánh vần: B-A-N-G-I-A-M-(dấu sắc)-K-H-A-O-(dấu hỏi)]")
+        self.assertEqual(naive_sentence(words), "Xin chào Ban giám khảo")
+        self.assertIn("Kết quả: Xin chào ban giám khảo.", build_system_prompt())
+
     def test_system_prompt_contains_glossary(self):
         prompt = build_system_prompt({"toi": "tôi"})
         self.assertIn('"toi" = "tôi"', prompt)

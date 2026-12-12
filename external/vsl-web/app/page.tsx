@@ -1079,9 +1079,9 @@ export default function Home() {
             </label>
             {state?.resolution && (
               <p className="help">
-                Camera: {state.resolution}, pad về 1280×1280. MediaPipe chạy trên trình duyệt
-                {state.delegate ? ` (${state.delegate}${state.detectMs != null ? `, ${state.detectMs} ms/frame` : ""})` : ""}, chỉ gửi landmark lên API.
-                {state.captureFps != null && ` Thu ${state.captureFps} fps (chuẩn 15; máy chậm vẫn dự đoán đủ 2 giây nhưng ít chi tiết chuyển động hơn).`}
+                {/* Camera: {state.resolution}, pad về 1280×1280. MediaPipe chạy trên trình duyệt
+                {state.delegate ? ` (${state.delegate}${state.detectMs != null ? `, ${state.detectMs} ms/frame` : ""})` : ""}, chỉ gửi landmark lên API. */}
+                {/* {state.captureFps != null && ` Thu ${state.captureFps} fps (chuẩn 15; máy chậm vẫn dự đoán đủ 2 giây nhưng ít chi tiết chuyển động hơn).`} */}
               </p>
             )}
           </section>

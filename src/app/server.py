@@ -73,7 +73,7 @@ class FrameFeatureExtractor:
         if mirror_data:
             frame_bgr = cv2.flip(frame_bgr, 1)
         pose_result, hand_result, _ = self._landmarkers.detect(frame_padding(frame_bgr), timestamp_ms=timestamp_ms)
-        return extract(pose_result, hand_result)
+        return extract(pose_result, hand_result) # return the features from pose_result and hand_result
 
     def close(self) -> None:
         self._landmarkers.close()

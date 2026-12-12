@@ -393,6 +393,7 @@ canvas.pan { touch-action: pan-y; }
       <a href="#ma-nguon">Mã nguồn</a>
       <a href="#han-che">Hạn chế</a>
       <a href="#kien-thuc">Kiến thức ML</a>
+      <a href="#cong-thuc">Công thức</a>
     </nav>
     <button class="icon-btn" id="themeBtn" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng / tối">◐</button>
   </div>
@@ -1703,6 +1704,201 @@ chọn θ nhỏ nhất trong {0.20, 0.25, …, 0.95} có acc ≥ mục_tiêu và
       <thead><tr><th>Thuật ngữ</th><th>Tiếng Anh</th><th>Nghĩa ngắn gọn</th><th>Mô phỏng</th></tr></thead>
       <tbody id="glossBody"></tbody>
     </table></div>
+  </div>
+</section>
+
+<!-- ================= 14. CÔNG THỨC TOÁN HỌC ================= -->
+<section id="cong-thuc">
+  <style>
+    #cong-thuc .fx { font-family: ui-serif, "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 16px; line-height: 1.75; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 10px 0; overflow-x: auto; white-space: nowrap; }
+    #cong-thuc .fx .lbl { font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; white-space: normal; }
+    #cong-thuc .fx.sm { font-size: 14px; }
+    #cong-thuc .vars { font-size: 13px; color: var(--muted); margin: 2px 0 14px; }
+    #cong-thuc .vars code { font-size: 12px; }
+    #cong-thuc .fx sub, #cong-thuc .fx sup { font-size: 70%; }
+    #cong-thuc table td:first-child { white-space: nowrap; }
+    #cong-thuc table td .fx { margin: 4px 0; }
+  </style>
+  <div class="sec-head"><span class="sec-num">14</span><h2>Công thức toán học</h2></div>
+  <p class="sub">Tất cả công thức mà mã nguồn thực sự tính, viết theo thứ tự pipeline: từ landmark MediaPipe → 383 đặc trưng mỗi frame → chuỗi (30, 434) → mạng → xác suất đã hiệu chỉnh → quyết định chấp nhận/từ chối. Mỗi công thức ghi kèm tên hằng số và file gốc để đối chiếu. Ký hiệu: <code>p</code> = điểm landmark, <code>w</code> = độ rộng vai, ⊙ = nhân từng phần tử, ‖·‖ = chuẩn Euclid.</p>
+
+  <!-- ===== A ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">A</span>Hệ trục thân &amp; chuẩn hoá theo vai <small class="muted">src/features/extract.py</small></div>
+
+    <div class="fx"><span class="lbl">A1. Scale z của pose (Z_POSE = 0.5)</span>z̃<sub>i</sub> = 0.5 · z<sub>i</sub></div>
+    <div class="fx"><span class="lbl">A2. Độ rộng vai (bỏ frame nếu w &lt; 0.02)</span>w = ‖(x<sub>L</sub> − x<sub>R</sub>, y<sub>L</sub> − y<sub>R</sub>)‖<sub>2</sub></div>
+    <div class="fx"><span class="lbl">A3. Gốc hệ trục = trung điểm hai vai</span>m = ½ (p<sub>L</sub> + p<sub>R</sub>)</div>
+    <div class="fx"><span class="lbl">A4. Trục x̂, ŷ, ẑ (ŷ là phương thẳng đứng ảnh chiếu lên mặt phẳng ⊥ x̂)</span>
+      x̂ = normalize((p<sub>L</sub> − p<sub>R</sub>) ⊙ (1, 1, 0.3)) &nbsp;&nbsp; ŷ = normalize(v − (v·x̂) x̂), v = (0, 1, 0) &nbsp;&nbsp; ẑ = x̂ × ŷ
+    </div>
+    <div class="fx"><span class="lbl">A5. Đổi mọi điểm sang hệ thân (R = [x̂ ŷ ẑ])</span>q<sub>thân</sub> = (q − m) · R / w</div>
+    <div class="fx sm"><span class="lbl">A6. Ghép tay với cổ tay pose (Hungarian, chi phí chuẩn hoá theo w)</span>C<sub>ij</sub> = ‖h<sub>i</sub> − c<sub>j</sub>‖<sub>2</sub> / w &nbsp;&nbsp; min<sub>σ</sub> Σ<sub>i</sub> C<sub>i,σ(i)</sub>, nhận cặp nếu C ≤ 0.8</div>
+    <div class="fx sm"><span class="lbl">A7. Cờ hiện diện của tay (PRESENCE_TEMPERATURE = 0.35)</span>presence = exp(−(d / 0.35)²), d = C<sub>ij</sub> của tay đó; presence = 0 khi d &gt; 0.8</div>
+    <div class="vars">Lưu ý: mọi toạ độ (kể cả pose) đều đi qua A4–A5, nên người cao hay thấp, đứng gần hay xa camera đều cho cùng thang đo.</div>
+  </div>
+
+  <!-- ===== B ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">B</span>383 đặc trưng mỗi frame (FEATURE_DIM) <small class="muted">src/features/extract.py · _GROUPS</small></div>
+    <p class="sub" style="margin:0 0 6px">Ký hiệu chung: c = tâm lòng bàn tay = mean(p<sub>0</sub>, p<sub>5</sub>, p<sub>9</sub>, p<sub>13</sub>, p<sub>17</sub>); t<sub>k</sub> = đầu ngón thứ k (t<sub>4</sub> cái, t<sub>8</sub> trỏ, t<sub>12</sub> giữa, …); n = mũi; f<sub>k</sub> = đỉnh thứ k của tay trong hệ thân.</p>
+
+    <div class="table-wrap"><table class="gloss">
+      <thead><tr><th>Nhóm (số cột)</th><th>Công thức</th></tr></thead>
+      <tbody>
+        <tr><td>hand_pos (18)</td><td><div class="fx sm">(c, t<sub>4</sub>, t<sub>8</sub>) của mỗi tay, trong hệ thân: 3 điểm × 3 toạ độ × 2 tay</div></td></tr>
+        <tr><td>inter_hand_vec (3)</td><td><div class="fx sm">v<sub>LR</sub> = c<sub>L</sub> − c<sub>R</sub></div></td></tr>
+        <tr><td>body_contact (22)</td><td><div class="fx sm">g<sub>k</sub> = max<sub>p ∈ tay</sub> exp(−γ<sub>k</sub> ‖(a<sub>k</sub> − p) ⊙ (1, 1, 0.25)‖²), k = 1…11, mỗi tay</div>
+          <div class="vars">11 mốc a<sub>k</sub>: trán, mũi, miệng, cằm, má trái/phải, cổ, ngực (0, 0.35, 0), bụng (0, 0.9, 0), vai trái/phải (±0.5, 0, 0). γ = (18, 18, 18, 18, 18, 18, 10, 6, 4, 8, 8). Hệ số 0.25 ở trục z làm giảm độ nhiễu của z pose.</div></td></tr>
+        <tr><td>hand_contact (4)</td><td><div class="fx sm">K(d) = exp(−8 d²), với d ∈ {‖L<sub>0</sub>−R<sub>0</sub>‖, ‖L<sub>1</sub>−R<sub>1</sub>‖, ‖L<sub>2</sub>−R<sub>2</sub>‖, min<sub>i,j</sub> ‖L<sub>i</sub>−R<sub>j</sub>‖}</div></td></tr>
+        <tr><td>face_vec (12)</td><td><div class="fx sm">(c − n, t<sub>8</sub> − n) của mỗi tay, trong hệ thân</div></td></tr>
+        <tr><td>hand_scale (2)</td><td><div class="fx sm">s<sub>tay</sub> = (1/5) Σ<sub>(a,b)</sub> ‖p<sub>a</sub> − p<sub>b</sub>‖ / w, với 5 cặp xương lòng bàn tay (0–5, 0–9, 0–13, 0–17, 5–17) trên ảnh</div>
+          <div class="vars">Là độ sâu tương đối của tay so với thân: tay gần camera thì xương lòng bàn tay dài hơn.</div></td></tr>
+        <tr><td>handshape (76 = 38 × 2)</td><td><div class="fx sm">palm = ‖p<sub>9</sub> − p<sub>0</sub>‖ &nbsp; cos θ<sub>j</sub> = u<sub>j</sub><sup>in</sup> · u<sub>j</sub><sup>out</sup> (15 khớp) &nbsp; tip<sub>k</sub> = ‖t<sub>k</sub> − p<sub>0</sub>‖ / palm (5) &nbsp; spread<sub>i</sub> = f<sub>i</sub> · f<sub>i+1</sub> (4) &nbsp; pinch = exp(−3 (‖·‖/palm)²) (8 cặp) &nbsp; thumb (3) &nbsp; tip-order (3)</div>
+          <div class="vars">u là vector đơn vị của xương; f<sub>i</sub> = normalize(t<sub>i</sub> − b<sub>i</sub>) với b<sub>i</sub> là gốc ngón. Nguồn toạ độ là hand_world nếu có, còn không thì landmark ảnh.</div></td></tr>
+        <tr><td>hand_local (120 = 60 × 2)</td><td><div class="fx sm">u<sub>k</sub> = ((p<sub>k</sub> − p<sub>0</sub>) · [f, a, n]) / palm, k = 1…20</div>
+          <div class="vars">Hệ khung lòng bàn tay: f = trục tiến (palm_dir trực giao hoá), a = trục ngang (từ ngón trỏ đến út), n = pháp tuyến lòng bàn tay = normalize((p<sub>5</sub>−p<sub>0</sub>) × (p<sub>17</sub>−p<sub>0</sub>)), đổi dấu với tay trái. Bất biến với xoay và tỉ lệ.</div></td></tr>
+        <tr><td>finger_curl (90 = 45 × 2)</td><td><div class="fx sm">θ = atan2(‖b<sub>in</sub> × b<sub>out</sub>‖, b<sub>in</sub> · b<sub>out</sub>) &nbsp; Θ<sub>ngón</sub> = Σ θ &nbsp; hook = Σ<sub>j≥2</sub> θ &nbsp; straight = ‖t − gốc‖ / Σ ‖b‖</div>
+          <div class="vars">Ảnh cho 15 góc + 3 nhóm × 5 ngón = 30 số; hand_world cho 3 nhóm × 5 ngón = 15 số; tổng 45 mỗi tay. Dùng atan2 thay cho arccos để tránh mất độ chính xác khi góc gần 0 hoặc π.</div></td></tr>
+        <tr><td>hand_closure (16 = 8 × 2)</td><td><div class="fx sm">gap<sub>i</sub> = ‖t<sub>4</sub>−t<sub>8</sub>‖/palm &nbsp; gap<sub>m</sub> = ‖t<sub>4</sub>−t<sub>12</sub>‖/palm &nbsp; seg = min<sub>đoạn</sub> dist(t<sub>4</sub>, đoạn trỏ/giữa)/palm &nbsp; open = gap<sub>i</sub> / (gap<sub>i</sub> + loop + 10⁻⁹), loop = Σ ‖Δ‖ dọc chuỗi [4,3,2,5,6,7,8]</div>
+          <div class="vars">open nhỏ ≈ 0.09 với chữ "o" (vòng khép), lớn ≈ 0.22 với chữ "c" (vòng hở).</div></td></tr>
+        <tr><td>orientation (18 = 9 × 2)</td><td><div class="fx sm">[ d, n, (f·d, f·n, f·s) ] &nbsp; d = normalize(p<sub>9</sub> − p<sub>0</sub>), n như ở trên, f = normalize(p<sub>cổ tay</sub> − p<sub>khuỷu</sub>), s = d × n</div>
+          <div class="vars">Phần cuối là NaN khi không thấy khuỷu hoặc cổ tay.</div></td></tr>
+        <tr><td>presence (2)</td><td><div class="fx sm">presence<sub>L</sub>, presence<sub>R</sub> từ A7</div></td></tr>
+      </tbody>
+    </table></div>
+    <div class="fx sm"><span class="lbl">Tổng số cột</span>383 = 18 + 3 + 22 + 4 + 12 + 2 + 76 + 120 + 90 + 16 + 18 + 2</div>
+    <div class="vars">Biến thể tăng cường (view.py) mô phỏng camera khác bằng xoay yaw/pitch/roll quanh tâm vai, R = R<sub>yaw</sub> R<sub>pitch</sub> R<sub>roll</sub>, rồi chiếu phối cảnh: proj = f / (f·D + z<sub>c</sub>), xy′ = xy · proj. Với đặc trưng đã trích, pitch được tính trực tiếp: y′ = y cos θ + z sin θ, z′ = z cos θ − y sin θ, trong đó z của pose được nhân với Z_POSE · POSE_Z_GAIN = 0.5 · 3.35.</div>
+  </div>
+
+  <!-- ===== C ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">C</span>Xử lý chuỗi: 30 × 434 <small class="muted">src/features/extract.py · process_sequence</small></div>
+
+    <div class="fx sm"><span class="lbl">C1. Lấp khoảng trống (nội suy tuyến tính; khoảng trống &gt; 6 frame đặt về 0)</span>x<sub>t</sub> = interp(t; các frame có giá trị), nếu |gap| &gt; 6 thì x<sub>t</sub> = 0</div>
+    <div class="fx sm"><span class="lbl">C2. Khử gai (spike) trong từng cột, s<sub>c</sub> theo nhóm: 1 cho hand_pos / inter / face, 0.5 cho hand_scale, 2 cho còn lại, ∞ cho presence</span>
+      d<sub>−</sub> = x<sub>t</sub> − x<sub>t−1</sub>, d<sub>+</sub> = x<sub>t</sub> − x<sub>t+1</sub>, m = min(|d<sub>−</sub>|, |d<sub>+</sub>|)<br>
+      gai khi d<sub>−</sub>·d<sub>+</sub> &gt; 0 &nbsp; và &nbsp; m &gt; 0.45·s<sub>c</sub> &nbsp; và &nbsp; |x<sub>t+1</sub> − x<sub>t−1</sub>| &lt; 0.5·m, khi đó x<sub>t</sub> ← ½ (x<sub>t−1</sub> + x<sub>t+1</sub>)
+    </div>
+    <div class="fx sm"><span class="lbl">C3. Nắn về 30 frame (nội suy tuyến tính theo thời gian chuẩn hoá)</span>u<sub>i</sub> = i / (T − 1), u′<sub>k</sub> = k / 29, x′(u′<sub>k</sub>) = nội suy tuyến tính của x(u<sub>i</sub>)</div>
+    <div class="fx sm"><span class="lbl">C4. Chuyển động (39 cột: hand_pos + inter_hand_vec + orientation)</span>
+      x̃<sub>t</sub> = ¼ x<sub>t−1</sub> + ½ x<sub>t</sub> + ¼ x<sub>t+1</sub> &nbsp;&nbsp; v<sub>t</sub> = 29 · (x̃<sub>t+1</sub> − x̃<sub>t−1</sub>) / 2
+    </div>
+    <div class="fx sm"><span class="lbl">C5. Nét gạch (STROKE_LAG L = 5; 12 cột = 2 tay × (3 + 3))</span>
+      d<sub>tip</sub>(t) = p<sub>t₈</sub>(t+5) − p<sub>t₈</sub>(t) &nbsp;&nbsp; s(t) = ‖d<sub>tip</sub>(t) ⊙ (1, 1, 0.25)‖ &nbsp;&nbsp; t* = argmax<sub>t hợp lệ</sub> s(t)<br>
+      stroke<sub>tay</sub> = [ d<sub>tip</sub>(t*) , c(t*+5) − c(t*) ] &nbsp;(c = tâm lòng bàn tay)
+    </div>
+    <div class="fx sm"><span class="lbl">C6. Kết quả</span>S ∈ ℝ<sup>30 × 434</sup>, 434 = 383 + 39 + 12 &nbsp; (mỗi frame đều mang cùng 12 cột nét)</div>
+    <div class="vars">Chỉ những cửa sổ mà tay hiện diện, nằm trên REST_Y = 0.9 và ổn định trong 1 frame mới được tính là nét, nên một tay mới xuất hiện không bị tính là nét. Một tay có median y của lòng bàn tay &gt; 0.9 bị coi là tay nghỉ và xoá toàn bộ cột của nó.</div>
+  </div>
+
+  <!-- ===== D ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">D</span>Chuẩn hoá &amp; tăng cường dữ liệu <small class="muted">src/model/training.py · Normalizer, Augmenter</small></div>
+
+    <div class="fx sm"><span class="lbl">D1. Z-score có kẹp (σ ≥ 10⁻³, NaN → 0)</span>x̃ = clip((x − μ) / σ, −8, 8)</div>
+    <div class="fx sm"><span class="lbl">D2. Thống kê theo tay khi presence_norm = True (lấy μ, σ riêng cho các frame tay đó hiện diện)</span>μ<sub>tay</sub> = mean{x<sub>t</sub> : tay hiện diện}, σ<sub>tay</sub> = max(std{·}, 10⁻³)</div>
+    <div class="fx sm"><span class="lbl">D3. Biến dạng thời gian (time warp, s = cường độ)</span>Δ<sub>t</sub> = max(0.2, 1 + 0.5 s ε<sub>t</sub>), ε ~ N(0, 1); τ<sub>t</sub> = cumsum(Δ) chuẩn hoá về [0, 1]; t′ = a + (b − a) τ, a, b ~ U(0, 0.12 s) và b = 1 − U(0, 0.12 s); lấy mẫu tuyến tính</div>
+    <div class="fx sm"><span class="lbl">D4. Nhiễu, nhân tỉ lệ theo cột, rơi frame</span>x ← x + 0.08 s · N(0, 1) &nbsp;&nbsp; x ← x · (1 + 0.08 s · ξ<sub>cột</sub>), ξ ~ N(0,1) &nbsp;&nbsp; frame bị xoá với xác suất 0.06 s</div>
+    <div class="fx sm"><span class="lbl">D5. Mixup (chỉ khi mixup_alpha &gt; 0, mặc định tắt; chỉ khi không có tay phụ; xác suất 0.6 s, λ ~ Beta(α, α))</span>x̃ = λ x<sub>i</sub> + (1 − λ) x<sub>π(i)</sub>, nhãn mất mát = λ · CE(y<sub>i</sub>) + (1 − λ) · CE(y<sub>π(i)</sub>)</div>
+    <div class="fx sm"><span class="lbl">D6. Tay phụ (distractor, xác suất p = 0.4): chèn tay của mẫu khác vào clip chỉ có một tay</span>x<sub>tay trống</sub> ← tay của mẫu donor, và nếu distractor_geometry bật thì tính lại các cột quan hệ giữa hai tay</div>
+    <div class="fx sm"><span class="lbl">D7. Bộ điều khiển thích nghi (s ∈ [0.1, 1], cập nhật mỗi 3 epoch từ epoch 5)</span>
+      dropout = clip(0.2 · (0.5 + s), 0.05, 0.5) &nbsp; group_drop = 0.12 s &nbsp; p<sub>mixup</sub> = 0.6 s<br>
+      s ← max(0.1, s − 0.1) nếu acc<sub>aug</sub> &lt; 0.75; s ← min(1, s + 0.1) nếu (train − val) &gt; 0.12 và acc<sub>aug</sub> &gt; 0.85
+    </div>
+    <div class="vars">Vẫn giữ nguyên bất biến: mẫu tăng cường cùng origin_sample_id với mẫu gốc, nên cùng nhóm trong StratifiedGroupKFold. Tăng cường không bao giờ được tăng cường tiếp.</div>
+  </div>
+
+  <!-- ===== E ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">E</span>Kiến trúc mạng <small class="muted">src/model/training.py · GroupStem, MultiScaleBlock, VSLNet, HandPairNet, SignFormer</small></div>
+
+    <div class="fx sm"><span class="lbl">E1. GroupStem: mỗi nhóm cột g (kích thước |g|) có một nhánh riêng</span>
+      h<sub>g</sub> = GELU(LN(W<sub>g</sub> x<sub>g</sub> + b<sub>g</sub>)), dim h<sub>g</sub> = clip(round(|g|/2), 8, 64)<br>
+      h = Dropout(GELU(LN(W<sub>p</sub> [h<sub>1</sub>; …; h<sub>G</sub>] + b<sub>p</sub>))) ∈ ℝ<sup>d</sup>, d = 128; nhóm presence nhân với 0.25
+    </div>
+    <div class="fx sm"><span class="lbl">E2. MultiScaleBlock (tích chập tách kênh, kernel 3, 5, 9, có residual)</span>
+      y = x + Dropout(GELU(BN(W<sub>pw</sub> [DW<sub>3</sub>x ; DW<sub>5</sub>x ; DW<sub>9</sub>x])))
+    </div>
+    <div class="fx sm"><span class="lbl">E3. GRU hai chiều (hidden 96/hướng) và gộp chú ý</span>
+      H = BiGRU(·) ∈ ℝ<sup>30 × 192</sup> &nbsp;&nbsp; a<sub>t</sub> = softmax<sub>t</sub>(w<sup>⊤</sup> h<sub>t</sub>) &nbsp;&nbsp; z<sub>pool</sub> = [ Σ<sub>t</sub> a<sub>t</sub> h<sub>t</sub> ; (1/30) Σ<sub>t</sub> h<sub>t</sub> ; max<sub>t</sub> h<sub>t</sub> ] ∈ ℝ<sup>576</sup>
+    </div>
+    <div class="fx sm"><span class="lbl">E4. Đầu ra</span>
+      Linear: z = W z̃ + b &nbsp;&nbsp;&nbsp; Cosine: z<sub>k</sub> = s · cos(e, W<sub>k</sub>) = s · ⟨normalize(e), normalize(W<sub>k</sub>)⟩, e = Linear(z̃) ∈ ℝ<sup>128</sup>, s học được, khởi tạo 12
+    </div>
+    <div class="fx sm"><span class="lbl">E5. HandPairNet: một nhánh mã hoá dùng chung cho cả hai tay (trọng số chia sẻ)</span>
+      Khi tay vắng mặt, vector của nó được thay bằng một token học được. Phần sau là MultiScaleBlock + BiGRU như VSLNet. Yêu cầu presence_norm = True.
+    </div>
+    <div class="fx sm"><span class="lbl">E6. SignFormer: Transformer pre-LN trên điểm (chỉ triển khai, chưa kiểm chứng)</span>
+      PE(pos, 2i) = sin(pos / 10000<sup>2i/d</sup>), PE(pos, 2i+1) = cos(…)<br>
+      Attention(Q, K, V) = softmax(QKᵀ / √d<sub>h</sub>) V<br>
+      x′ = x + DropPath<sub>p<sub>l</sub></sub>(Attn(LN(x))) &nbsp;&nbsp; x″ = x′ + DropPath<sub>p<sub>l</sub></sub>(FF(LN(x′))), &nbsp; p<sub>l</sub> = 0.1 · (l+1) / L
+    </div>
+    <div class="fx sm"><span class="lbl">E7. Điểm khớp học được (20 khớp, SignFormer)</span>u<sub>k</sub> = W<sub>in</sub> p<sub>k</sub> + j<sub>k</sub>, j<sub>k</sub> học được, khởi tạo N(0, 0.02²)</div>
+  </div>
+
+  <!-- ===== F ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">F</span>Hàm mất mát &amp; tối ưu <small class="muted">src/model/training.py · train_one</small></div>
+
+    <div class="fx sm"><span class="lbl">F1. Cross-entropy có làm mượt nhãn (ε = 0.1) và trọng số lớp</span>
+      q<sub>k</sub> = (1 − ε) δ<sub>k,y</sub> + ε / K &nbsp;&nbsp; L<sub>CE</sub> = − Σ<sub>k</sub> w<sub>y</sub> q<sub>k</sub> log p<sub>k</sub>, p = softmax(z)<br>
+      w<sub>c</sub> = (N / (K n<sub>c</sub>))<sup>½</sup> nếu max n / min n &gt; 1.5, nhân thêm trọng số nghịch đảo tần suất lấy mẫu epoch đầu
+    </div>
+    <div class="fx sm"><span class="lbl">F2. Hard-negative margin (m = 0.8, trọng số 0.25; chỉ khi không mixup)</span>
+      L<sub>hn</sub> = mean<sub>i</sub> max(0, m + max<sub>k≠y<sub>i</sub></sub> z<sub>ik</sub> − z<sub>i,y<sub>i</sub></sub>)
+    </div>
+    <div class="fx sm"><span class="lbl">F3. Tay phụ và nhất quán (trọng số 0.5 và 0.12)</span>
+      L<sub>extra</sub> = CE(z<sup>extra</sup>, y) &nbsp;&nbsp; L<sub>cons</sub> = KL(p<sup>gốc</sup> ‖ p<sup>extra</sup>) = Σ<sub>k</sub> p<sub>k</sub><sup>gốc</sup> (log p<sub>k</sub><sup>gốc</sup> − log p<sub>k</sub><sup>extra</sup>), p<sup>gốc</sup> được detach
+    </div>
+    <div class="fx sm"><span class="lbl">F4. Mẫu "đứng yên" (still negatives, trọng số 0.5): đẩy về phân phối đều</span>
+      L<sub>u</sub> = −(1/K) Σ<sub>k</sub> log p<sub>k</sub> − log K = KL(U ‖ p)
+    </div>
+    <div class="fx"><span class="lbl">F5. Tổng mất mát một bước</span>
+      L = [λ L<sub>CE</sub>(y<sub>i</sub>) + (1 − λ) L<sub>CE</sub>(y<sub>π(i)</sub>)] &nbsp;hoặc&nbsp; [L<sub>CE</sub> + 0.25 L<sub>hn</sub>] &nbsp;+&nbsp; 0.5 L<sub>extra</sub> &nbsp;+&nbsp; 0.12 L<sub>cons</sub> &nbsp;+&nbsp; 0.5 L<sub>u</sub>
+    </div>
+    <div class="fx sm"><span class="lbl">F6. AdamW (lr = 2·10⁻³, weight decay 0.05, không decay cho bias và norm)</span>
+      θ ← θ − η (m̂ / (√v̂ + ε) + λ θ), m̂, v̂ là moment bậc 1 và 2 đã hiệu chỉnh bias; clip gradient theo chuẩn 1.0
+    </div>
+    <div class="fx sm"><span class="lbl">F7. Lịch học: warmup tuyến tính 5 epoch rồi cosine</span>
+      η<sub>t</sub> = η<sub>0</sub> (t+1)/T<sub>w</sub> khi t &lt; T<sub>w</sub>;&nbsp; η<sub>t</sub> = η<sub>min</sub> + (η<sub>0</sub> − η<sub>min</sub>) · ½ (1 + cos(π p)), p = (t − T<sub>w</sub>) / (T − T<sub>w</sub>), η<sub>min</sub> = 10⁻⁵
+    </div>
+    <div class="fx sm"><span class="lbl">F8. EMA của trọng số (decay 0.99), mô hình dùng để đánh giá và lưu</span>
+      θ<sub>ema</sub> ← 0.99 · θ<sub>ema</sub> + 0.01 · θ
+    </div>
+    <div class="fx sm"><span class="lbl">F9. Chọn checkpoint</span>
+      Mô hình lưu lại là epoch có độ chính xác validation tốt nhất (val loss làm khoá phụ). Với select_after_warmup = N, chỉ xét các epoch từ warmup_epochs + N trở đi (notebook dùng N = 5).
+    </div>
+  </div>
+
+  <!-- ===== G ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">G</span>Hiệu chỉnh, tập hợp &amp; từ chối <small class="muted">src/model/training.py · VSLEnsemble, fit_temperature, choose_reject_threshold</small></div>
+
+    <div class="fx sm"><span class="lbl">G1. Ensemble: trung bình xác suất của M mô hình, mỗi mô hình có chuẩn hoá riêng</span>
+      p̄ = (1/M) Σ<sub>m</sub> softmax(z<sub>m</sub> / T)
+    </div>
+    <div class="fx sm"><span class="lbl">G2. Hiệu chỉnh nhiệt độ (temperature scaling) trên logit OOF, T ∈ [1, 10]</span>
+      T = exp(log T<sub>min</sub> + (log T<sub>max</sub> − log T<sub>min</sub>) · σ(r)), &nbsp; r = argmin<sub>r</sub> −(1/N) Σ<sub>i</sub> log softmax(z<sub>i</sub> / T)<sub>y<sub>i</sub></sub> &nbsp; (LBFGS)
+    </div>
+    <div class="fx sm"><span class="lbl">G3. Ngưỡng từ chối: chọn τ nhỏ nhất đạt độ chính xác ≥ 0.95 với độ phủ ≥ 0.5</span>
+      conf<sub>i</sub> = max<sub>k</sub> p<sub>ik</sub> &nbsp;&nbsp; Cov(τ) = P(conf ≥ τ) &nbsp;&nbsp; Acc(τ) = P(đúng | conf ≥ τ) &nbsp;&nbsp; τ* = min{τ ∈ {0.20, 0.25, …, 0.95} : Acc(τ) ≥ 0.95, Cov(τ) ≥ 0.5}, mặc định 0.5
+    </div>
+    <div class="fx sm"><span class="lbl">G4. Ngưỡng khi chạy (predict.py): không đạt ngưỡng thì trả unknown</span>
+      θ = max(τ*, 0.65) &nbsp;&nbsp; conf &lt; θ ⇒ "unknown" (lý do low_confidence)
+    </div>
+    <div class="fx sm"><span class="lbl">G5. Chấp nhận: thêm điều kiện khoảng cách với hạng nhì</span>
+      g = p<sub>(1)</sub> − p<sub>(2)</sub> (bỏ unknown khỏi thứ hạng), chấp nhận ⇔ conf ≥ θ và g ≥ 0.08; nếu có conf ≥ θ nhưng g &lt; 0.08 thì lý do là ambiguous
+    </div>
+    <div class="fx sm"><span class="lbl">G6. Các chỉ số đánh giá</span>
+      Acc = (1/N) Σ 1[ŷ<sub>i</sub> = y<sub>i</sub>] &nbsp;&nbsp; Top-5 = (1/N) Σ 1[y<sub>i</sub> ∈ top₅(z<sub>i</sub>)] &nbsp;&nbsp; CE = −(1/N) Σ log p<sub>i,y<sub>i</sub></sub> &nbsp;&nbsp; — tính trên mẫu gốc (validation_mask), không tính trên mẫu tăng cường
+    </div>
+  </div>
+
+  <!-- ===== H ===== -->
+  <div class="card">
+    <div class="lab-title"><span class="badge">H</span>Ghi chú khi cập nhật <small class="muted">đối chiếu</small></div>
+    <p class="sub" style="margin:0">Các hằng số trong công thức đều đọc từ mã nguồn (<code>src/features/extract.py</code>, <code>src/model/training.py</code>, <code>src/model/predict.py</code>). Khi đổi bất kỳ hằng số nào trong số này thì phải cập nhật lại trang, và nếu đổi công thức trích xuất thì phải tăng <code>FEATURE_VERSION</code> rồi chạy lại trích xuất (<code>src/data/reextract.py</code>).</p>
   </div>
 </section>
 

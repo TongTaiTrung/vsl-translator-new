@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<!-- Interactive per-neuron simulation of the trained VSLNet; data is injected by tools/nn_sim/export.py. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VSLNet · mô phỏng từng neuron</title>
+<style>
+:root{--bg:#0b0f15;--panel:#121821;--panel2:#18202b;--line:#253042;--text:#e6edf3;--muted:#8b98a9;--amber:#ffb547;--cyan:#3fc5ff;--pos:#5ee08a;--neg:#ff5c7a;--accent:#a78bfa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow:hidden}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 410px;height:100vh}
+header{grid-column:1/3;display:flex;gap:14px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+header h1 small{color:var(--muted);font-weight:400;margin-left:6px}
+.ctl{display:flex;align-items:center;gap:6px;color:var(--muted)}
+select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#3a4a63}
+button.primary{background:#2b3b55;border-color:#3d5378;min-width:84px}
+input[type=range]{accent-color:var(--amber);width:210px}
+#frameLbl{font-variant-numeric:tabular-nums;min-width:86px;color:var(--text)}
+#stage{position:relative;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
+#net.drag{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:#05080cde;border:1px solid var(--line);padding:5px 9px;border-radius:7px;font-size:12px;display:none;white-space:nowrap;z-index:5}
+#tip b{color:var(--amber)}
+.hud{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;z-index:4}
+.hud button{padding:4px 10px}
+.hint{position:absolute;right:12px;top:10px;color:var(--muted);font-size:11.5px;background:#0b0f15cc;padding:4px 9px;border-radius:7px;border:1px solid var(--line)}
+#side{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 40px}
+#side h2{font-size:15px;margin:0 0 4px}
+#side h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:18px 0 6px;font-weight:600}
+#side p{margin:4px 0 8px;color:#c9d3de}
+.muted{color:var(--muted)}
+.nhead{display:flex;gap:12px;align-items:center}
+.nhead canvas{width:84px;height:84px;flex:none;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.ntitle{font-size:15px;font-weight:650;line-height:1.3}
+.npath{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:#cbd5e1;background:var(--panel2)}
+.fname{font-size:16px;font-weight:650;color:var(--amber)}
+pre.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#0b0f15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;color:#dbe7f3}
+canvas.plot{width:100%;height:170px;display:block;background:#0b0f15;border:1px solid var(--line);border-radius:8px}
+canvas.spark{width:100%;height:96px;display:block;background:#0b0f15;border:1px solid var(--line);border-radius:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12.5px}
+.kv div:nth-child(odd){color:var(--muted)}
+.kv div:nth-child(even){font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-align:right}
+.links{display:flex;flex-direction:column;gap:2px}
+.link{display:grid;grid-template-columns:1fr 64px 62px;gap:8px;align-items:center;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12px}
+.link:hover{background:var(--panel2)}
+.link .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link .w{font-family:ui-monospace,Menlo,monospace;text-align:right}
+.bar{height:6px;border-radius:3px;background:#263041;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.lg{display:flex;gap:8px;align-items:center;padding:4px;border-radius:7px;cursor:pointer}
+.lg:hover{background:var(--panel2)}
+.lg canvas{width:38px;height:38px;flex:none}
+.lg span{font-size:11.5px;line-height:1.25}
+.lg span em{display:block;font-style:normal;color:var(--muted);font-size:10.5px}
+.pipe{display:flex;flex-direction:column;gap:2px}
+.pipe div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12px}
+.pipe div:hover{background:var(--panel2)}
+.pipe code{color:var(--muted);font-size:11px}
+.prob{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.prob .bar{height:9px}
+.verdict{padding:8px 10px;border-radius:8px;margin-top:8px;font-size:12.5px}
+.verdict.ok{background:#12301f;border:1px solid #1f5c38}
+.verdict.no{background:#341820;border:1px solid #6b2a3a}
+.back{font-size:12px;color:var(--muted);cursor:pointer;margin-bottom:8px;display:inline-block}
+.back:hover{color:var(--text)}
+.gates{display:grid;grid-template-columns:28px 1fr 60px;gap:6px 8px;align-items:center;font-size:12px}
+.gates .bar{height:8px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20}
+.modal.hidden{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(760px,94vw);box-shadow:0 20px 60px #000c}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px}
+.mhead .x{cursor:pointer;color:var(--muted);font-size:18px}
+.vwrap{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.vwrap video{width:100%;height:100%;object-fit:contain;transform:scaleX(-1);display:block}
+#recOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:92px;font-weight:800;color:#fff;text-shadow:0 4px 20px #000;pointer-events:none}
+#recOverlay.rec{align-items:flex-start;justify-content:flex-start;font-size:16px;padding:12px;color:#ff5c7a}
+.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+#recStatus{margin-top:10px;font-size:12.5px;min-height:20px}
+#recStatus code,.mbox code{background:#0b0f15;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.thumb{width:100%;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px;transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>VSLNet <small id="subtitle"></small></h1>
+    <label class="ctl">Mẫu <select id="sample"></select></label>
+    <button id="play" class="primary">▶ Chạy</button>
+    <label class="ctl"><input id="frame" type="range" min="0" max="29" value="0" title="Mỗi clip được co giãn về 30 frame (≈ 2 giây quay ở 15 fps). Kéo để xem trạng thái mạng ở từng frame."><span id="frameLbl"></span></label>
+    <label class="ctl">Tốc độ <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <label class="ctl"><input id="links" type="checkbox" checked> Liên kết</label>
+    <button id="rec">🎥 Quay mẫu của bạn</button>
+  </header>
+  <div id="stage">
+    <canvas id="net"></canvas>
+    <div id="tip"></div>
+    <div class="hud"><button id="fit">Vừa khung</button><button id="zin">+</button><button id="zout">−</button></div>
+    <div class="hint">Cuộn để phóng to (icon hiện rõ khi to) · kéo để di chuyển · click neuron · Space chạy · ←/→ đổi frame · Esc bỏ chọn</div>
+  </div>
+  <aside id="side"></aside>
+</div>
+<div id="recModal" class="modal hidden"><div class="mbox">
+  <div class="mhead"><b>Quay mẫu của bạn rồi cho mạng chạy</b><span class="x" id="recClose">✕</span></div>
+  <div class="vwrap"><video id="recVideo" autoplay playsinline muted></video><div id="recOverlay"></div></div>
+  <div id="recStatus" class="muted"></div>
+  <div class="mrow">
+    <label class="ctl">Thời lượng <select id="recDur"><option value="2" selected>2 giây (như lúc thu dữ liệu)</option><option value="3">3 giây</option></select></label>
+    <button id="recStart" class="primary">● Bắt đầu (đếm ngược 3 giây)</button>
+  </div>
+</div></div>
+<script>
+const DATA=/*__DATA__*/null;
+</script>
+<script>
+"use strict";
+const D = DATA, T = 30;
+const $ = s => document.querySelector(s);
+const b64u8 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const F32 = s => new Float32Array(b64u8(s).buffer);
+function Q8(o) { const q = new Int8Array(b64u8(o.d).buffer), f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = q[i] * o.s; return f; }
+function Q8R(o) {
+  const rs = F32(o.rs), q = new Int8Array(b64u8(o.d).buffer), [r, c] = o.shape, d = new Float32Array(r * c);
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) d[i * c + j] = q[i * c + j] * rs[i];
+  return { r, c, d, at: (i, j) => d[i * c + j], row: i => d.subarray(i * c, (i + 1) * c) };
+}
+const W = {
+  stem: D.weights.stem.map(s => ({ W: Q8R(s.W), b: F32(s.b), g: F32(s.g), be: F32(s.be) })),
+  proj: { W: Q8R(D.weights.proj.W), b: F32(D.weights.proj.b), g: F32(D.weights.proj.g), be: F32(D.weights.proj.be) },
+  blocks: D.weights.blocks.map(b => ({ dw: b.dw.map(d => ({ W: F32(d.W), b: F32(d.b), k: d.k })), pw: Q8R(b.pw), pwb: F32(b.pwb),
+    bng: F32(b.bng), bnb: F32(b.bnb), bnm: F32(b.bnm), bnv: F32(b.bnv) })),
+  gru: D.weights.gru.map(g => ({ Wih: Q8R(g.Wih), Whh: Q8R(g.Whh), bih: F32(g.bih), bhh: F32(g.bhh) })),
+  attn: { W: F32(D.weights.attn.W), b: D.weights.attn.b },
+  norm: { g: F32(D.weights.norm.g), be: F32(D.weights.norm.be) },
+  head: { W: Q8R(D.weights.head.W), b: F32(D.weights.head.b) },
+};
+const MEAN = F32(D.mean), STD = F32(D.std);
+const DIN = D.columns.length, DM = W.proj.W.r, HS = W.gru[0].Whh.c, NC = D.classes.length;
+const KS = W.blocks[0].dw.map(d => d.k), PS = D.presence_scale;
+
+const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
+const gelu = x => 0.5 * x * (1 + erf(x / Math.SQRT2));
+const sigm = x => 1 / (1 + Math.exp(-x));
+const tanh = Math.tanh;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (v, d = 3) => (v === undefined || v === null || Number.isNaN(v)) ? '—' : (Math.abs(v) >= 1000 ? v.toExponential(2) : v.toFixed(d));
+const pct = v => (100 * v).toFixed(1) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const GM = {
+  hand_pos: { vn: 'Vị trí tay', icon: 'target', color: '#f97316', desc: 'Toạ độ 3 điểm của mỗi bàn tay (tâm lòng bàn tay, đầu ngón cái, đầu ngón trỏ) trong hệ trục thân người: gốc ở giữa hai vai, chia cho độ rộng vai, trục đứng luôn là chiều dọc ảnh.' },
+  inter_hand_vec: { vn: 'Vector giữa hai tay', icon: 'between', color: '#fb923c', desc: 'Vector từ tay này tới tay kia: hai tay xa hay gần, tay nào cao hơn.' },
+  body_contact: { vn: 'Tiếp xúc thân', icon: 'body', color: '#facc15', desc: 'Khoảng cách từ điểm bàn tay tới các mốc trên cơ thể (vai, ngực, mặt…). Trục z bị giảm trọng số (CONTACT_Z) vì z của pose nhiễu; nhờ vậy tay đặt lên ngực mới được tính là chạm (tách «toi» với «m»).' },
+  hand_contact: { vn: 'Tiếp xúc hai tay', icon: 'touch', color: '#eab308', desc: 'Khoảng cách giữa các điểm của hai bàn tay: hai tay có chạm nhau không.' },
+  face_vec: { vn: 'Tay so với mặt', icon: 'face', color: '#f472b6', desc: 'Tâm lòng bàn tay và đầu ngón trỏ trừ vị trí mũi: tay đang ở cằm, má hay trán.' },
+  hand_scale: { vn: 'Độ sâu tay', icon: 'depth', color: '#c084fc', desc: 'Độ dài trung bình xương lòng bàn tay chia độ rộng vai: tay càng gần camera giá trị càng lớn. Ổn định hơn z của pose.' },
+  handshape: { vn: 'Hình dạng tay', icon: 'hand', color: '#22d3ee', desc: 'Cosin góc khớp, độ duỗi đầu ngón, độ xoè, vị trí ngón cái và thứ tự đầu ngón: bàn tay đang tạo chữ cái nào.' },
+  hand_local: { vn: 'Điểm tay cục bộ', icon: 'handdots', color: '#38bdf8', desc: '20 điểm của bàn tay trong hệ trục gắn với lòng bàn tay (đối xứng gương giữa tay trái và phải), chia cho kích thước lòng bàn tay.' },
+  finger_curl: { vn: 'Độ gập ngón', icon: 'curl', color: '#2dd4bf', desc: 'Góc từng khớp ngón (radian, atan2), tổng độ gập, độ thẳng; đo trên ảnh và hand_world. Tách «u» với dấu â/ô/ê, «i» với dấu ơ/ư.' },
+  hand_closure: { vn: 'Khép ngón cái–trỏ', icon: 'ring', color: '#4ade80', desc: 'Khoảng cách đầu ngón cái tới ngón trỏ, ngón giữa và độ hở của vòng cái–trỏ: tách «o» (vòng kín) với «c» (vòng hở).' },
+  orientation: { vn: 'Hướng bàn tay', icon: 'compass', color: '#a3e635', desc: 'Hướng lòng bàn tay, pháp tuyến lòng bàn tay và hướng cẳng tay so với bàn tay.' },
+  presence: { vn: 'Có mặt tay', icon: 'eye', color: '#94a3b8', desc: '1 nếu tay hiện diện và đang giơ (không nằm dưới REST_Y), 0 nếu không. Cột này không chuẩn hoá z-score; encoder của nhóm bị nhân ×' + D.presence_scale + ' (presence_scale).' },
+  velocity: { vn: 'Vận tốc', icon: 'speed', color: '#f87171', desc: 'Thay đổi giữa hai frame liên tiếp của vị trí tay, vector giữa hai tay và hướng bàn tay.' },
+  stroke: { vn: 'Nét vung', icon: 'swoosh', color: '#fb7185', desc: 'Độ dời lớn nhất của đầu ngón trỏ và lòng bàn tay trong 5 frame (STROKE_LAG), lặp lại ở mọi frame. Các dấu sắc/huyền/nặng chỉ vung trong ~4/30 frame nên vận tốc từng frame gần như không thấy.' },
+};
+const SIDE_VN = { left: 'tay trái', right: 'tay phải', shared: 'hai tay' };
+
+const FINE = Object.entries(D.feature_slices).map(([g, [a, b]]) => ({ g, a, b }));
+FINE.push({ g: 'velocity', a: D.motion[0], b: D.motion[1] }, { g: 'stroke', a: D.stroke[0], b: D.stroke[1] });
+const STEM = D.groups.map(([a, b], g) => {
+  const fine = FINE.filter(f => f.a >= a && f.a < b).map(f => f.g);
+  const one = fine.length === 1;
+  return { a, b, fine, vn: one ? GM[fine[0]].vn : 'Vị trí & tiếp xúc', icon: one ? GM[fine[0]].icon : 'body',
+    color: one ? GM[fine[0]].color : '#f59e0b', presence: one && fine[0] === 'presence' };
+});
+const stemOfCol = c => STEM.findIndex(s => c >= s.a && c < s.b);
+
+const KIND = {
+  input: { ring: null, act: 'z-score (tuyến tính)' },
+  enc: { ring: null, act: 'GELU' },
+  proj: { ring: '#a78bfa', act: 'GELU' },
+  dw: { ring: '#60a5fa', act: 'tuyến tính' },
+  blk: { ring: '#818cf8', act: 'GELU + residual' },
+  gru: { ring: '#34d399', act: 'σ + tanh' },
+  attn: { ring: '#f472b6', act: 'softmax theo t' },
+  pool: { ring: '#fbbf24', act: 'Σα·h / mean / max' },
+  out: { ring: '#f87171', act: 'softmax' },
+};
+
+const LAY = [], N = [];
+function addLayer(o) {
+  o.L = LAY.length; o.start = N.length; o.n = 0;
+  for (const sg of o.segs) {
+    sg.start = o.n;
+    for (let k = 0; k < sg.n; k++) { const n = { L: o.L, i: o.n, seg: sg, k, gi: N.length }; o.make(n, sg, k); N.push(n); o.n++; }
+  }
+  LAY.push(o); return o;
+}
+addLayer({ id: 'input', kind: 'input', title: 'Đầu vào', sub: `${DIN} đặc trưng / frame`, path: 'x (chuỗi 30 × 434)',
+  segs: FINE.map(f => ({ name: GM[f.g].vn, g: f.g, a: f.a, n: f.b - f.a, color: GM[f.g].color })),
+  make(n, sg) { n.col = n.i; n.meta = D.columns[n.i]; n.color = sg.color; n.ic = { shape: 'sq', main: GM[sg.g].icon }; } });
+addLayer({ id: 'enc', kind: 'enc', title: 'Encoder nhóm', sub: `${STEM.length} nhóm → ${W.stem.reduce((s, x) => s + x.W.r, 0)}`, path: 'stem.enc[g]',
+  segs: STEM.map((s, g) => ({ name: s.vn, g, n: W.stem[g].W.r, color: s.color })),
+  make(n, sg, k) { n.g = sg.g; n.j = k; n.color = sg.color; n.presence = STEM[sg.g].presence; n.ic = { main: 'gelu', badge: STEM[sg.g].icon, badgeColor: sg.color }; } });
+addLayer({ id: 'proj', kind: 'proj', title: 'Hợp nhất', sub: `226 → ${DM}`, path: 'stem.proj',
+  segs: [{ name: 'Linear + LN + GELU', n: DM }], make(n) { n.color = KIND.proj.ring; n.ic = { main: 'gelu', badge: 'merge', badgeColor: n.color }; } });
+for (let b = 0; b < W.blocks.length; b++) {
+  addLayer({ id: 'dw', blk: b, kind: 'dw', title: `Khối ${b + 1} · conv thời gian`, sub: `${KS.length} × ${DM} kênh (k = ${KS.join(', ')})`, path: `blocks[${b}].dw`,
+    segs: KS.map((k, kk) => ({ name: `conv k=${k}`, kk, K: k, n: DM })),
+    make(n, sg, k) { n.kk = sg.kk; n.K = sg.K; n.c = k; n.color = KIND.dw.ring; n.ic = { main: 'conv', K: sg.K }; } });
+  addLayer({ id: 'blk', blk: b, kind: 'blk', title: `Khối ${b + 1} · trộn kênh`, sub: `${KS.length * DM} → ${DM}, + residual`, path: `blocks[${b}].pw/bn`,
+    segs: [{ name: 'pointwise + BN + GELU', n: DM }], make(n) { n.color = KIND.blk.ring; n.ic = { main: 'gelu', badge: 'res', badgeColor: n.color }; } });
+}
+addLayer({ id: 'gru', kind: 'gru', title: 'BiGRU', sub: `${HS} xuôi + ${HS} ngược`, path: 'gru',
+  segs: [{ name: '→ xuôi (frame 0→29)', d: 0, n: HS }, { name: '← ngược (frame 29→0)', d: 1, n: HS }],
+  make(n, sg, k) { n.d = sg.d; n.u = k; n.color = KIND.gru.ring; n.ic = { main: 'gru', dir: sg.d ? -1 : 1 }; } });
+addLayer({ id: 'attn', kind: 'attn', title: 'Attention', sub: '1 điểm / frame', path: 'attn', cell: 34,
+  segs: [{ name: 'điểm s_t', n: 1 }], make(n) { n.color = KIND.attn.ring; n.ic = { main: 'attn' }; } });
+addLayer({ id: 'pool', kind: 'pool', title: 'Gộp theo thời gian', sub: `3 × ${2 * HS} = ${6 * HS}, rồi LayerNorm`, path: 'pool + norm', clip: true,
+  segs: [{ name: 'attention-pool Σα·h', p: 0, n: 2 * HS }, { name: 'mean-pool', p: 1, n: 2 * HS }, { name: 'max-pool', p: 2, n: 2 * HS }],
+  make(n, sg, k) { n.p = sg.p; n.u = k; n.color = KIND.pool.ring; n.ic = { main: ['pattn', 'pmean', 'pmax'][sg.p] }; } });
+addLayer({ id: 'out', kind: 'out', title: 'Đầu ra', sub: `${NC} lớp`, path: 'head', clip: true, cell: 22,
+  segs: [{ name: 'logit → softmax', n: NC }], make(n) { n.cls = D.classes[n.i]; n.color = KIND.out.ring; n.ic = { main: 'softmax' }; } });
+const LI = {}; LAY.forEach(l => { const key = l.id + (l.blk === undefined ? '' : l.blk); LI[key] = l.L; });
+const L_GRU = LI.gru, L_ATT = LI.attn, L_POOL = LI.pool, L_OUT = LI.out;
+const G = (L, i) => LAY[L].start + i;
+
+const CELL = 16, SEGGAP = 18, LGAP = 64, H = 760;
+let cursor = 0;
+for (const L of LAY) {
+  const cell = L.cell || CELL;
+  let nc = 1;
+  for (; nc < 60; nc++) { const h = L.segs.reduce((s, sg) => s + Math.ceil(sg.n / nc) * cell, 0) + (L.segs.length - 1) * SEGGAP; if (h <= H) break; }
+  const h = L.segs.reduce((s, sg) => s + Math.ceil(sg.n / nc) * cell, 0) + (L.segs.length - 1) * SEGGAP;
+  L.x = cursor; L.w = nc * cell; L.top = (H - h) / 2; L.h = h; L.nc = nc; L.cellSize = cell;
+  let y = L.top;
+  for (const sg of L.segs) {
+    sg.x = L.x; sg.y = y;
+    for (let k = 0; k < sg.n; k++) { const n = N[L.start + sg.start + k]; n.x = L.x + (k % nc) * cell + cell / 2; n.y = y + Math.floor(k / nc) * cell + cell / 2; n.r = cell * 0.4; }
+    y += Math.ceil(sg.n / nc) * cell + SEGGAP;
+  }
+  cursor += L.w + LGAP + (L.id === 'out' ? 140 : 0);
+}
+const WORLD = { x0: -30, y0: -70, x1: cursor - LGAP + 10, y1: H + 30 };
+
+function incoming(n) {
+  const L = LAY[n.L], out = [];
+  switch (L.id) {
+    case 'enc': { const M = W.stem[n.g].W, a = STEM[n.g].a; for (let c = 0; c < M.c; c++) out.push([G(0, a + c), M.at(n.j, c)]); break; }
+    case 'proj': { const M = W.proj.W; for (let c = 0; c < M.c; c++) out.push([G(1, c), M.at(n.i, c)]); break; }
+    case 'dw': { out.push([G(n.L - 1, n.c), tapSum(L.blk, n.kk, n.c), 'conv']); break; }
+    case 'blk': { const M = W.blocks[L.blk].pw; for (let c = 0; c < M.c; c++) out.push([G(n.L - 1, c), M.at(n.i, c)]); out.push([G(n.L - 2, n.i), 1, 'res']); break; }
+    case 'gru': { const M = W.gru[n.d].Wih; for (let c = 0; c < M.c; c++) out.push([G(L_GRU - 1, c), M.at(2 * HS + n.u, c), 'n']); break; }
+    case 'attn': { for (let c = 0; c < 2 * HS; c++) out.push([G(L_GRU, c), W.attn.W[c]]); break; }
+    case 'pool': { out.push([G(L_GRU, n.u), n.p === 1 ? 1 / T : 1, ['α', 'mean', 'max'][n.p]]); if (n.p === 0) out.push([G(L_ATT, 0), 1, 'α']); break; }
+    case 'out': { const M = W.head.W; for (let c = 0; c < M.c; c++) out.push([G(L_POOL, c), M.at(n.i, c)]); break; }
+  }
+  return out;
+}
+function outgoing(n) {
+  const L = LAY[n.L], out = [];
+  switch (L.id) {
+    case 'input': { const g = stemOfCol(n.col), M = W.stem[g].W, encStart = LAY[1].segs[g].start; for (let j = 0; j < M.r; j++) out.push([G(1, encStart + j), M.at(j, n.col - STEM[g].a)]); break; }
+    case 'enc': { const M = W.proj.W; for (let r = 0; r < M.r; r++) out.push([G(2, r), M.at(r, n.i)]); break; }
+    case 'proj': case 'blk': {
+      const next = LAY[n.L + 1];
+      if (next.id === 'dw') { for (let kk = 0; kk < KS.length; kk++) out.push([G(n.L + 1, kk * DM + n.i), tapSum(next.blk, kk, n.i), 'conv']); if (L.id === 'blk' || L.id === 'proj') out.push([G(n.L + 2, n.i), 1, 'res']); }
+      else { for (let d = 0; d < 2; d++) { const M = W.gru[d].Wih; for (let u = 0; u < HS; u++) out.push([G(L_GRU, d * HS + u), M.at(2 * HS + u, n.i), 'n']); } }
+      break;
+    }
+    case 'dw': { const M = W.blocks[L.blk].pw; for (let r = 0; r < M.r; r++) out.push([G(n.L + 1, r), M.at(r, n.i)]); break; }
+    case 'gru': { out.push([G(L_ATT, 0), W.attn.W[n.i]]); for (let p = 0; p < 3; p++) out.push([G(L_POOL, p * 2 * HS + n.i), p === 1 ? 1 / T : 1, ['α', 'mean', 'max'][p]]); break; }
+    case 'attn': { for (let u = 0; u < 2 * HS; u++) out.push([G(L_POOL, u), 1, 'α']); break; }
+    case 'pool': { const M = W.head.W; for (let k = 0; k < M.r; k++) out.push([G(L_OUT, k), M.at(k, n.i)]); break; }
+  }
+  return out;
+}
+function tapSum(b, kk, c) { const d = W.blocks[b].dw[kk], k = d.k; let s = 0; for (let j = 0; j < k; j++) s += d.W[c * k + j]; return s; }
+
+const OV = { src: [], dst: [], w: [], gap: [], tag: [] };
+for (const n of N) {
+  if (n.L === 0) continue;
+  const inc = incoming(n).filter(e => e[2] !== 'res').sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const keep = LAY[n.L].id === 'attn' ? 6 : LAY[n.L].id === 'pool' ? 1 : 2;
+  for (const e of inc.slice(0, keep)) { OV.src.push(e[0]); OV.dst.push(n.gi); OV.w.push(e[1]); OV.gap.push(n.L); OV.tag.push(e[2]); }
+}
+const OVE = OV.src.map((a, e) => ({ a, b: OV.dst[e], w: OV.w[e], tag: OV.tag[e] }));
+
+const cache = new Map();
+let S = null, si = 0;
+function loadSample(idx) {
+  if (!cache.has(idx)) {
+    const s = D.samples[idx], o = { label: s.label, title: s.label || `Mẫu quay ${s.id}`, custom: !s.label, thumbs: s.thumbs || null, frames: s.frames, hand_frames: s.hand_frames, id: s.id, session: s.session, result: s.result };
+    for (const k in s.per_t) o[k] = Q8(s.per_t[k]);
+    o.raw = Q8(s.raw);
+    for (const k of ['scores', 'pool', 'ln', 'logits', 'probs', 'ens']) o[k] = F32(s[k]);
+    let m = -Infinity; for (const v of o.scores) m = Math.max(m, v);
+    const e = Array.from(o.scores, v => Math.exp(v - m)), z = e.reduce((a, b) => a + b, 0);
+    o.alpha = Float32Array.from(e, v => v / z);
+    cache.set(idx, o); S = o;
+    o.scale = LAY.map(L => {
+      if (L.id === 'out') return 1;
+      const vals = [], per = L.clip ? 1 : T;
+      for (let t = 0; t < per; t++) for (let i = 0; i < L.n; i++) vals.push(Math.abs(post(N[L.start + i], t)));
+      vals.sort((a, b) => a - b);
+      return vals[Math.floor(0.98 * (vals.length - 1))] || 1;
+    });
+  }
+  S = cache.get(idx); si = idx;
+}
+
+function pre(n, t) {
+  const L = LAY[n.L];
+  switch (L.id) {
+    case 'input': return S.input[t * DIN + n.i];
+    case 'enc': return S.enc[t * 226 + n.i];
+    case 'proj': return S.proj[t * DM + n.i];
+    case 'dw': return S['b' + L.blk + 'dw'][t * KS.length * DM + n.i];
+    case 'blk': return S['b' + L.blk + 'bn'][t * DM + n.i];
+    case 'gru': return S.gpre[t * 6 * HS + n.d * 3 * HS + 2 * HS + n.u];
+    case 'attn': return S.scores[t];
+    case 'pool': return S.pool[n.i];
+    case 'out': return S.logits[n.i];
+  }
+}
+function post(n, t) {
+  const L = LAY[n.L];
+  switch (L.id) {
+    case 'input': return S.input[t * DIN + n.i];
+    case 'enc': return gelu(S.enc[t * 226 + n.i]) * (n.presence ? PS : 1);
+    case 'proj': return gelu(S.proj[t * DM + n.i]);
+    case 'dw': return S['b' + L.blk + 'dw'][t * KS.length * DM + n.i];
+    case 'blk': return S['b' + L.blk + 'out'][t * DM + n.i];
+    case 'gru': return S.h[t * 2 * HS + n.i];
+    case 'attn': return S.alpha[t];
+    case 'pool': return S.ln[n.i];
+    case 'out': return S.probs[n.i];
+  }
+}
+const gates = (n, t) => { const o = t * 6 * HS + n.d * 3 * HS + n.u; return { r: S.gpre[o], z: S.gpre[o + HS], n: S.gpre[o + 2 * HS] }; };
+const hAt = (n, t) => (t < 0 || t >= T) ? 0 : S.h[t * 2 * HS + n.i];
+
+function name(n) {
+  const L = LAY[n.L];
+  switch (L.id) {
+    case 'input': { const m = n.meta; const base = m.g === 'velocity' ? `Vận tốc · ${GM[m.src].vn}` : m.g === 'stroke' ? `Nét vung · ${m.part === 'palm' ? 'lòng bàn tay' : 'đầu ngón trỏ'}` : GM[m.g].vn;
+      return `${base} · ${SIDE_VN[m.side] || m.side} #${m.i}${m.axis ? ' (' + m.axis + ')' : ''}`; }
+    case 'enc': return `Encoder «${STEM[n.g].vn}» #${n.j}`;
+    case 'proj': return `Hợp nhất #${n.i}`;
+    case 'dw': return `Khối ${L.blk + 1} · conv k=${n.K} · kênh ${n.c}`;
+    case 'blk': return `Khối ${L.blk + 1} · kênh ${n.i}`;
+    case 'gru': return `BiGRU ${n.d ? '←' : '→'} #${n.u}`;
+    case 'attn': return 'Điểm attention';
+    case 'pool': return `${['Attention-pool', 'Mean-pool', 'Max-pool'][n.p]} #${n.u} (GRU ${n.u < HS ? '→' : '←'}${n.u % HS})`;
+    case 'out': return `Lớp «${n.cls}»`;
+  }
+}
+
+/* ---------- glyphs ---------- */
+function curve(c, f, xr, ylo, yhi, sx = 0.62, sy = 0.55, oy = 0) {
+  c.beginPath();
+  for (let s = 0; s <= 24; s++) { const x = -xr + 2 * xr * s / 24, y = f(x); const X = (x / xr) * sx, Y = oy + sy - (y - ylo) / (yhi - ylo) * 2 * sy; s ? c.lineTo(X, Y) : c.moveTo(X, Y); }
+  c.stroke();
+}
+function arrowHead(c, x, y, ang, s = 0.16) { c.beginPath(); c.moveTo(x, y); c.lineTo(x - s * Math.cos(ang - 0.5), y - s * Math.sin(ang - 0.5)); c.moveTo(x, y); c.lineTo(x - s * Math.cos(ang + 0.5), y - s * Math.sin(ang + 0.5)); c.stroke(); }
+const ICON = {
+  target(c) { c.beginPath(); c.arc(0, 0, 0.42, 0, 7); c.stroke(); c.beginPath(); c.moveTo(-0.66, 0); c.lineTo(-0.2, 0); c.moveTo(0.2, 0); c.lineTo(0.66, 0); c.moveTo(0, -0.66); c.lineTo(0, -0.2); c.moveTo(0, 0.2); c.lineTo(0, 0.66); c.stroke(); c.beginPath(); c.arc(0, 0, 0.08, 0, 7); c.fill(); },
+  between(c) { c.beginPath(); c.moveTo(-0.6, 0); c.lineTo(0.6, 0); c.stroke(); arrowHead(c, 0.62, 0, 0, 0.24); arrowHead(c, -0.62, 0, Math.PI, 0.24); c.beginPath(); c.arc(-0.6, 0.32, 0.1, 0, 7); c.arc(0.6, -0.32, 0.1, 0, 7); c.fill(); },
+  body(c) { c.beginPath(); c.arc(0, -0.36, 0.2, 0, 7); c.stroke(); c.beginPath(); c.moveTo(-0.58, 0.6); c.quadraticCurveTo(-0.5, -0.05, 0, -0.06); c.quadraticCurveTo(0.5, -0.05, 0.58, 0.6); c.stroke(); c.beginPath(); c.arc(0.12, 0.26, 0.1, 0, 7); c.fill(); },
+  touch(c) { c.beginPath(); c.arc(-0.22, 0, 0.3, 0, 7); c.stroke(); c.beginPath(); c.arc(0.22, 0, 0.3, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 0.09, 0, 7); c.fill(); },
+  face(c) { c.beginPath(); c.arc(0, 0, 0.52, 0, 7); c.stroke(); c.beginPath(); c.arc(-0.19, -0.1, 0.07, 0, 7); c.arc(0.19, -0.1, 0.07, 0, 7); c.fill(); c.beginPath(); c.arc(0, 0.06, 0.25, 0.4, Math.PI - 0.4); c.stroke(); },
+  depth(c) { c.strokeRect(-0.55, -0.4, 0.75, 0.75); c.strokeRect(-0.1, -0.6, 0.62, 0.62); c.beginPath(); c.moveTo(-0.55, -0.4); c.lineTo(-0.1, -0.6); c.moveTo(0.2, -0.4); c.lineTo(0.52, -0.6); c.moveTo(0.2, 0.35); c.lineTo(0.52, 0.02); c.stroke(); },
+  hand(c) { c.beginPath(); c.moveTo(-0.32, 0.6); c.lineTo(-0.32, 0.02); c.lineTo(0.32, 0.02); c.lineTo(0.32, 0.6); c.stroke(); c.beginPath(); for (const [x, h] of [[-0.24, 0.5], [-0.08, 0.62], [0.08, 0.6], [0.24, 0.46]]) { c.moveTo(x, 0.02); c.lineTo(x, 0.02 - h); } c.moveTo(-0.32, 0.3); c.lineTo(-0.6, 0.0); c.stroke(); },
+  handdots(c) { const tips = [[-0.58, -0.05], [-0.3, -0.6], [-0.02, -0.68], [0.24, -0.6], [0.48, -0.4]]; c.beginPath(); for (const [x, y] of tips) { c.moveTo(0, 0.55); c.lineTo(x, y); } c.stroke(); c.beginPath(); for (const [x, y] of tips) { c.moveTo(x + 0.09, y); c.arc(x, y, 0.09, 0, 7); } c.moveTo(0.09, 0.55); c.arc(0, 0.55, 0.09, 0, 7); c.fill(); },
+  curl(c) { c.beginPath(); c.moveTo(-0.45, 0.62); c.lineTo(-0.45, -0.05); c.quadraticCurveTo(-0.45, -0.52, 0, -0.5); c.quadraticCurveTo(0.42, -0.48, 0.38, -0.05); c.lineTo(0.2, 0.25); c.stroke(); c.beginPath(); for (const [x, y] of [[-0.45, -0.05], [0, -0.5], [0.38, -0.05]]) { c.moveTo(x + 0.08, y); c.arc(x, y, 0.08, 0, 7); } c.fill(); },
+  ring(c) { c.beginPath(); c.arc(0, 0.02, 0.45, -1.2, 4.6); c.stroke(); c.beginPath(); c.arc(0.45 * Math.cos(-1.2), 0.02 + 0.45 * Math.sin(-1.2), 0.1, 0, 7); c.arc(0.45 * Math.cos(4.6), 0.02 + 0.45 * Math.sin(4.6), 0.1, 0, 7); c.fill(); },
+  compass(c) { c.beginPath(); c.arc(0, 0, 0.55, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0.36, -0.36); c.lineTo(-0.08, -0.12); c.lineTo(0.12, 0.08); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-0.36, 0.36); c.lineTo(-0.08, -0.12); c.moveTo(-0.36, 0.36); c.lineTo(0.12, 0.08); c.stroke(); },
+  eye(c) { c.beginPath(); c.moveTo(-0.62, 0); c.quadraticCurveTo(0, -0.62, 0.62, 0); c.quadraticCurveTo(0, 0.62, -0.62, 0); c.stroke(); c.beginPath(); c.arc(0, 0, 0.17, 0, 7); c.fill(); },
+  speed(c) { c.beginPath(); c.moveTo(-0.15, 0); c.lineTo(0.6, 0); c.moveTo(-0.62, -0.26); c.lineTo(-0.2, -0.26); c.moveTo(-0.52, 0.26); c.lineTo(-0.2, 0.26); c.stroke(); arrowHead(c, 0.62, 0, 0, 0.28); },
+  swoosh(c) { c.beginPath(); c.moveTo(-0.6, 0.45); c.quadraticCurveTo(-0.3, -0.4, 0.55, -0.42); c.stroke(); arrowHead(c, 0.58, -0.42, -0.05, 0.28); },
+  merge(c) { c.beginPath(); c.moveTo(-0.6, -0.5); c.lineTo(0.1, 0); c.moveTo(-0.6, 0); c.lineTo(0.1, 0); c.moveTo(-0.6, 0.5); c.lineTo(0.1, 0); c.lineTo(0.6, 0); c.stroke(); arrowHead(c, 0.62, 0, 0, 0.3); },
+  res(c) { c.beginPath(); c.moveTo(-0.45, 0); c.lineTo(0.45, 0); c.moveTo(0, -0.45); c.lineTo(0, 0.45); c.stroke(); },
+  gelu(c) { curve(c, gelu, 3, -0.6, 3); },
+  tanhG(c) { curve(c, tanh, 3, -1.15, 1.15); },
+  sigmG(c) { curve(c, sigm, 5, -0.1, 1.1); },
+  ident(c) { c.beginPath(); c.moveTo(-0.55, 0.55); c.lineTo(0.55, -0.55); c.stroke(); },
+};
+function glyphMain(c, ic, r) {
+  switch (ic.main) {
+    case 'gelu': ICON.gelu(c); break;
+    case 'conv': {
+      c.beginPath(); c.moveTo(-0.5, 0.1); c.lineTo(0.5, -0.5); c.stroke();
+      const k = ic.K, w = 1.1, step = w / (k - 1 || 1);
+      c.beginPath(); for (let j = 0; j < k; j++) { const x = -w / 2 + j * step; c.moveTo(x, 0.28); c.lineTo(x, 0.56); } c.stroke();
+      break;
+    }
+    case 'gru': {
+      curve(c, tanh, 3, -1.15, 1.15, 0.5, 0.36, -0.12);
+      c.beginPath(); c.moveTo(-0.38, 0.5); c.lineTo(0.38, 0.5); c.stroke(); arrowHead(c, ic.dir > 0 ? 0.42 : -0.42, 0.5, ic.dir > 0 ? 0 : Math.PI, 0.2);
+      c.beginPath(); c.arc(0.52, -0.42, 0.2, Math.PI * 0.9, Math.PI * 2.4); c.stroke();
+      break;
+    }
+    case 'attn': {
+      curve(c, x => Math.exp(-x * x * 2.2), 1.6, 0, 1.1, 0.62, 0.36, -0.14);
+      c.beginPath(); for (let j = 0; j < 7; j++) { const x = -0.54 + j * 0.18, h = 0.06 + 0.3 * Math.exp(-(((x / 0.62) * 1.6) ** 2) * 2.2); c.moveTo(x, 0.58); c.lineTo(x, 0.58 - h); } c.stroke();
+      break;
+    }
+    case 'pattn': { c.beginPath(); c.moveTo(0.36, -0.45); c.lineTo(-0.34, -0.45); c.lineTo(0.06, 0); c.lineTo(-0.34, 0.45); c.lineTo(0.36, 0.45); c.stroke(); break; }
+    case 'pmean': { curve(c, x => Math.sin(x * 2.2) * 0.5 + Math.sin(x * 5) * 0.2, 1.5, -1, 1, 0.62, 0.45); c.save(); c.lineWidth *= 1.4; c.beginPath(); c.moveTo(-0.62, 0); c.lineTo(0.62, 0); c.stroke(); c.restore(); break; }
+    case 'pmax': {
+      const f = x => Math.sin(x * 2.2) * 0.5 + Math.sin(x * 5) * 0.2; curve(c, f, 1.5, -1, 1, 0.62, 0.45, 0.1);
+      let bx = 0, by = -9; for (let s = 0; s <= 60; s++) { const x = -1.5 + 3 * s / 60, y = f(x); if (y > by) { by = y; bx = x; } }
+      const X = bx / 1.5 * 0.62, Y = 0.1 + 0.45 - (by + 1) / 2 * 0.9;
+      c.beginPath(); c.arc(X, Y, 0.1, 0, 7); c.fill(); c.save(); c.setLineDash([0.1, 0.08]); c.beginPath(); c.moveTo(-0.62, Y); c.lineTo(0.62, Y); c.stroke(); c.restore();
+      break;
+    }
+    case 'softmax': { const hs = [0.25, 0.95, 0.4, 0.15]; c.beginPath(); hs.forEach((h, j) => { const x = -0.48 + j * 0.32; c.rect(x - 0.1, 0.5 - h, 0.2, h); }); c.fill(); c.beginPath(); c.moveTo(-0.62, 0.52); c.lineTo(0.62, 0.52); c.stroke(); break; }
+    default: if (ICON[ic.main]) ICON[ic.main](c);
+  }
+}
+function drawGlyph(c, ic, x, y, r, fg, opts = {}) {
+  c.save(); c.translate(x, y); c.scale(r, r);
+  c.strokeStyle = fg; c.fillStyle = fg; c.lineWidth = opts.lw || 0.13; c.lineCap = 'round'; c.lineJoin = 'round';
+  glyphMain(c, ic, r);
+  if (ic.shape === 'sq' && opts.detail) { c.globalAlpha = 0.85; c.lineWidth = 0.1; c.beginPath(); c.moveTo(0.52, 0.86); c.lineTo(0.86, 0.52); c.stroke(); c.globalAlpha = 1; }
+  if (ic.badge && opts.detail) {
+    c.translate(0.74, -0.74); c.scale(0.42, 0.42);
+    c.fillStyle = '#0b0f15'; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill();
+    c.strokeStyle = ic.badgeColor || fg; c.lineWidth = 0.14; c.stroke();
+    c.strokeStyle = ic.badgeColor || fg; c.fillStyle = ic.badgeColor || fg; c.lineWidth = 0.2;
+    ICON[ic.badge] && ICON[ic.badge](c);
+  }
+  c.restore();
+}
+
+/* ---------- colors ---------- */
+const BASE = [26, 34, 48], POSC = [255, 181, 71], NEGC = [63, 197, 255];
+function actColor(v) { const t = clamp(v, -1, 1), C = t >= 0 ? POSC : NEGC, a = Math.abs(t) ** 0.8; return `rgb(${BASE.map((b, i) => Math.round(b + (C[i] - b) * a)).join(',')})`; }
+
+/* ---------- canvas & camera ---------- */
+const cv = $('#net'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1;
+const cam = { x: 0, y: 0, k: 1 };
+function resize() { const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio || 1; VW = r.width; VH = r.height; cv.width = VW * DPR; cv.height = VH * DPR; dirty = true; }
+function fit() { const top = 150, w = WORLD.x1 - WORLD.x0, h = WORLD.y1 - WORLD.y0; cam.k = Math.min(VW / w, (VH - top) / h) * 0.97; cam.x = (VW - w * cam.k) / 2 - WORLD.x0 * cam.k; cam.y = top + (VH - top - h * cam.k) / 2 - WORLD.y0 * cam.k; dirty = true; }
+function zoomAt(f, sx, sy) { const k = clamp(cam.k * f, 0.15, 14); f = k / cam.k; cam.x = sx - (sx - cam.x) * f; cam.y = sy - (sy - cam.y) * f; cam.k = k; dirty = true; }
+function zoomTo(x0, y0, x1, y1) { const w = x1 - x0, h = y1 - y0; cam.k = clamp(Math.min(VW / w, VH / h) * 0.9, 0.15, 14); cam.x = VW / 2 - (x0 + w / 2) * cam.k; cam.y = VH / 2 - (y0 + h / 2) * cam.k; dirty = true; }
+const toWorld = (sx, sy) => [(sx - cam.x) / cam.k, (sy - cam.y) / cam.k];
+
+/* ---------- state ---------- */
+let t = 0, prevT = 0, playing = false, phase = 0, finalP = -1, speed = 1, dirty = true, showLinks = true;
+let sel = null, hover = null, selIn = [], selOut = [], selEdge = null, hoverEdge = null;
+let pulseList = [];
+const STEP_MS = 420, FINAL_MS = 1500;
+const perFrameMaxL = L_GRU;
+function layerT(L) { if (!playing || LAY[L].clip) return t; return (finalP < 0 && phase * perFrameMaxL < L) ? prevT : t; }
+function clipReady() { return !playing || finalP >= 0.66; }
+
+function computePulses() {
+  const per = new Map();
+  for (let e = 0; e < OV.src.length; e++) {
+    const gap = OV.gap[e], src = N[OV.src[e]];
+    const s = Math.abs(OV.w[e] * post(src, LAY[src.L].clip ? 0 : t)) / (S.scale[src.L] || 1);
+    if (!per.has(gap)) per.set(gap, []);
+    per.get(gap).push([e, s]);
+  }
+  pulseList = [];
+  for (const [gap, arr] of per) { arr.sort((a, b) => b[1] - a[1]); const mx = arr[0] ? arr[0][1] || 1 : 1; for (const [e, s] of arr.slice(0, 110)) pulseList.push([e, gap, s / mx]); }
+}
+
+function setFrame(nt, fromPlay = false) {
+  prevT = fromPlay ? t : nt; t = clamp(nt, 0, T - 1);
+  $('#frame').value = t; $('#frameLbl').textContent = `frame ${t + 1}/${T}`;
+  computePulses(); dirty = true; renderSide();
+}
+
+/* ---------- draw ---------- */
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0b0f15'; ctx.fillRect(0, 0, VW, VH);
+  ctx.save(); ctx.translate(cam.x, cam.y); ctx.scale(cam.k, cam.k);
+  const px = 1 / cam.k;
+  const [vx0, vy0] = toWorld(0, 0), [vx1, vy1] = toWorld(VW, VH);
+
+  for (const L of LAY) {
+    ctx.fillStyle = '#10161f'; ctx.strokeStyle = '#1c2533'; ctx.lineWidth = px;
+    ctx.beginPath(); ctx.roundRect(L.x - 8, L.top - 22, L.w + 16, L.h + 30, 10); ctx.fill(); ctx.stroke();
+    if (cam.k * SEGGAP > 12) {
+      ctx.fillStyle = '#7d8a9c'; ctx.font = `600 ${10 * px}px -apple-system,sans-serif`; ctx.textBaseline = 'bottom';
+      for (const sg of L.segs) { const txt = `${sg.name} · ${sg.n}`; ctx.save(); ctx.beginPath(); ctx.rect(sg.x - 6, sg.y - SEGGAP, L.w + 12, SEGGAP); ctx.clip(); ctx.fillText(txt, sg.x, sg.y - 3 * px); ctx.restore(); }
+    }
+  }
+
+  if (showLinks) {
+    ctx.lineWidth = 0.8 * px;
+    const byGap = {};
+    for (let e = 0; e < OV.src.length; e++) (byGap[OV.gap[e]] ||= []).push(e);
+    for (const g in byGap) {
+      ctx.strokeStyle = 'rgba(140,160,190,0.07)'; ctx.beginPath();
+      for (const e of byGap[g]) { const a = N[OV.src[e]], b = N[OV.dst[e]]; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+      ctx.stroke();
+    }
+  }
+
+  if (playing && pulseList.length) {
+    for (const [e, gap, s] of pulseList) {
+      let f;
+      if (gap <= perFrameMaxL) { if (finalP >= 0) continue; f = phase * perFrameMaxL - (gap - 1); }
+      else { if (finalP < 0) continue; f = finalP * 3 - (gap - L_ATT); if (gap === L_POOL) f = finalP * 3 - 0.5; }
+      if (f < 0 || f > 1) continue;
+      const a = N[OV.src[e]], b = N[OV.dst[e]], x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+      ctx.strokeStyle = `rgba(255,200,120,${0.08 + 0.3 * s})`; ctx.lineWidth = px; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = OV.w[e] >= 0 ? `rgba(255,215,140,${0.35 + 0.65 * s})` : `rgba(120,215,255,${0.35 + 0.65 * s})`;
+      ctx.beginPath(); ctx.arc(x, y, (1.2 + 2.2 * s) * Math.max(px, 0.5), 0, 7); ctx.fill();
+    }
+  }
+
+  if (sel) {
+    const drawSet = (list, dirOut) => {
+      const mx = list.reduce((m, e) => Math.max(m, Math.abs(e[1])), 1e-9);
+      for (const e of list) {
+        const o = N[e[0]], a = dirOut ? sel : o, b = dirOut ? o : sel, s = Math.abs(e[1]) / mx;
+        ctx.strokeStyle = e[2] === 'res' ? 'rgba(200,200,255,0.9)' : (e[1] >= 0 ? `rgba(94,224,138,${0.15 + 0.85 * s})` : `rgba(255,92,122,${0.15 + 0.85 * s})`);
+        ctx.lineWidth = (0.5 + 2.2 * s) * px; if (e[2] === 'res') ctx.setLineDash([4 * px, 3 * px]);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y);
+        if (a.L === b.L) ctx.quadraticCurveTo((a.x + b.x) / 2 + 40, (a.y + b.y) / 2, b.x, b.y); else ctx.lineTo(b.x, b.y);
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+    };
+    drawSet(selIn, false); drawSet(selOut, true);
+  }
+  for (const [e, main] of [[hoverEdge, false], [selEdge, true]]) {
+    if (!e) continue;
+    const A = N[e.a], B = N[e.b], ang = Math.atan2(B.y - A.y, B.x - A.x), mx = A.x + (B.x - A.x) * 0.55, my = A.y + (B.y - A.y) * 0.55;
+    ctx.strokeStyle = main ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.6)'; ctx.lineWidth = (main ? 3.2 : 2.2) * px;
+    if (e.tag === 'res') ctx.setLineDash([5 * px, 3 * px]);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle; const s = 11 * px;
+    ctx.beginPath(); ctx.moveTo(mx + s * Math.cos(ang), my + s * Math.sin(ang)); ctx.lineTo(mx + s * Math.cos(ang + 2.5), my + s * Math.sin(ang + 2.5)); ctx.lineTo(mx + s * Math.cos(ang - 2.5), my + s * Math.sin(ang - 2.5)); ctx.fill();
+    if (main) {
+      const txt = e.tag === 'res' ? 'residual · w = 1' : `w = ${fmt(e.w)}`; ctx.font = `600 ${11 * px}px ui-monospace,Menlo,monospace`;
+      const tw = ctx.measureText(txt).width; ctx.fillStyle = '#05080cdd'; ctx.fillRect(mx - tw / 2 - 5 * px, my - 24 * px, tw + 10 * px, 16 * px);
+      ctx.fillStyle = e.w >= 0 ? '#5ee08a' : '#ff5c7a'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(txt, mx, my - 16 * px); ctx.textAlign = 'left';
+    }
+  }
+
+  const detail = cam.k * 6.4 > 11;
+  for (const n of N) {
+    if (n.x + n.r < vx0 || n.x - n.r > vx1 || n.y + n.r < vy0 || n.y - n.r > vy1) continue;
+    const L = LAY[n.L], tt = layerT(n.L), v = post(n, tt) / (S.scale[n.L] || 1);
+    const sr = n.r * cam.k, dim = L.clip && !clipReady();
+    ctx.globalAlpha = dim ? 0.3 : 1;
+    ctx.fillStyle = actColor(v);
+    ctx.beginPath();
+    if (n.ic.shape === 'sq') ctx.roundRect(n.x - n.r, n.y - n.r, 2 * n.r, 2 * n.r, n.r * 0.35); else ctx.arc(n.x, n.y, n.r, 0, 7);
+    ctx.fill();
+    ctx.lineWidth = Math.max(n.r * 0.16, 0.6 * px); ctx.strokeStyle = n.color; ctx.stroke();
+    if (sr > 4.2) drawGlyph(ctx, n.ic, n.x, n.y, n.r * 0.86, Math.abs(v) > 0.55 ? '#0b0f15' : '#eef3f8', { detail, lw: sr > 9 ? 0.12 : 0.17 });
+    if (L.id === 'out' && sr > 2.5) {
+      ctx.fillStyle = '#d6dee8'; ctx.font = `${n.r * 1.05}px -apple-system,sans-serif`; ctx.textBaseline = 'middle';
+      ctx.fillText(n.cls, n.x + n.r + 6, n.y);
+      const p = S.ens[n.i]; ctx.fillStyle = '#263041'; ctx.fillRect(n.x + n.r + 66, n.y - 3, 64, 6);
+      ctx.fillStyle = n.cls === S.label ? '#5ee08a' : '#ffb547'; ctx.fillRect(n.x + n.r + 66, n.y - 3, 64 * p, 6);
+    }
+    ctx.globalAlpha = 1;
+  }
+  for (const n of [hover, sel]) {
+    if (!n) continue;
+    ctx.strokeStyle = n === sel ? '#ffffff' : 'rgba(255,255,255,0.6)'; ctx.lineWidth = (n === sel ? 2.4 : 1.4) * px;
+    ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3 * px, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.textBaseline = 'alphabetic';
+  const rowRight = [-Infinity, -Infinity, -Infinity];
+  for (const L of LAY) {
+    const sx = (L.x + L.w / 2) * cam.k + cam.x;
+    ctx.font = '600 12px -apple-system,sans-serif';
+    const half = Math.max(ctx.measureText(L.title).width, 130) / 2 + 6;
+    let row = rowRight.findIndex(r => sx - half >= r); if (row < 0) row = 0;
+    rowRight[row] = sx + half;
+    const lift = row * 44;
+    const sy = (L.top - 22) * cam.k + cam.y - 8 - lift;
+    if (lift) { ctx.strokeStyle = '#3a475b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx, sy + 4); ctx.lineTo(sx, sy + lift - 2); ctx.stroke(); }
+    if (sx < -200 || sx > VW + 200) continue;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e6edf3'; ctx.font = '600 12px -apple-system,sans-serif'; ctx.fillText(L.title, sx, sy - 26);
+    ctx.fillStyle = '#8b98a9'; ctx.font = '11px -apple-system,sans-serif'; ctx.fillText(L.sub, sx, sy - 13);
+    ctx.fillStyle = KIND[L.kind].ring || '#ffb547'; ctx.font = '600 10.5px ui-monospace,Menlo,monospace'; ctx.fillText(KIND[L.kind].act, sx, sy);
+    L.hit = [sx - 70, sy - 40, sx + 70, sy + 4];
+  }
+  ctx.textAlign = 'left';
+}
+
+/* ---------- interaction ---------- */
+function pick(sx, sy) {
+  const [x, y] = toWorld(sx, sy); let best = null, bd = Infinity;
+  for (const n of N) { const d = (n.x - x) ** 2 + (n.y - y) ** 2, rr = (n.r * 1.25 + 2 / cam.k) ** 2; if (d < rr && d < bd) { bd = d; best = n; } }
+  return best;
+}
+function edgeCandidates() {
+  if (sel) return [...selIn.map(e => ({ a: e[0], b: sel.gi, w: e[1], tag: e[2] })), ...selOut.map(e => ({ a: sel.gi, b: e[0], w: e[1], tag: e[2] }))].filter(e => N[e.a].L !== N[e.b].L);
+  return showLinks ? OVE : [];
+}
+function pickEdge(sx, sy) {
+  const [x, y] = toWorld(sx, sy), thr = 5 / cam.k; let best = null, bd = thr * thr;
+  for (const e of edgeCandidates()) {
+    const A = N[e.a], B = N[e.b], dx = B.x - A.x, dy = B.y - A.y, l2 = dx * dx + dy * dy || 1;
+    const u = clamp(((x - A.x) * dx + (y - A.y) * dy) / l2, 0, 1), qx = A.x + u * dx - x, qy = A.y + u * dy - y, d = qx * qx + qy * qy;
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function selectEdge(e) { selEdge = e; dirty = true; renderSide(); }
+function select(n, center = false) {
+  sel = n; selEdge = null;
+  if (n) {
+    const top = (list, k) => list.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, k);
+    selIn = top(incoming(n), 160); selOut = top(outgoing(n), 160);
+    if (center && (n.x * cam.k + cam.x < 40 || n.x * cam.k + cam.x > VW - 40 || n.y * cam.k + cam.y < 40 || n.y * cam.k + cam.y > VH - 40)) { cam.x = VW / 2 - n.x * cam.k; cam.y = VH / 2 - n.y * cam.k; }
+  } else { selIn = []; selOut = []; }
+  dirty = true; renderSide();
+}
+let drag = null;
+cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; cv.classList.add('drag'); });
+window.addEventListener('mouseup', e => {
+  if (drag && !drag.moved) {
+    const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const L = LAY.find(L => L.hit && sx >= L.hit[0] && sx <= L.hit[2] && sy >= L.hit[1] && sy <= L.hit[3]);
+    if (L) zoomTo(L.x - 20, L.top - 60, L.x + L.w + 20, L.top + L.h + 20);
+    else { const n = pick(sx, sy); if (n) select(n); else { const ed = pickEdge(sx, sy); if (ed) selectEdge(ed); else select(null); } }
+  }
+  drag = null; cv.classList.remove('drag');
+});
+window.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; cam.x = drag.cx + dx; cam.y = drag.cy + dy; dirty = true; return; }
+  if (e.target !== cv) { if (hover) { hover = null; $('#tip').style.display = 'none'; dirty = true; } return; }
+  const n = pick(sx, sy), ed = n ? null : pickEdge(sx, sy);
+  if (n !== hover || ed !== hoverEdge) { hover = n; hoverEdge = ed; dirty = true; }
+  cv.style.cursor = (n || ed) ? 'pointer' : '';
+  const tip = $('#tip');
+  if (n) tip.innerHTML = `${esc(name(n))}<br><span class="muted">${KIND[LAY[n.L].kind].act}</span> · <b>${fmt(post(n, layerT(n.L)))}</b>`;
+  else if (ed) tip.innerHTML = `${esc(name(N[ed.a]))} → ${esc(name(N[ed.b]))}<br><span class="muted">${EDGE_KIND_VN[edgeKind(ed)]}</span> · <b>${ed.tag === 'res' ? 'w = 1' : 'w = ' + fmt(ed.w)}</b> <span class="muted">· click để xem</span>`;
+  if (n || ed) { tip.style.display = 'block'; tip.style.left = Math.min(sx + 14, VW - tip.offsetWidth - 6) + 'px'; tip.style.top = (sy + 14) + 'px'; }
+  else tip.style.display = 'none';
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$('#fit').onclick = fit;
+$('#zin').onclick = () => zoomAt(1.5, VW / 2, VH / 2);
+$('#zout').onclick = () => zoomAt(1 / 1.5, VW / 2, VH / 2);
+$('#links').onchange = e => { showLinks = e.target.checked; dirty = true; };
+$('#speed').onchange = e => { speed = +e.target.value; };
+$('#frame').oninput = e => { stop(); setFrame(+e.target.value); };
+function stop() { playing = false; finalP = -1; $('#play').textContent = '▶ Chạy'; dirty = true; }
+function play() { if (t >= T - 1) setFrame(0); playing = true; phase = 0; finalP = -1; prevT = t; $('#play').textContent = '⏸ Dừng'; }
+$('#play').onclick = () => playing ? stop() : play();
+window.addEventListener('keydown', e => {
+  if (!$('#recModal').classList.contains('hidden')) { if (e.key === 'Escape') closeRec(); return; }
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+  if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stop(); setFrame(t + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); setFrame(t - 1); }
+  else if (e.key === 'Escape') { if (selEdge) selectEdge(null); else select(null); }
+});
+const sampleSel = $('#sample');
+function addSampleOption(s, i) { const o = document.createElement('option'); o.value = i; o.textContent = s.label ? `${s.label}  (#${s.id})` : `🎥 Mẫu quay ${s.id} → ${s.result && s.result.label ? s.result.label : 'từ chối'}`; sampleSel.appendChild(o); }
+D.samples.forEach(addSampleOption);
+sampleSel.onchange = e => { stop(); loadSample(+e.target.value); setFrame(t); };
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(now - last, 100); last = now;
+  if (playing) {
+    if (finalP >= 0) { finalP += dt * speed / FINAL_MS; if (finalP >= 1) { stop(); renderSide(); } }
+    else { phase += dt * speed / STEP_MS; if (phase >= 1) { phase = 0; if (t < T - 1) setFrame(t + 1, true); else { finalP = 0; computePulses(); } } }
+    dirty = true;
+  }
+  if (dirty) { draw(); dirty = false; }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- side panel ---------- */
+function setupCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr); return [g, r.width, r.height]; }
+function plotFns(c, { xr, fns, pts = [], yr }) {
+  const [g, w, h] = setupCanvas(c), L = 34, R = 10, Tp = 10, B = 20;
+  let lo = Infinity, hi = -Infinity;
+  for (const f of fns) for (let s = 0; s <= 200; s++) { const y = f.f(xr[0] + (xr[1] - xr[0]) * s / 200); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  for (const p of pts) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); }
+  if (yr) { lo = yr[0]; hi = yr[1]; }
+  const padY = (hi - lo) * 0.1 || 0.5; lo -= padY; hi += padY;
+  const X = x => L + (x - xr[0]) / (xr[1] - xr[0]) * (w - L - R), Y = y => Tp + (hi - y) / (hi - lo) * (h - Tp - B);
+  g.strokeStyle = '#253042'; g.lineWidth = 1; g.beginPath();
+  if (lo < 0 && hi > 0) { g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); }
+  if (xr[0] < 0 && xr[1] > 0) { g.moveTo(X(0), Tp); g.lineTo(X(0), h - B); }
+  g.stroke();
+  g.fillStyle = '#6b7a8d'; g.font = '10px ui-monospace,Menlo,monospace'; g.textAlign = 'right';
+  g.fillText(fmt(hi, 2), L - 4, Tp + 8); g.fillText(fmt(lo, 2), L - 4, h - B); g.textAlign = 'center';
+  g.fillText(fmt(xr[0], 1), L + 10, h - 6); g.fillText(fmt(xr[1], 1), w - R - 10, h - 6);
+  for (const f of fns) {
+    g.strokeStyle = f.color; g.lineWidth = 2; g.beginPath();
+    for (let s = 0; s <= 300; s++) { const x = xr[0] + (xr[1] - xr[0]) * s / 300, y = f.f(x); s ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); }
+    g.stroke();
+    if (f.label) { g.fillStyle = f.color; g.textAlign = 'left'; g.font = '11px -apple-system,sans-serif'; g.fillText(f.label, L + 6 + (f.lx || 0), Tp + 12 + (f.ly || 0)); }
+  }
+  for (const p of pts) {
+    const px = X(clamp(p.x, xr[0], xr[1])), py = Y(p.y);
+    g.strokeStyle = p.color; g.globalAlpha = 0.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(px, h - B); g.lineTo(px, py); g.lineTo(L, py); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    g.fillStyle = p.color; g.beginPath(); g.arc(px, py, 4.5, 0, 7); g.fill(); g.strokeStyle = '#0b0f15'; g.lineWidth = 1.5; g.stroke();
+    if (p.label) { g.textAlign = px > w * 0.6 ? 'right' : 'left'; g.font = '11px -apple-system,sans-serif'; g.fillText(p.label, px + (px > w * 0.6 ? -8 : 8), py - 7); }
+  }
+}
+function plotSeries(c, series, { mark = -1, hline = null, bars = null, labels = null, highlight = -1, kind = 'line', yr = null } = {}) {
+  const [g, w, h] = setupCanvas(c), L = 34, R = 8, Tp = 8, B = labels ? 34 : 16;
+  const all = series.flatMap(s => Array.from(s.v)).concat(hline === null ? [] : [hline]);
+  let lo = yr ? yr[0] : Math.min(0, ...all), hi = yr ? yr[1] : Math.max(0, ...all); if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
+  const n = series[0].v.length, X = i => L + (n === 1 ? 0.5 : i / (n - 1)) * (w - L - R), Y = y => Tp + (hi - y) / (hi - lo) * (h - Tp - B);
+  g.strokeStyle = '#253042'; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke();
+  g.fillStyle = '#6b7a8d'; g.font = '10px ui-monospace,Menlo,monospace'; g.textAlign = 'right'; g.fillText(fmt(hi, 2), L - 4, Tp + 8); g.fillText(fmt(lo, 2), L - 4, h - B);
+  if (bars) {
+    const bw = (w - L - R) / bars.length * 0.8;
+    bars.forEach((v, i) => { const x = L + (i + 0.5) / bars.length * (w - L - R); g.fillStyle = i === highlight ? '#5ee08a' : (i === mark ? '#ffb547' : '#3b4a61'); g.fillRect(x - bw / 2, Y(Math.max(v, 0)), bw, Math.abs(Y(v) - Y(0))); });
+    if (labels) { g.save(); g.fillStyle = '#9aa7b8'; g.font = '10px -apple-system,sans-serif'; labels.forEach((s, i) => { const x = L + (i + 0.5) / bars.length * (w - L - R); g.save(); g.translate(x, h - B + 4); g.rotate(0.6); g.textAlign = 'left'; g.fillText(s, 0, 6); g.restore(); }); g.restore(); }
+  }
+  if (!bars) for (const s of series) { g.strokeStyle = s.color; g.lineWidth = s.width || 1.8; g.globalAlpha = s.alpha || 1; g.beginPath(); s.v.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.globalAlpha = 1; }
+  if (hline !== null) { g.strokeStyle = '#ffb547'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, Y(hline)); g.lineTo(w - R, Y(hline)); g.stroke(); g.setLineDash([]); }
+  if (mark >= 0 && !bars) { g.strokeStyle = '#ffffff55'; g.beginPath(); g.moveTo(X(mark), Tp); g.lineTo(X(mark), h - B); g.stroke(); const v = series[0].v[mark]; g.fillStyle = series[0].color; g.beginPath(); g.arc(X(mark), Y(v), 4, 0, 7); g.fill(); }
+  if (!labels) { g.fillStyle = '#6b7a8d'; g.textAlign = 'center'; g.fillText('frame 1', L + 14, h - 3); g.fillText(String(n), w - R - 6, h - 3); }
+}
+function iconCanvas(c, n, scale = 0.62) {
+  const [g, w, h] = setupCanvas(c), r = Math.min(w, h) * scale / 2, v = n ? post(n, t) / (S.scale[n.L] || 1) : 0;
+  g.fillStyle = actColor(v); g.beginPath();
+  if (n.ic.shape === 'sq') g.roundRect(w / 2 - r, h / 2 - r, 2 * r, 2 * r, r * 0.35); else g.arc(w / 2, h / 2, r, 0, 7);
+  g.fill(); g.lineWidth = Math.max(2, r * 0.12); g.strokeStyle = n.color; g.stroke();
+  drawGlyph(g, n.ic, w / 2, h / 2, r * 0.86, Math.abs(v) > 0.55 ? '#0b0f15' : '#eef3f8', { detail: true, lw: 0.09 });
+}
+const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join('')}</div>`;
+const norm2 = arr => Math.sqrt(arr.reduce((s, v) => s + v * v, 0));
+function linkList(list, total) {
+  const mx = list.reduce((m, e) => Math.max(m, Math.abs(e[1])), 1e-9);
+  return `<div class="links">${list.slice(0, 7).map(e => { const o = N[e[0]], s = Math.abs(e[1]) / mx, col = e[2] === 'res' ? '#c8c8ff' : e[1] >= 0 ? 'var(--pos)' : 'var(--neg)';
+    return `<div class="link" data-g="${e[0]}"><span class="nm">${esc(name(o))}${e[2] && e[2] !== 'conv' ? ` <span class="muted">[${e[2]}]</span>` : ''}</span><div class="bar"><i style="left:0;width:${(s * 100).toFixed(0)}%;background:${col}"></i></div><span class="w" style="color:${col}">${e[1] >= 0 ? '+' : ''}${fmt(e[1])}</span></div>`; }).join('')}</div>
+    <div class="muted" style="font-size:11px;margin-top:3px">${total} liên kết · xanh = trọng số dương, đỏ = âm, độ dài = |w|</div>`;
+}
+
+function activationInfo(n) {
+  const L = LAY[n.L], tt = t, p = pre(n, tt), q = post(n, tt);
+  switch (L.id) {
+    case 'input': {
+      const raw = S.raw[tt * DIN + n.i], mu = MEAN[n.i], sd = STD[n.i], isPres = n.meta.g === 'presence';
+      const expect = isPres ? raw : clamp((raw - mu) / sd, -8, 8), zeroed = !isPres && Math.abs(q) < 1e-6 && Math.abs(expect) > 0.05;
+      return { fname: isPres ? 'Không (giá trị 0/1 giữ nguyên)' : 'Không có, tuyến tính (chuẩn hoá z-score)',
+        formula: isPres ? 'x̂ = hand_validity ∈ {0, 1}' : `x̂ = clamp((x − μ) / σ, −8, 8)\nμ = ${fmt(mu)}, σ = ${fmt(sd)}`,
+        plot: c => plotFns(c, isPres ? { xr: [-0.5, 1.5], fns: [{ f: x => x, color: '#ffb547' }], pts: [{ x: raw, y: q, color: '#fff', label: `x̂ = ${fmt(q)}` }] }
+          : { xr: [mu - 10 * sd, mu + 10 * sd], fns: [{ f: x => clamp((x - mu) / sd, -8, 8), color: '#ffb547', label: 'x̂(x)' }], pts: [{ x: raw, y: zeroed ? expect : q, color: '#fff', label: `x = ${fmt(raw)} → ${fmt(zeroed ? expect : q)}` }] }),
+        note: zeroed ? `⚠ Frame này tay ${n.meta.side === 'left' ? 'trái' : n.meta.side === 'right' ? 'phải' : ''} không hợp lệ (vắng hoặc đang hạ), nên presence_norm đặt cột này = 0 thay vì ${fmt(expect)}.` : 'Đầu vào không có hàm kích hoạt: neuron chỉ chuyển giá trị đặc trưng đã chuẩn hoá vào mạng. μ, σ của cột riêng từng tay chỉ tính trên các frame tay đó có mặt (presence_norm).',
+        vals: [['x (thô)', fmt(raw)], ['x̂ (vào mạng)', fmt(q)]] };
+    }
+    case 'enc': case 'proj': {
+      const scale = n.presence ? ` × ${PS}` : '';
+      return { fname: 'GELU', formula: `a = W·x${L.id === 'enc' ? '_g' : ''} + b\nâ = γ · LayerNorm(a) + β\ny = GELU(â)${scale} = â · Φ(â)${scale}`,
+        plot: c => plotFns(c, { xr: [Math.min(-4, p - 1), Math.max(4, p + 1)], fns: [{ f: gelu, color: '#ffb547', label: 'GELU(x) = x·Φ(x)' }, { f: x => Math.max(0, x), color: '#3b4a61', label: 'ReLU (so sánh)', ly: 14 }], pts: [{ x: p, y: gelu(p), color: '#fff', label: `â = ${fmt(p)} → ${fmt(gelu(p))}` }] }),
+        note: 'GELU giống ReLU nhưng mượt quanh 0 và cho đi một phần nhỏ giá trị âm (đáy ≈ −0.17 ở x ≈ −0.75), nên gradient không bị cắt cụt.' + (L.id === 'proj' ? ' Sau GELU có Dropout 0.2 (chỉ khi train).' : '') + (n.presence ? ` Nhóm «Có mặt tay» bị nhân ${PS} để model không dựa quá nhiều vào việc tay có xuất hiện hay không.` : ''),
+        vals: [['â (sau LayerNorm)', fmt(p)], ['y (đầu ra)', fmt(q)]] };
+    }
+    case 'dw': {
+      const d = W.blocks[L.blk].dw[n.kk], taps = Array.from(d.W.subarray(n.c * d.k, (n.c + 1) * d.k));
+      return { fname: 'Không có, tuyến tính (tích chập thời gian)', formula: `y_t = b + Σ_{j=0..${d.k - 1}} w_j · x_{t+j−${Math.floor(d.k / 2)}}\nw = [${taps.map(v => fmt(v, 2)).join(', ')}]\nb = ${fmt(d.b[n.c])}`,
+        plot: c => plotSeries(c, [{ v: taps, color: '#60a5fa' }], { bars: taps, labels: taps.map((_, j) => `t${j - Math.floor(d.k / 2) >= 0 ? '+' : ''}${j - Math.floor(d.k / 2)}`) }),
+        note: `Tích chập depthwise: kênh ${n.c} chỉ nhìn chính kênh ${n.c} của lớp trước, qua ${d.k} frame liền nhau (đồ thị là ${d.k} trọng số theo độ lệch thời gian). Không có hàm kích hoạt ở đây; phi tuyến nằm ở GELU sau khi trộn kênh. Hai đầu chuỗi được đệm 0.`,
+        vals: [['y_t', fmt(q)]] };
+    }
+    case 'blk': {
+      const B = W.blocks[L.blk], i = n.i, xprev = post(N[G(n.L - 2, i)], tt);
+      return { fname: 'GELU + residual', formula: `v = W_pw · [conv₃; conv₅; conv₉] + b\nâ = γ·(v − μ_run)/√(σ²_run + ε) + β   (BatchNorm)\ny = x + GELU(â)`,
+        plot: c => plotFns(c, { xr: [Math.min(-4, p - 1), Math.max(4, p + 1)], fns: [{ f: gelu, color: '#818cf8', label: 'GELU(â)' }], pts: [{ x: p, y: gelu(p), color: '#fff', label: `â = ${fmt(p)} → ${fmt(gelu(p))}` }] }),
+        note: `Kết nối tắt (residual): đầu ra = đầu vào kênh ${i} của khối (${fmt(xprev)}) + GELU(â) (${fmt(gelu(p))}) = ${fmt(q)}. Khối chỉ cần học phần "bổ sung", thông tin cũ vẫn đi thẳng qua. Dropout 0.2 chỉ khi train.`,
+        vals: [['â (sau BN)', fmt(p)], ['GELU(â)', fmt(gelu(p))], ['x (residual)', fmt(xprev)], ['y = x + GELU(â)', fmt(q)]] };
+    }
+    case 'gru': {
+      const gt = gates(n, tt), r = sigm(gt.r), z = sigm(gt.z), nn = tanh(gt.n), hp = hAt(n, n.d ? tt + 1 : tt - 1);
+      return { fname: 'σ (cổng r, z) + tanh (ứng viên n)', formula: 'r = σ(W_ir·x + b_ir + W_hr·h + b_hr)\nz = σ(W_iz·x + b_iz + W_hz·h + b_hz)\nn = tanh(W_in·x + b_in + r ⊙ (W_hn·h + b_hn))\nh\' = (1 − z) ⊙ n + z ⊙ h',
+        plot: c => plotFns(c, { xr: [-6, 6], yr: [-1.05, 1.05], fns: [{ f: sigm, color: '#60a5fa', label: 'σ(x) cho cổng' }, { f: tanh, color: '#34d399', label: 'tanh(x) cho ứng viên', ly: 14 }],
+          pts: [{ x: gt.r, y: r, color: '#93c5fd', label: `r = ${fmt(r, 2)}` }, { x: gt.z, y: z, color: '#bfdbfe', label: `z = ${fmt(z, 2)}` }, { x: gt.n, y: nn, color: '#6ee7b7', label: `n = ${fmt(nn, 2)}` }] }),
+        gatesHtml: `<div class="gates">${[['r', r, '#60a5fa', 'cổng reset: dùng bao nhiêu trạng thái cũ khi tính n'], ['z', z, '#93c5fd', 'cổng update: giữ lại bao nhiêu h cũ'], ['n', nn, '#34d399', 'ứng viên mới'], ['h', q, '#ffb547', 'trạng thái mới']].map(([k, v, c, d]) =>
+          `<b style="color:${c}">${k}</b><div class="bar" title="${d}"><i style="left:${v >= 0 ? 50 : 50 + 50 * v}%;width:${Math.abs(v) * 50}%;background:${c}"></i></div><span class="w" style="font-family:ui-monospace,Menlo,monospace;text-align:right">${fmt(v)}</span>`).join('')}</div>`,
+        note: `Chiều ${n.d ? 'ngược: đọc từ frame 30 về 1, nên h ở frame này đã "thấy" phần sau của động tác' : 'xuôi: đọc từ frame 1 tới 30, nên h ở frame này tóm tắt những gì đã xảy ra trước đó'}. h' = (1 − ${fmt(z, 2)})·${fmt(nn, 2)} + ${fmt(z, 2)}·${fmt(hp, 2)} = ${fmt(q)}.`,
+        vals: [['n trước tanh', fmt(gt.n)], ['h trước', fmt(hp)], ['h\' (đầu ra)', fmt(q)]] };
+    }
+    case 'attn': {
+      const a = Array.from(S.alpha), best = a.indexOf(Math.max(...a));
+      return { fname: 'softmax theo thời gian', formula: `s_t = w · h_t + b      (w ∈ ℝ^${2 * HS})\nα_t = exp(s_t) / Σ_τ exp(s_τ),  Σ α_t = 1`,
+        plot: c => plotSeries(c, [{ v: a, color: '#f472b6' }], { bars: a, mark: tt }),
+        note: `Neuron chấm điểm mức quan trọng của từng frame; softmax biến điểm thành trọng số. Với mẫu «${esc(S.title)}», frame quan trọng nhất là ${best + 1} (α = ${fmt(a[best])}). Đồ thị: α của 30 frame, cột vàng là frame đang xem.`,
+        vals: [['s_t', fmt(p)], ['α_t', fmt(q)]] };
+    }
+    case 'pool': {
+      const u = n.u, h = Array.from({ length: T }, (_, k) => S.h[k * 2 * HS + u]), raw = S.pool[n.i];
+      const formula = [`p = Σ_t α_t · h_t[${u}]`, `p = (1/30) · Σ_t h_t[${u}]`, `p = max_t h_t[${u}]`][n.p] + `\ny = γ · LayerNorm(p₁…p₅₇₆) + β`;
+      return { fname: ['Tổng có trọng số α (attention)', 'Trung bình', 'Cực đại'][n.p] + ' → LayerNorm', formula,
+        plot: c => plotSeries(c, [{ v: h, color: '#34d399' }], { hline: raw }),
+        note: `Gộp 30 giá trị theo thời gian của GRU ${u < HS ? '→' : '←'}${u % HS} (đường xanh) thành một số (vạch vàng = ${fmt(raw)}). ${['Attention-pool tập trung vào frame được attention chọn.', 'Mean-pool giữ xu hướng chung cả clip.', 'Max-pool giữ đỉnh mạnh nhất, dù chỉ xảy ra ở 1 frame.'][n.p]} Sau đó cả 576 giá trị được LayerNorm và Dropout 0.2 (khi train).`,
+        vals: [['p (trước LN)', fmt(raw)], ['y (sau LN)', fmt(q)]] };
+    }
+    case 'out': {
+      const probs = Array.from(S.probs), order = probs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 10), mine = order.findIndex(o => o[1] === n.i);
+      return { fname: `softmax (${NC} lớp)`, formula: `logit_k = w_k · y + b_k\np_k = exp(logit_k / T) / Σ_j exp(logit_j / T),  T = ${fmt(D.temperature, 2)}\nensemble: p̄ = trung bình p của ${D.n_models} model`,
+        plot: c => plotSeries(c, [{ v: order.map(o => o[0]), color: '#f87171' }], { bars: order.map(o => o[0]), labels: order.map(o => D.classes[o[1]]), highlight: mine >= 0 ? mine : -1, yr: [0, 1] }),
+        note: `Softmax lấy mũ rồi chia tổng, biến 32 logit thành phân phối xác suất (tổng 100%). Model này cho «${n.cls}» ${pct(q)}; trung bình ensemble ${D.n_models} model là ${pct(S.ens[n.i])}. Kết quả được chấp nhận khi p̄ ≥ ${D.threshold ?? D.reject_threshold} và cách lớp thứ hai ≥ ${D.min_gap}.`,
+        vals: [['logit', fmt(p)], ['p (model này)', pct(q)], ['p̄ (ensemble)', pct(S.ens[n.i])]] };
+    }
+  }
+}
+function purpose(n) {
+  const L = LAY[n.L];
+  switch (L.id) {
+    case 'input': { const m = n.meta, g = m.g; let s = GM[g].desc; if (g === 'velocity') s += ` Cột này là vận tốc của «${GM[m.src].vn}».`; return `<b>${GM[g].vn}</b> · ${SIDE_VN[m.side] || m.side}. ${s} Mỗi frame, giá trị này đi vào encoder «${STEM[stemOfCol(n.col)].vn}».`; }
+    case 'enc': { const st = STEM[n.g]; return `Mã hoá riêng nhóm «${st.vn}» (${st.b - st.a} cột → ${W.stem[n.g].W.r} neuron). Mỗi nhóm có encoder riêng nên model học từng loại thông tin độc lập trước khi trộn. ${st.fine.map(f => `<i>${GM[f].vn}</i>: ${GM[f].desc}`).join(' ')}`; }
+    case 'proj': return 'Trộn 226 đầu ra của 9 encoder thành vector 128 chiều cho mỗi frame. Đây là nơi hình dạng tay, vị trí, hướng và chuyển động bắt đầu kết hợp với nhau.';
+    case 'dw': return `Bộ lọc thời gian của kênh ${n.c}: nhìn ${n.K} frame liền nhau trong chuỗi 30 frame. Kernel ngắn (k=3) bắt thay đổi nhanh, kernel dài (k=9) bắt chuyển động kéo dài. Ba kernel chạy song song trên cùng một kênh.`;
+    case 'blk': return `Trộn ${KS.length * DM} đầu ra của ${KS.length} bộ lọc thời gian (mọi kênh, mọi k) thành kênh ${n.i} mới, rồi cộng lại với đầu vào (residual). Sau khối ${L.blk + 1}, mỗi frame đã mang thông tin của ${L.blk === 0 ? '9' : '17'} frame xung quanh.`;
+    case 'gru': return `Bộ nhớ theo thời gian (GRU ${n.d ? 'chiều ngược' : 'chiều xuôi'}). Neuron giữ một trạng thái h ∈ (−1, 1) và cập nhật qua từng frame: cổng z quyết định giữ bao nhiêu trạng thái cũ, cổng r quyết định quên bao nhiêu khi tính ứng viên n. Nhờ vậy model nhận ra thứ tự của động tác (ví dụ tay đi xuống rồi mới vung).`;
+    case 'attn': return 'Một neuron dùng chung cho cả 30 frame: chấm điểm frame nào chứa động tác chính để attention-pool tập trung vào đó, thay vì để các frame nghỉ đầu và cuối làm loãng tín hiệu.';
+    case 'pool': return 'Biến chuỗi 30 bước thành một vector cố định cho cả clip. Ba cách gộp bổ sung nhau: attention (frame quan trọng), mean (xu hướng chung), max (đỉnh mạnh nhất).';
+    case 'out': return `Điểm số cho lớp «${n.cls}». Neuron cộng có trọng số 576 giá trị đã gộp; trọng số dương nghĩa là đặc trưng đó ủng hộ «${n.cls}», âm là chống lại.`;
+  }
+}
+function params(n) {
+  const L = LAY[n.L], inc = incoming(n).filter(e => e[2] !== 'res'), wn = norm2(inc.map(e => e[1]));
+  switch (L.id) {
+    case 'input': return [['Cột', `${n.col} / ${DIN}`], ['μ (chuẩn hoá)', fmt(MEAN[n.i])], ['σ (chuẩn hoá)', fmt(STD[n.i])], ['Đi tới', `${outgoing(n).length} neuron encoder`]];
+    case 'enc': { const s = W.stem[n.g]; return [['Fan-in', inc.length], ['bias b', fmt(s.b[n.j])], ['‖w‖', fmt(wn)], ['LayerNorm γ', fmt(s.g[n.j])], ['LayerNorm β', fmt(s.be[n.j])], ['Đi tới', `${DM} neuron hợp nhất`]]; }
+    case 'proj': return [['Fan-in', inc.length], ['bias b', fmt(W.proj.b[n.i])], ['‖w‖', fmt(wn)], ['LayerNorm γ', fmt(W.proj.g[n.i])], ['LayerNorm β', fmt(W.proj.be[n.i])]];
+    case 'dw': return [['Kernel', n.K], ['Fan-in', `1 kênh × ${n.K} frame`], ['bias b', fmt(W.blocks[L.blk].dw[n.kk].b[n.c])], ['Σ w (độ lợi DC)', fmt(tapSum(L.blk, n.kk, n.c))]];
+    case 'blk': { const B = W.blocks[L.blk]; return [['Fan-in', `${inc.length} + residual`], ['bias b', fmt(B.pwb[n.i])], ['‖w‖', fmt(wn)], ['BN γ', fmt(B.bng[n.i])], ['BN β', fmt(B.bnb[n.i])], ['BN μ_run', fmt(B.bnm[n.i])], ['BN σ²_run', fmt(B.bnv[n.i])]]; }
+    case 'gru': { const g = W.gru[n.d], u = n.u, rn = k => norm2(Array.from(g.Wih.row(k * HS + u))), hn = k => norm2(Array.from(g.Whh.row(k * HS + u)));
+      return [['Fan-in', `${DM} từ khối 2 + ${HS} hồi quy`], ['‖W_i‖ r / z / n', `${fmt(rn(0), 2)} / ${fmt(rn(1), 2)} / ${fmt(rn(2), 2)}`], ['‖W_h‖ r / z / n', `${fmt(hn(0), 2)} / ${fmt(hn(1), 2)} / ${fmt(hn(2), 2)}`],
+        ['b_i r / z / n', `${fmt(g.bih[u], 2)} / ${fmt(g.bih[HS + u], 2)} / ${fmt(g.bih[2 * HS + u], 2)}`], ['b_h r / z / n', `${fmt(g.bhh[u], 2)} / ${fmt(g.bhh[HS + u], 2)} / ${fmt(g.bhh[2 * HS + u], 2)}`]]; }
+    case 'attn': return [['Fan-in', 2 * HS], ['bias b', fmt(W.attn.b)], ['‖w‖', fmt(wn)]];
+    case 'pool': return [['Nguồn', `GRU ${n.u < HS ? '→' : '←'}${n.u % HS}`], ['LayerNorm γ', fmt(W.norm.g[n.i])], ['LayerNorm β', fmt(W.norm.be[n.i])]];
+    case 'out': return [['Fan-in', inc.length], ['bias b', fmt(W.head.b[n.i])], ['‖w‖', fmt(wn)]];
+  }
+}
+function recurrentList(n) {
+  const g = W.gru[n.d], arr = [];
+  for (let k = 0; k < HS; k++) arr.push([G(L_GRU, n.d * HS + k), g.Whh.at(2 * HS + n.u, k), 'hồi quy']);
+  return arr.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+}
+
+function renderSide() {
+  const el = $('#side');
+  if (selEdge) return renderEdge(el);
+  if (!sel) return renderOverview(el);
+  const n = sel, L = LAY[n.L], A = activationInfo(n), inc = incoming(n), out = outgoing(n);
+  const series = L.clip ? null : Array.from({ length: T }, (_, k) => post(n, k));
+  el.innerHTML = `
+    <span class="back" id="back">← Tổng quan model</span>
+    <div class="nhead"><canvas id="bigIcon"></canvas><div>
+      <div class="ntitle">${esc(name(n))}</div>
+      <div class="npath">model.${L.path} · neuron ${n.i + 1}/${L.n}</div>
+      <div class="chips"><span class="chip" style="border-color:${n.color}">${L.title}</span><span class="chip">${KIND[L.kind].act}</span>${L.clip ? '<span class="chip">cả clip</span>' : `<span class="chip">frame ${t + 1}</span>`}</div>
+    </div></div>
+    <h3>Hàm kích hoạt</h3><div class="fname">${A.fname}</div><pre class="formula">${esc(A.formula)}</pre>
+    <canvas class="plot" id="curve"></canvas>
+    ${A.gatesHtml ? `<div style="margin-top:8px">${A.gatesHtml}</div>` : ''}
+    <p class="muted" style="font-size:12px">${A.note}</p>
+    <h3>Công dụng</h3><p>${purpose(n)}</p>
+    <h3>Giá trị · mẫu «${esc(S.title)}» ${L.clip ? '· cả clip' : `· frame ${t + 1}`}</h3>${kv(A.vals)}
+    ${series ? `<canvas class="spark" id="spark" style="margin-top:8px"></canvas><div class="muted" style="font-size:11px">Đầu ra của neuron qua 30 frame; chấm trắng là frame đang xem.</div>` : ''}
+    <h3>Tham số học được</h3>${kv(params(n))}
+    ${inc.length ? `<h3>Liên kết vào mạnh nhất</h3>${linkList([...inc].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), inc.length)}` : ''}
+    ${L.id === 'gru' ? `<h3>Hồi quy từ chính lớp GRU (W_hn)</h3>${linkList(recurrentList(n), HS)}` : ''}
+    ${out.length ? `<h3>Liên kết ra mạnh nhất</h3>${linkList([...out].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), out.length)}` : `<h3>Liên kết ra</h3><p class="muted">Lớp cuối: xác suất của ${D.n_models} model được lấy trung bình rồi qua luật từ chối.</p>`}
+  `;
+  iconCanvas($('#bigIcon'), n);
+  A.plot($('#curve'));
+  if (series) plotSeries($('#spark'), [{ v: series, color: n.color }], { mark: t });
+  $('#back').onclick = () => select(null);
+  el.querySelectorAll('.link').forEach(d => d.onclick = () => select(N[+d.dataset.g], true));
+}
+
+const EDGE_KIND_VN = { dense: 'trọng số học được', conv: 'kernel tích chập thời gian', res: 'kết nối tắt (residual)', pool: 'gộp theo thời gian', alpha: 'trọng số attention α' };
+function edgeKind(e) {
+  if (e.tag === 'res') return 'res';
+  const id = LAY[N[e.b].L].id;
+  if (id === 'dw') return 'conv';
+  if (id === 'pool') return N[e.a].L === L_ATT ? 'alpha' : 'pool';
+  return 'dense';
+}
+function biasOf(n) {
+  const L = LAY[n.L];
+  switch (L.id) {
+    case 'enc': return W.stem[n.g].b[n.j];
+    case 'proj': return W.proj.b[n.i];
+    case 'blk': return W.blocks[L.blk].pwb[n.i];
+    case 'gru': return W.gru[n.d].bih[2 * HS + n.u];
+    case 'attn': return W.attn.b;
+    case 'out': return W.head.b[n.i];
+  }
+  return 0;
+}
+function edgeMeaning(A, B) {
+  const a = `«${esc(name(A))}»`, b = `«${esc(name(B))}»`;
+  switch (LAY[B.L].id) {
+    case 'enc': return `Cột đặc trưng ${a} đi vào neuron encoder ${b}. Encoder cộng ${incoming(B).length} cột của nhóm «${STEM[B.g].vn}» theo trọng số rồi mới qua LayerNorm và GELU.`;
+    case 'proj': return `Encoder ${a} góp vào neuron hợp nhất ${b}. Đây là chỗ các nhóm đặc trưng khác nhau (hình dạng tay, vị trí, chuyển động…) bắt đầu trộn vào nhau.`;
+    case 'blk': return `Tích chập 1×1 (pointwise): ${b} là tổng có trọng số của ${KS.length * DM} đầu ra bộ lọc thời gian ở cùng frame; liên kết này là phần của bộ lọc ${a}.`;
+    case 'gru': return `Đầu vào x_t của GRU. Mỗi cặp (đầu vào, neuron GRU) có 3 trọng số: cho cổng reset r, cổng update z và ứng viên n. Đường vẽ dùng trọng số của n vì n là thứ ghi thông tin mới vào bộ nhớ.`;
+    case 'attn': return `Trạng thái h_t của ${a} góp vào điểm attention s_t: trọng số dương nghĩa là khi neuron này bật, frame đó được coi là quan trọng hơn.`;
+    case 'out': return `Đặc trưng gộp ${a} (sau LayerNorm) góp vào logit của ${b}. Trọng số dương: đặc trưng này là bằng chứng ủng hộ lớp «${esc(B.cls)}»; âm: bằng chứng chống lại.`;
+  }
+  return '';
+}
+function renderEdge(el) {
+  const e = selEdge, A = N[e.a], B = N[e.b], kind = edgeKind(e), LA = LAY[A.L], LB = LAY[B.L], tt = t;
+  const perFrame = !LB.clip, frameTxt = perFrame ? `frame ${tt + 1}` : 'cả clip';
+  let body = '', plot = null, spark = null;
+  if (kind === 'dense') {
+    const inc = incoming(B).filter(x => x[2] !== 'res');
+    const contribs = inc.map(x => { const v = post(N[x[0]], tt); return { g: x[0], w: x[1], x: v, c: x[1] * v }; });
+    const me = contribs.find(c => c.g === e.a) || { w: e.w, x: post(A, tt), c: e.w * post(A, tt) };
+    const order = [...contribs].sort((p, q) => Math.abs(q.w) - Math.abs(p.w)), rank = order.findIndex(c => c.g === e.a) + 1;
+    const sumAbs = contribs.reduce((s, c) => s + Math.abs(c.c), 0) || 1, total = biasOf(B) + contribs.reduce((s, c) => s + c.c, 0);
+    const byC = [...contribs].sort((p, q) => Math.abs(q.c) - Math.abs(p.c)), top = byC.slice(0, 18);
+    if (!top.includes(me)) top.push(me);
+    const sumLbl = { enc: 'a = b + Σ w·x (trước LayerNorm)', proj: 'a = b + Σ w·x (trước LayerNorm)', blk: 'v = b + Σ w·x (trước BatchNorm)', gru: 'b_in + W_in·x (phần đầu vào của n)', attn: 's_t = b + Σ w·h', out: 'logit = b + Σ w·y' }[LB.id];
+    body += `<h3>Trọng số</h3>${kv([['w', `<span style="color:${e.w >= 0 ? 'var(--pos)' : 'var(--neg)'}">${e.w >= 0 ? '+' : ''}${fmt(e.w)}</span>`], ['Độ mạnh |w|', `hạng ${rank} / ${inc.length} liên kết vào`]])}
+      <p class="muted" style="font-size:12px">${e.w >= 0 ? `Dương: khi «${esc(name(A))}» tăng, tổng vào «${esc(name(B))}» tăng theo (kích thích).` : `Âm: khi «${esc(name(A))}» tăng, tổng vào «${esc(name(B))}» giảm (kìm hãm).`} Độ lớn |w| cho biết neuron đích nhạy với nguồn này tới đâu.</p>`;
+    if (LB.id === 'gru') {
+      const M = W.gru[B.d].Wih, c = A.i, x = me.x, ws = [M.at(B.u, c), M.at(HS + B.u, c), M.at(2 * HS + B.u, c)];
+      body += `<h3>Ba trọng số của liên kết này</h3><div class="gates">${['r', 'z', 'n'].map((g, k) => `<b style="color:${['#60a5fa', '#93c5fd', '#34d399'][k]}">${g}</b><span class="muted" style="font-size:11.5px">w = ${fmt(ws[k])} → góp ${fmt(ws[k] * x)}</span><span></span>`).join('')}</div>`;
+    }
+    body += `<h3>Đóng góp · mẫu «${esc(S.title)}» · ${frameTxt}</h3>${kv([['x (đầu ra nguồn)', fmt(me.x)], ['w · x', fmt(me.c)], [sumLbl, '≈ ' + fmt(total)], ['Tỉ trọng |w·x| / Σ|w·x|', pct(Math.abs(me.c) / sumAbs)], ['Hạng theo |w·x|', `${byC.indexOf(me) + 1} / ${contribs.length}`]])}
+      <canvas class="plot" id="eplot" style="margin-top:8px"></canvas><div class="muted" style="font-size:11px">Đóng góp w·x lớn nhất vào «${esc(name(B))}» ở ${frameTxt}; cột xanh là liên kết đang chọn.</div>`;
+    plot = c => plotSeries(c, [{ v: top.map(x => x.c), color: '#888' }], { bars: top.map(x => x.c), highlight: top.indexOf(me), labels: top.map(x => { const nm = name(N[x.g]); return nm.length > 16 ? nm.slice(0, 15) + '…' : nm; }) });
+    if (perFrame && !LA.clip) spark = Array.from({ length: T }, (_, k) => e.w * post(A, k));
+  } else if (kind === 'conv') {
+    const d = W.blocks[LB.blk].dw[B.kk], k = d.k, half = Math.floor(k / 2), taps = Array.from(d.W.subarray(B.c * k, (B.c + 1) * k));
+    const rows = taps.map((w, j) => { const ti = tt + j - half, x = ti >= 0 && ti < T ? post(A, ti) : 0; return { j, ti, w, x, c: w * x }; });
+    const total = d.b[B.c] + rows.reduce((s, r) => s + r.c, 0);
+    body += `<h3>Kernel ${k} frame</h3><p class="muted" style="font-size:12px">Liên kết này không phải một trọng số đơn mà là ${k} trọng số trượt theo thời gian. Số trên đường là tổng kernel Σw = ${fmt(tapSum(LB.blk, B.kk, B.c))} (độ lợi khi tín hiệu không đổi theo thời gian). Kernel có cả dấu dương lẫn âm thì nó phản ứng với <i>thay đổi</i> thay vì mức tĩnh.</p>
+      <div class="kv">${rows.map(r => `<div>frame ${r.ti + 1}${r.ti < 0 || r.ti >= T ? ' (đệm 0)' : ''}: w=${fmt(r.w, 2)} × x=${fmt(r.x, 2)}</div><div>${fmt(r.c)}</div>`).join('')}<div><b>y_t = b + Σ</b></div><div><b>${fmt(total)}</b></div></div>
+      <canvas class="plot" id="eplot" style="margin-top:8px"></canvas><div class="muted" style="font-size:11px">Từng tích w_j·x_{t+j} quanh frame ${tt + 1}; cột vàng là chính frame đó.</div>`;
+    plot = c => plotSeries(c, [{ v: rows.map(r => r.c), color: '#888' }], { bars: rows.map(r => r.c), mark: half, labels: rows.map(r => `t${r.j - half >= 0 ? '+' : ''}${r.j - half}`) });
+    spark = Array.from({ length: T }, (_, q) => post(B, q));
+  } else if (kind === 'res') {
+    const x = post(A, tt), g = gelu(pre(B, tt));
+    body += `<h3>Kết nối tắt</h3><p>Đầu vào kênh ${B.i} của khối được cộng thẳng vào đầu ra, trọng số cố định bằng 1 (không học). Nhờ vậy khối chỉ cần học phần bổ sung, thông tin cũ và gradient đi thẳng qua.</p>
+      ${kv([['x (đi tắt)', fmt(x)], ['GELU(â) (phần khối học)', fmt(g)], ['y = x + GELU(â)', fmt(post(B, tt))], ['Tỉ trọng phần đi tắt', pct(Math.abs(x) / ((Math.abs(x) + Math.abs(g)) || 1))]])}`;
+    spark = Array.from({ length: T }, (_, q) => post(A, q));
+  } else if (kind === 'pool') {
+    const u = B.u, h = Array.from({ length: T }, (_, q) => S.h[q * 2 * HS + u]);
+    const contrib = B.p === 0 ? h.map((v, q) => S.alpha[q] * v) : B.p === 1 ? h.map(v => v / T) : h.map(v => v);
+    const am = h.indexOf(Math.max(...h));
+    body += `<h3>Gộp theo thời gian</h3><p>${['Attention-pool: p = Σ_t α_t·h_t. Frame được attention chấm điểm cao đóng góp nhiều hơn.', 'Mean-pool: p = (1/30)·Σ_t h_t. Mỗi frame đóng góp như nhau (trọng số 1/30).', `Max-pool: p = max_t h_t. Chỉ frame lớn nhất (frame ${am + 1}) quyết định giá trị, các frame khác không đóng góp.`][B.p]}</p>
+      ${kv([['p (trước LayerNorm)', fmt(S.pool[B.i])], ['y (sau LayerNorm)', fmt(post(B, tt))], ['Đóng góp ở frame ' + (tt + 1), B.p === 2 ? (tt === am ? 'là cực đại' : '0') : fmt(contrib[tt])]])}
+      <canvas class="plot" id="eplot" style="margin-top:8px"></canvas><div class="muted" style="font-size:11px">${B.p === 2 ? 'h_t qua 30 frame; vạch vàng là giá trị max được giữ lại.' : 'Đóng góp của từng frame vào p.'}</div>`;
+    plot = c => B.p === 2 ? plotSeries(c, [{ v: h, color: '#34d399' }], { hline: S.pool[B.i] }) : plotSeries(c, [{ v: contrib, color: '#888' }], { bars: contrib, mark: tt });
+  } else if (kind === 'alpha') {
+    body += `<h3>Trọng số attention</h3><p>Neuron attention không cộng giá trị vào đây; nó cung cấp 30 trọng số α_t (tổng = 1) để attention-pool lấy tổng có trọng số của h_t. α ở frame ${tt + 1} = ${fmt(S.alpha[tt])}.</p><canvas class="plot" id="eplot"></canvas>`;
+    plot = c => plotSeries(c, [{ v: Array.from(S.alpha), color: '#f472b6' }], { bars: Array.from(S.alpha), mark: tt });
+  }
+  el.innerHTML = `
+    <span class="back" id="back">← ${sel ? 'Quay lại neuron «' + esc(name(sel)) + '»' : 'Tổng quan model'}</span>
+    <div class="nhead"><canvas id="eA" style="width:56px;height:56px"></canvas><div style="font-size:20px;color:var(--muted)">→</div><canvas id="eB" style="width:56px;height:56px"></canvas></div>
+    <div class="ntitle" style="margin-top:8px">${esc(name(A))} <span class="muted">→</span> ${esc(name(B))}</div>
+    <div class="npath">${esc(LA.title)} → ${esc(LB.title)}</div>
+    <div class="chips"><span class="chip">${EDGE_KIND_VN[kind]}</span><span class="chip">${frameTxt}</span></div>
+    <h3>Liên kết này là gì</h3><p>${kind === 'dense' ? edgeMeaning(A, B) : kind === 'conv' ? `Bộ lọc thời gian: neuron ${esc(name(B))} chỉ nhìn đúng kênh ${B.c} của lớp trước, nhưng ở ${B.K} frame liền nhau.` : kind === 'res' ? 'Đường tắt residual của khối conv.' : kind === 'pool' ? `Gộp 30 giá trị theo thời gian của ${esc(name(A))} thành một số cho cả clip.` : 'Attention điều khiển attention-pool.'}</p>
+    ${body}
+    ${spark ? `<canvas class="spark" id="espark" style="margin-top:8px"></canvas><div class="muted" style="font-size:11px">${kind === 'dense' ? 'w·x qua 30 frame' : kind === 'conv' ? 'Đầu ra y_t của bộ lọc qua 30 frame' : 'Giá trị đi tắt qua 30 frame'}; chấm trắng là frame đang xem.</div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:14px"><button id="goA">Xem neuron nguồn</button><button id="goB">Xem neuron đích</button></div>`;
+  iconCanvas($('#eA'), A); iconCanvas($('#eB'), B);
+  if (plot) plot($('#eplot'));
+  if (spark) plotSeries($('#espark'), [{ v: spark, color: '#ffb547' }], { mark: tt });
+  $('#back').onclick = () => selectEdge(null);
+  $('#goA').onclick = () => select(A, true);
+  $('#goB').onclick = () => select(B, true);
+}
+
+const LEGEND = [
+  ...Object.keys(GM).map(g => ({ n: N.find(x => x.L === 0 && x.meta.g === g), lbl: GM[g].vn, sub: 'đầu vào · z-score' })),
+  { n: N[LAY[1].start], lbl: 'Encoder nhóm', sub: 'GELU · huy hiệu = nhóm' },
+  { n: N[LAY[2].start], lbl: 'Hợp nhất', sub: 'GELU · trộn nhóm' },
+  ...KS.map((k, kk) => ({ n: N[LAY[3].start + kk * DM], lbl: `Conv thời gian k=${k}`, sub: 'tuyến tính · k vạch = k frame' })),
+  { n: N[LAY[4].start], lbl: 'Trộn kênh', sub: 'GELU + residual (+)' },
+  { n: N[LAY[L_GRU].start], lbl: 'GRU xuôi', sub: 'σ + tanh · vòng = nhớ' },
+  { n: N[LAY[L_GRU].start + HS], lbl: 'GRU ngược', sub: 'σ + tanh · mũi tên ←' },
+  { n: N[LAY[L_ATT].start], lbl: 'Attention', sub: 'softmax theo thời gian' },
+  { n: N[LAY[L_POOL].start], lbl: 'Attention-pool', sub: 'Σ α·h' },
+  { n: N[LAY[L_POOL].start + 2 * HS], lbl: 'Mean-pool', sub: 'trung bình' },
+  { n: N[LAY[L_POOL].start + 4 * HS], lbl: 'Max-pool', sub: 'cực đại' },
+  { n: N[LAY[L_OUT].start], lbl: 'Đầu ra', sub: 'softmax 32 lớp' },
+];
+function renderOverview(el) {
+  const ens = Array.from(S.ens).map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), r = S.result || {};
+  const total = LAY.reduce((s, L) => s + L.n, 0);
+  el.innerHTML = `
+    <h2>VSLNet · runs/best</h2>
+    <p class="muted">Model ${D.model_index + 1}/${D.n_models} của ensemble (model full-data), ${D.params.toLocaleString('vi-VN')} tham số, ${total.toLocaleString('vi-VN')} neuron hiển thị, feature v${D.feature_version}${D.cv_acc ? `, CV accuracy ${pct(D.cv_acc)} trên ${D.n_samples} clip` : ''}. Trọng số, μ/σ và activation lấy thật từ checkpoint, chạy trên clip thật.</p>
+    <h3>Mẫu «${esc(S.title)}» · ensemble ${D.n_models} model</h3>
+    ${S.thumbs ? `<img class="thumb" src="${S.thumbs[Math.round(t * (S.thumbs.length - 1) / (T - 1))]}"><div class="muted" style="font-size:11px;margin-bottom:6px">Khung hình gần frame ${t + 1}/30 (đã co giãn từ ${S.frames} frame quay, thấy tay ở ${S.hand_frames} frame).</div>` : ''}
+    ${ens.slice(0, 5).map(([v, i]) => `<div class="prob"><span>${esc(D.classes[i])}</span><div class="bar"><i style="left:0;width:${(v * 100).toFixed(1)}%;background:${D.classes[i] === S.label ? 'var(--pos)' : 'var(--amber)'}"></i></div><span style="text-align:right">${pct(v)}</span></div>`).join('')}
+    <div class="verdict ${r.accepted ? 'ok' : 'no'}">${r.accepted ? `Chấp nhận: <b>${esc(r.label)}</b> (p̄ = ${pct(r.confidence)}, cách lớp thứ hai ${pct(r.probability_gap)})` : `Từ chối (${esc(r.rejection_reason || '')}): p̄ = ${pct(r.confidence || 0)}`}.${S.label ? ` Nhãn thật: <b>${esc(S.label)}</b>.` : ` Model này (${D.model_index + 1}/${D.n_models}) đoán «${esc(D.classes[S.probs.indexOf(Math.max(...S.probs))])}».`}</div>
+    <h3>Luồng dữ liệu · bấm để phóng tới lớp</h3>
+    <div class="pipe">${LAY.map(L => `<div data-l="${L.L}"><span>${L.title} <span class="muted">· ${KIND[L.kind].act}</span></span><code>${L.n} neuron</code></div>`).join('')}</div>
+    <h3>Chạy theo frame nghĩa là gì?</h3>
+    <p class="muted" style="font-size:12px">Mỗi clip (≈ 2 giây quay ở 15 fps) được co giãn về đúng <b>30 frame</b>. Từ Đầu vào tới BiGRU, cùng một bộ neuron và trọng số được chạy lại cho từng frame, nên mỗi neuron có 30 giá trị theo thời gian. Thanh trượt chọn frame đang xem. Nút ▶ phát frame 1 → 30: mỗi bước, các chấm sáng chở tín hiệu của frame đó từ đầu vào qua các khối tới BiGRU; conv nhìn thêm vài frame lân cận, BiGRU nhớ các frame đã qua. Hết 30 frame, lớp gộp tóm tắt cả clip thành một vector và lớp đầu ra cho kết quả (hai lớp này mờ đi cho tới lúc đó).</p>
+    <h3>Ý nghĩa icon · bấm để xem ví dụ</h3>
+    <p class="muted" style="font-size:12px">Hình bên trong là hàm kích hoạt (hoặc công dụng với đầu vào). Huy hiệu góc trên phải cho biết neuron phục vụ nhóm đặc trưng nào. Màu nền: cam = dương, xanh = âm, độ đậm = độ lớn.</p>
+    <div class="legend">${LEGEND.map((x, k) => `<div class="lg" data-k="${k}"><canvas></canvas><span>${x.lbl}<em>${x.sub}</em></span></div>`).join('')}</div>
+  `;
+  el.querySelectorAll('.lg').forEach(d => { const x = LEGEND[+d.dataset.k]; iconCanvas(d.querySelector('canvas'), x.n, 0.8); d.onclick = () => { select(x.n); cam.k = Math.max(cam.k, 3); cam.x = VW / 2 - x.n.x * cam.k; cam.y = VH / 2 - x.n.y * cam.k; dirty = true; }; });
+  el.querySelectorAll('.pipe div').forEach(d => d.onclick = () => { const L = LAY[+d.dataset.l]; zoomTo(L.x - 20, L.top - 60, L.x + L.w + (L.id === 'out' ? 150 : 20), L.top + L.h + 20); });
+}
+
+/* ---------- webcam recording ---------- */
+const REC_FPS = 15;
+let serverOK = false, recStream = null, recBusy = false, recCount = 0;
+fetch('/api/nn-sim/health').then(r => { serverOK = r.ok; }).catch(() => { serverOK = false; });
+const recStatus = html => { $('#recStatus').innerHTML = html; };
+function closeRec() {
+  $('#recModal').classList.add('hidden');
+  if (recStream) { recStream.getTracks().forEach(tr => tr.stop()); recStream = null; }
+}
+async function openRec() {
+  stop();
+  $('#recModal').classList.remove('hidden'); $('#recOverlay').textContent = ''; $('#recOverlay').className = '';
+  if (!serverOK) {
+    $('#recStart').disabled = true;
+    recStatus('Cần mở trang này qua server mô phỏng (MediaPipe và model chạy bằng Python). Trong thư mục dự án chạy <code>.venv/bin/python -m tools.nn_sim.serve</code> rồi vào <code>http://127.0.0.1:8766/</code>.');
+    return;
+  }
+  $('#recStart').disabled = false;
+  recStatus('Đứng sao cho thấy vai và tay giống lúc thu dữ liệu. Bấm Bắt đầu, chờ đếm ngược rồi ký một ký hiệu.');
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    $('#recVideo').srcObject = recStream;
+  } catch (err) { $('#recStart').disabled = true; recStatus(`Không mở được camera: ${esc(err.message || err)}`); }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function recordClip() {
+  if (recBusy || !recStream) return;
+  recBusy = true; $('#recStart').disabled = true;
+  const video = $('#recVideo'), ov = $('#recOverlay'), seconds = +$('#recDur').value;
+  try {
+    for (const c of [3, 2, 1]) { ov.className = ''; ov.textContent = c; await sleep(1000); }
+    const vw = video.videoWidth, vh = video.videoHeight, big = document.createElement('canvas'), small = document.createElement('canvas');
+    big.width = vw; big.height = vh; small.width = 240; small.height = Math.round(240 * vh / vw);
+    const gb = big.getContext('2d'), gs = small.getContext('2d'), frames = [], thumbs = [];
+    ov.className = 'rec';
+    const t0 = performance.now();
+    let next = t0;
+    while (performance.now() - t0 < seconds * 1000) {
+      gb.drawImage(video, 0, 0, vw, vh); frames.push(big.toDataURL('image/jpeg', 0.88));
+      gs.drawImage(video, 0, 0, small.width, small.height); thumbs.push(small.toDataURL('image/jpeg', 0.7));
+      ov.textContent = `● REC ${((performance.now() - t0) / 1000).toFixed(1)} / ${seconds}s · ${frames.length} frame`;
+      next += 1000 / REC_FPS; await sleep(Math.max(0, next - performance.now()));
+    }
+    const fps = frames.length / ((performance.now() - t0) / 1000);
+    ov.className = ''; ov.textContent = '';
+    recStatus(`Đã quay ${frames.length} frame (${fps.toFixed(1)} fps). Đang chạy MediaPipe → trích xuất ${D.raw_dim} đặc trưng/frame → co giãn về 30 frame → model…`);
+    const name = String(++recCount);
+    const res = await fetch('/api/nn-sim/trace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ frames, fps, mirror_data: false, name }) });
+    const payload = await res.json();
+    if (!res.ok) { recCount--; recStatus(`⚠ ${esc(payload.error || res.statusText)}`); return; }
+    payload.thumbs = thumbs;
+    D.samples.push(payload);
+    const idx = D.samples.length - 1;
+    addSampleOption(payload, idx); sampleSel.value = idx;
+    closeRec(); select(null); loadSample(idx); setFrame(0); fit();
+  } catch (err) { recStatus(`⚠ Lỗi: ${esc(err.message || err)}`); }
+  finally { recBusy = false; if (recStream) $('#recStart').disabled = false; ov.className = ''; }
+}
+$('#rec').onclick = openRec;
+$('#recClose').onclick = closeRec;
+$('#recStart').onclick = recordClip;
+
+$('#subtitle').textContent = `· ${LAY.reduce((s, L) => s + L.n, 0)} neuron · ${D.params.toLocaleString('vi-VN')} tham số · ${NC} lớp`;
+loadSample(0);
+resize(); fit();
+new ResizeObserver(() => { resize(); }).observe($('#stage'));
+setFrame(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

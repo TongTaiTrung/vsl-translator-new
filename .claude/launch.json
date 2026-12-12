@@ -22,6 +22,12 @@
       "port": 3000
     },
     {
+      "name": "nn-sim",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "tools.nn_sim.serve", "--port", "8766"],
+      "port": 8766
+    },
+    {
       "name": "vsl-web-lan",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

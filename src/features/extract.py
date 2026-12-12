@@ -315,12 +315,12 @@ def extract(pose_res: PoseLandmarkerResult, hand_res: HandLandmarkerResult) -> n
         return nan_features
 
     pose_landmarks = pose_res.pose_landmarks[0]
-    pose_points = np.array([[landmark.x, landmark.y, landmark.z] for landmark in pose_landmarks], dtype=np.float32)
-    pose_points[:, 2] *= Z_POSE
+    pose_points = np.array([[landmark.x, landmark.y, landmark.z] for landmark in pose_landmarks], dtype=np.float32) # flatten the pose_landmarks to a matrix [ x y z ]
+    pose_points[:, 2] *= Z_POSE # scaling factor
 
     left_shoulder, right_shoulder = pose_points[11], pose_points[12]
     mid_shoulder = 0.5 * (left_shoulder + right_shoulder)
-    shoulder_width = float(np.linalg.norm(left_shoulder[:2] - right_shoulder[:2]))
+    shoulder_width = float(np.linalg.norm(left_shoulder[:2] - right_shoulder[:2])) # sqrt((x1+y1)^2 - (x2+y2)^2)
     if shoulder_width < 0.02:
         return nan_features
 

@@ -11,28 +11,27 @@ model = LogisticRegression()
 landmarkers = LandmarkerLoader()
 def get_feature(frame):
     pose_res, hand_res, _ = landmarkers.detect(frame)
-    return  extract(pose_res,hand_res)
 
-    # left_hand_coords = np.zeros(63)
-    # right_hand_coords = np.zeros(63)
+    left_hand_coords = np.zeros(63)
+    right_hand_coords = np.zeros(63)
 
-    # if hand_res and hand_res.hand_landmarks:
-    #     for hand_idx, hand_landmarks in enumerate(hand_res.hand_landmarks):
-    #         handedness = hand_res.handedness[hand_idx][0].category_name
+    if hand_res and hand_res.hand_landmarks:
+        for hand_idx, hand_landmarks in enumerate(hand_res.hand_landmarks):
+            handedness = hand_res.handedness[hand_idx][0].category_name
 
-    #         coords = []
-    #         for lm in hand_landmarks:
-    #             coords.extend([lm.x, lm.y, lm.z])
+            coords = []
+            for lm in hand_landmarks:
+                coords.extend([lm.x, lm.y, lm.z])
 
-    #         if handedness == "Left":
-    #             left_hand_coords = np.array(coords)
-    #         else:
-    #             right_hand_coords = np.array(coords)
+            if handedness == "Left":
+                left_hand_coords = np.array(coords)
+            else:
+                right_hand_coords = np.array(coords)
 
-    # a = np.concatenate([left_hand_coords, right_hand_coords])
+    a = np.concatenate([left_hand_coords, right_hand_coords])
 
-    # print(a.shape[0])
-    # return a
+    print(a.shape[0])
+    return a
 
 cap = cv2.VideoCapture(0)
 print('waiting')

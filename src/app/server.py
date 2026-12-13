@@ -459,6 +459,7 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
             return "", 204
         body = json_body()
         label = normalize_label(body.get("label"))
+        label = next((name for name in predictor.classes if name.casefold() == label.casefold()), label)
         is_new = label not in predictor.classes
         if is_new and not open_vocabulary():
             raise BadRequest("'label' phải là một lớp của checkpoint (xem /api/health); server chưa có registry để thêm từ mới")
@@ -560,6 +561,9 @@ def main(argv=None) -> None:
                              min_probability_gap=args.min_gap)
     print(f"Model: {predictor.checkpoint_path} ({predictor.device}, {torch.get_num_threads()} luồng) | "
           f"{len(predictor.classes)} lớp: {', '.join(predictor.classes)}")
+    if predictor.registry is None:
+        print(f"Chưa có registry.npz khớp checkpoint nên tắt 'Thêm từ mới'. Dựng bằng: python -m src.model.registry "
+              f"--checkpoint {predictor.checkpoint_path} --data data/cache/fewshot_dataset.npz")
     app = create_app(predictor, expected_frames=args.frames or None, default_mirror_data=args.mirror_data,
                      max_streams=args.max_streams)
     WSGIRequestHandler.protocol_version = "HTTP/1.1"

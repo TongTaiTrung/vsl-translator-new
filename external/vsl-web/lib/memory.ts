@@ -61,7 +61,7 @@ export async function listSamples(): Promise<Sample[]> {
 }
 
 export function evictionFor(existing: Sample[], sample: Sample): Sample[] | null {
-  const same = existing.filter((sample) => sample.label === sample.label).sort((first, second) => first.createdAt - second.createdAt);
+  const same = existing.filter((item) => item.label === sample.label).sort((first, second) => first.createdAt - second.createdAt);
   const autos = same.filter((sample) => sourceOf(sample) === "auto");
   const manuals = same.filter((sample) => sourceOf(sample) === "manual");
   const drop: Sample[] = [];

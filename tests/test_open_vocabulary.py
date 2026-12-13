@@ -114,8 +114,8 @@ class OpenVocabularyServerTests(unittest.TestCase):
         body = self.client.post("/api/memory/sample", json={"label": "  đi   học ", "landmarks": self.frames}).get_json()
         self.assertTrue(body["ok"])
         self.assertEqual((body["label"], body["new_label"]), ("đi học", True))
-        known = self.client.post("/api/memory/sample", json={"label": CLASSES[2], "landmarks": self.frames}).get_json()
-        self.assertFalse(known["new_label"])
+        known = self.client.post("/api/memory/sample", json={"label": CLASSES[0].upper(), "landmarks": self.frames}).get_json()
+        self.assertEqual((known["label"], known["new_label"]), (CLASSES[0], False))
         for label in ["", "   ", "x" * 41, 5]:
             with self.subTest(label=label):
                 response = self.client.post("/api/memory/sample", json={"label": label, "landmarks": self.frames})

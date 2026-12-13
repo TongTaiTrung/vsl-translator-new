@@ -97,7 +97,33 @@
       "known_accept_at_90pct_unknown_reject": 0.7596
      }
     ]
-   }
+   },
+   "app_rule": [
+    {
+     "shots": 1,
+     "min_similarity": 0.461,
+     "base_queries": 104,
+     "novel_queries": 92,
+     "base_accuracy_classifier": 0.9904,
+     "base_accuracy_with_new_signs": 0.9904,
+     "base_false_override": 0.0096,
+     "novel_recall": 0.8478,
+     "novel_wrong_new_sign": 0.0109,
+     "novel_kept_classifier": 0.1413
+    },
+    {
+     "shots": 3,
+     "min_similarity": 0.461,
+     "base_queries": 104,
+     "novel_queries": 76,
+     "base_accuracy_classifier": 0.9904,
+     "base_accuracy_with_new_signs": 0.9904,
+     "base_false_override": 0.0096,
+     "novel_recall": 0.8684,
+     "novel_wrong_new_sign": 0.0,
+     "novel_kept_classifier": 0.1316
+    }
+   ]
   },
   {
    "novel": [
@@ -180,7 +206,33 @@
       "known_accept_at_90pct_unknown_reject": 0.5421
      }
     ]
-   }
+   },
+   "app_rule": [
+    {
+     "shots": 1,
+     "min_similarity": 0.4694,
+     "base_queries": 107,
+     "novel_queries": 82,
+     "base_accuracy_classifier": 0.9907,
+     "base_accuracy_with_new_signs": 0.9907,
+     "base_false_override": 0.0,
+     "novel_recall": 0.7927,
+     "novel_wrong_new_sign": 0.0,
+     "novel_kept_classifier": 0.2073
+    },
+    {
+     "shots": 3,
+     "min_similarity": 0.4694,
+     "base_queries": 107,
+     "novel_queries": 66,
+     "base_accuracy_classifier": 0.9907,
+     "base_accuracy_with_new_signs": 0.9907,
+     "base_false_override": 0.0,
+     "novel_recall": 0.9848,
+     "novel_wrong_new_sign": 0.0,
+     "novel_kept_classifier": 0.0152
+    }
+   ]
   },
   {
    "novel": [
@@ -263,11 +315,57 @@
       "known_accept_at_90pct_unknown_reject": 0.91
      }
     ]
-   }
+   },
+   "app_rule": [
+    {
+     "shots": 1,
+     "min_similarity": 0.4882,
+     "base_queries": 100,
+     "novel_queries": 112,
+     "base_accuracy_classifier": 1.0,
+     "base_accuracy_with_new_signs": 0.98,
+     "base_false_override": 0.02,
+     "novel_recall": 0.75,
+     "novel_wrong_new_sign": 0.0536,
+     "novel_kept_classifier": 0.1964
+    },
+    {
+     "shots": 3,
+     "min_similarity": 0.4882,
+     "base_queries": 100,
+     "novel_queries": 96,
+     "base_accuracy_classifier": 1.0,
+     "base_accuracy_with_new_signs": 0.98,
+     "base_false_override": 0.02,
+     "novel_recall": 0.8333,
+     "novel_wrong_new_sign": 0.0625,
+     "novel_kept_classifier": 0.1042
+    }
+   ]
   }
  ],
  "mean": {
   "classifier_base_accuracy": 0.9937,
+  "app_rule": {
+   "1": {
+    "min_similarity": 0.4729,
+    "base_accuracy_classifier": 0.9937,
+    "base_accuracy_with_new_signs": 0.987,
+    "base_false_override": 0.0099,
+    "novel_recall": 0.7968,
+    "novel_wrong_new_sign": 0.0215,
+    "novel_kept_classifier": 0.1817
+   },
+   "3": {
+    "min_similarity": 0.4729,
+    "base_accuracy_classifier": 0.9937,
+    "base_accuracy_with_new_signs": 0.987,
+    "base_false_override": 0.0099,
+    "novel_recall": 0.8955,
+    "novel_wrong_new_sign": 0.0208,
+    "novel_kept_classifier": 0.0837
+   }
+  },
   "encoder": {
    "1": {
     "novel_way_accuracy": 0.9506,

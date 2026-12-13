@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
 
-from src.model.registry import SignRegistry, embed, hybrid_embeddings, sequence_summary
+from src.model.registry import OpenVocabulary, SignRegistry, build_base_registry, embed, hybrid_embeddings, sequence_summary
 
 
 def split_classes(classes: list[str], novel_count: int, rng: np.random.Generator) -> tuple[list[str], list[str]]:
@@ -74,6 +74,45 @@ def evaluate_split(embeddings: np.ndarray, labels: np.ndarray, origins: np.ndarr
     return report
 
 
+def evaluate_app_rule(ensemble, base: list[str], novel: list[str], train_sequences: np.ndarray, train_names: list[str],
+                      query_sequences: np.ndarray, query_names: np.ndarray, base_query: np.ndarray, shots: int,
+                      rng: np.random.Generator) -> dict:
+    registry, encoder = build_base_registry(ensemble, base, train_sequences, train_names)
+    support, novel_queries = {}, []
+    for name in novel:
+        members = np.flatnonzero(query_names == name)
+        if len(members) <= shots:
+            continue
+        chosen = rng.choice(members, shots, replace=False)
+        support[name] = query_sequences[chosen]
+        novel_queries.extend(sorted(set(members) - set(chosen)))
+    vocabulary = OpenVocabulary(registry, encoder, support)
+    with torch.no_grad():
+        probabilities = ensemble(torch.as_tensor(query_sequences)).numpy()
+
+    def final_label(index: int) -> tuple[str, bool]:
+        order = np.argsort(-probabilities[index])[:3]
+        result = {"label": base[order[0]], "accepted": True,
+                  "top": [{"label": base[item], "confidence": float(probabilities[index, item])} for item in order]}
+        applied = vocabulary.apply(query_sequences[index], result)
+        return applied["label"], bool(applied.get("registry", {}).get("selected"))
+
+    base_rows = [final_label(index) for index in np.flatnonzero(base_query)]
+    novel_rows = [final_label(index) for index in novel_queries]
+    base_truth = query_names[base_query]
+    novel_truth = query_names[novel_queries]
+    classifier_base = np.asarray(base)[probabilities[base_query].argmax(axis=1)]
+    return {"shots": shots, "min_similarity": round(registry.min_similarity, 4),
+            "base_queries": len(base_rows), "novel_queries": len(novel_rows),
+            "base_accuracy_classifier": round(float(np.mean(classifier_base == base_truth)), 4),
+            "base_accuracy_with_new_signs": round(float(np.mean([label == truth for (label, _), truth in zip(base_rows, base_truth)])), 4),
+            "base_false_override": round(float(np.mean([selected for _, selected in base_rows])), 4),
+            "novel_recall": round(float(np.mean([label == truth for (label, _), truth in zip(novel_rows, novel_truth)])), 4),
+            "novel_wrong_new_sign": round(float(np.mean([selected and label != truth for (label, selected), truth
+                                                          in zip(novel_rows, novel_truth)])), 4),
+            "novel_kept_classifier": round(float(np.mean([not selected for _, selected in novel_rows])), 4)}
+
+
 def summary_embeddings(sequences: np.ndarray, reference: np.ndarray) -> np.ndarray:
     reference_summary = sequence_summary(reference)
     return ((sequence_summary(sequences) - reference_summary.mean(axis=0)) / (reference_summary.std(axis=0) + 1e-3)).astype(np.float32)
@@ -119,6 +158,12 @@ def run(args) -> dict:
         spaces["hybrid"] = hybrid_embeddings(spaces["encoder"], spaces["feature_summary"])
         split_report = {"novel": novel, "held_base_groups": len(held), "base_queries": int(base_query.sum()),
                         "classifier_base_accuracy": classifier_accuracy, "results": {}}
+        train_original = train & original
+        split_report["app_rule"] = [evaluate_app_rule(ensemble, base, novel, sequences[train_original],
+                                                      classes[labels[train_original]].tolist(), query_sequences,
+                                                      classes[query_labels], base_query, shots,
+                                                      np.random.default_rng(args.seed + shots))
+                                    for shots in args.shots]
         for space, embeddings in spaces.items():
             split_report["results"][space] = [evaluate_split(embeddings, query_labels, query_origins, classes, novel,
                                                              base_query, shots, np.random.default_rng(args.seed + shots))
@@ -126,6 +171,8 @@ def run(args) -> dict:
         results["splits"].append(split_report)
         print(json.dumps(split_report, ensure_ascii=False))
     results["mean"] = {"classifier_base_accuracy": round(float(np.mean([split["classifier_base_accuracy"] for split in results["splits"]])), 4)}
+    results["mean"]["app_rule"] = {str(shots): _mean_reports([split["app_rule"][shot_index] for split in results["splits"]])
+                                   for shot_index, shots in enumerate(args.shots)}
     results["mean"].update({space: {str(shots): _mean_reports([split["results"][space][shot_index] for split in results["splits"]])
                                for shot_index, shots in enumerate(args.shots)} for space in ("encoder", "feature_summary", "hybrid")})
     (out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -1,0 +1,319 @@
+{
+ "config": {
+  "data": "data/cache/fewshot_dataset.npz",
+  "out": "runs/experiments/fewshot",
+  "splits": 3,
+  "novel": 8,
+  "shots": [
+   1,
+   3
+  ],
+  "base_holdout": 0.3,
+  "folds": 3,
+  "epochs": 0,
+  "seed": 0,
+  "retrain": false
+ },
+ "splits": [
+  {
+   "novel": [
+    "a",
+    "age",
+    "b",
+    "dấu hỏi",
+    "dấu sắc",
+    "g",
+    "i",
+    "o"
+   ],
+   "held_base_groups": 104,
+   "base_queries": 104,
+   "classifier_base_accuracy": 0.9904,
+   "results": {
+    "encoder": [
+     {
+      "shots": 1,
+      "novel_queries": 92,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9239,
+      "all_way_novel_accuracy": 0.7826,
+      "all_way_base_accuracy": 0.9808,
+      "open_set_auroc": 0.9451,
+      "known_accept_at_90pct_unknown_reject": 0.8077
+     },
+     {
+      "shots": 3,
+      "novel_queries": 76,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9868,
+      "all_way_novel_accuracy": 0.9211,
+      "all_way_base_accuracy": 0.9808,
+      "open_set_auroc": 0.9567,
+      "known_accept_at_90pct_unknown_reject": 0.875
+     }
+    ],
+    "feature_summary": [
+     {
+      "shots": 1,
+      "novel_queries": 92,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9348,
+      "all_way_novel_accuracy": 0.913,
+      "all_way_base_accuracy": 0.7212,
+      "open_set_auroc": 0.7052,
+      "known_accept_at_90pct_unknown_reject": 0.5481
+     },
+     {
+      "shots": 3,
+      "novel_queries": 76,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9737,
+      "all_way_novel_accuracy": 0.9211,
+      "all_way_base_accuracy": 0.8077,
+      "open_set_auroc": 0.8195,
+      "known_accept_at_90pct_unknown_reject": 0.7212
+     }
+    ],
+    "hybrid": [
+     {
+      "shots": 1,
+      "novel_queries": 92,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9674,
+      "all_way_novel_accuracy": 0.9022,
+      "all_way_base_accuracy": 0.8462,
+      "open_set_auroc": 0.779,
+      "known_accept_at_90pct_unknown_reject": 0.6635
+     },
+     {
+      "shots": 3,
+      "novel_queries": 76,
+      "base_queries": 104,
+      "novel_way_accuracy": 0.9868,
+      "all_way_novel_accuracy": 0.9474,
+      "all_way_base_accuracy": 0.9712,
+      "open_set_auroc": 0.9154,
+      "known_accept_at_90pct_unknown_reject": 0.7596
+     }
+    ]
+   }
+  },
+  {
+   "novel": [
+    "age",
+    "c",
+    "dấu ơ,ư",
+    "e",
+    "n",
+    "toi",
+    "u",
+    "đ"
+   ],
+   "held_base_groups": 107,
+   "base_queries": 107,
+   "classifier_base_accuracy": 0.9813,
+   "results": {
+    "encoder": [
+     {
+      "shots": 1,
+      "novel_queries": 82,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.939,
+      "all_way_novel_accuracy": 0.8659,
+      "all_way_base_accuracy": 0.9813,
+      "open_set_auroc": 0.9205,
+      "known_accept_at_90pct_unknown_reject": 0.6449
+     },
+     {
+      "shots": 3,
+      "novel_queries": 66,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.9545,
+      "all_way_novel_accuracy": 0.9091,
+      "all_way_base_accuracy": 0.9813,
+      "open_set_auroc": 0.9409,
+      "known_accept_at_90pct_unknown_reject": 0.785
+     }
+    ],
+    "feature_summary": [
+     {
+      "shots": 1,
+      "novel_queries": 82,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.939,
+      "all_way_novel_accuracy": 0.8902,
+      "all_way_base_accuracy": 0.729,
+      "open_set_auroc": 0.7081,
+      "known_accept_at_90pct_unknown_reject": 0.3458
+     },
+     {
+      "shots": 3,
+      "novel_queries": 66,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.9545,
+      "all_way_novel_accuracy": 0.9545,
+      "all_way_base_accuracy": 0.7383,
+      "open_set_auroc": 0.7592,
+      "known_accept_at_90pct_unknown_reject": 0.5234
+     }
+    ],
+    "hybrid": [
+     {
+      "shots": 1,
+      "novel_queries": 82,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.9756,
+      "all_way_novel_accuracy": 0.9268,
+      "all_way_base_accuracy": 0.8972,
+      "open_set_auroc": 0.7904,
+      "known_accept_at_90pct_unknown_reject": 0.3458
+     },
+     {
+      "shots": 3,
+      "novel_queries": 66,
+      "base_queries": 107,
+      "novel_way_accuracy": 0.9545,
+      "all_way_novel_accuracy": 0.9545,
+      "all_way_base_accuracy": 0.972,
+      "open_set_auroc": 0.8515,
+      "known_accept_at_90pct_unknown_reject": 0.5421
+     }
+    ]
+   }
+  },
+  {
+   "novel": [
+    "bạn",
+    "dấu hỏi",
+    "dấu nặng",
+    "dấu ơ,ư",
+    "g",
+    "n",
+    "ten_la",
+    "địa chỉ"
+   ],
+   "held_base_groups": 100,
+   "base_queries": 100,
+   "classifier_base_accuracy": 0.99,
+   "results": {
+    "encoder": [
+     {
+      "shots": 1,
+      "novel_queries": 112,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9464,
+      "all_way_novel_accuracy": 0.7589,
+      "all_way_base_accuracy": 0.99,
+      "open_set_auroc": 0.9403,
+      "known_accept_at_90pct_unknown_reject": 0.88
+     },
+     {
+      "shots": 3,
+      "novel_queries": 96,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9479,
+      "all_way_novel_accuracy": 0.8854,
+      "all_way_base_accuracy": 0.97,
+      "open_set_auroc": 0.9753,
+      "known_accept_at_90pct_unknown_reject": 0.96
+     }
+    ],
+    "feature_summary": [
+     {
+      "shots": 1,
+      "novel_queries": 112,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9464,
+      "all_way_novel_accuracy": 0.8214,
+      "all_way_base_accuracy": 0.71,
+      "open_set_auroc": 0.8638,
+      "known_accept_at_90pct_unknown_reject": 0.64
+     },
+     {
+      "shots": 3,
+      "novel_queries": 96,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9688,
+      "all_way_novel_accuracy": 0.8854,
+      "all_way_base_accuracy": 0.85,
+      "open_set_auroc": 0.933,
+      "known_accept_at_90pct_unknown_reject": 0.82
+     }
+    ],
+    "hybrid": [
+     {
+      "shots": 1,
+      "novel_queries": 112,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9643,
+      "all_way_novel_accuracy": 0.8304,
+      "all_way_base_accuracy": 0.81,
+      "open_set_auroc": 0.8498,
+      "known_accept_at_90pct_unknown_reject": 0.69
+     },
+     {
+      "shots": 3,
+      "novel_queries": 96,
+      "base_queries": 100,
+      "novel_way_accuracy": 0.9792,
+      "all_way_novel_accuracy": 0.9271,
+      "all_way_base_accuracy": 0.98,
+      "open_set_auroc": 0.9528,
+      "known_accept_at_90pct_unknown_reject": 0.89
+     }
+    ]
+   }
+  }
+ ],
+ "mean": {
+  "classifier_base_accuracy": 0.9872,
+  "encoder": {
+   "1": {
+    "novel_way_accuracy": 0.9364,
+    "all_way_novel_accuracy": 0.8025,
+    "all_way_base_accuracy": 0.984,
+    "open_set_auroc": 0.9353,
+    "known_accept_at_90pct_unknown_reject": 0.7775
+   },
+   "3": {
+    "novel_way_accuracy": 0.9631,
+    "all_way_novel_accuracy": 0.9052,
+    "all_way_base_accuracy": 0.9774,
+    "open_set_auroc": 0.9576,
+    "known_accept_at_90pct_unknown_reject": 0.8733
+   }
+  },
+  "feature_summary": {
+   "1": {
+    "novel_way_accuracy": 0.9401,
+    "all_way_novel_accuracy": 0.8749,
+    "all_way_base_accuracy": 0.7201,
+    "open_set_auroc": 0.759,
+    "known_accept_at_90pct_unknown_reject": 0.5113
+   },
+   "3": {
+    "novel_way_accuracy": 0.9657,
+    "all_way_novel_accuracy": 0.9203,
+    "all_way_base_accuracy": 0.7987,
+    "open_set_auroc": 0.8372,
+    "known_accept_at_90pct_unknown_reject": 0.6882
+   }
+  },
+  "hybrid": {
+   "1": {
+    "novel_way_accuracy": 0.9691,
+    "all_way_novel_accuracy": 0.8865,
+    "all_way_base_accuracy": 0.8511,
+    "open_set_auroc": 0.8064,
+    "known_accept_at_90pct_unknown_reject": 0.5664
+   },
+   "3": {
+    "novel_way_accuracy": 0.9735,
+    "all_way_novel_accuracy": 0.943,
+    "all_way_base_accuracy": 0.9744,
+    "open_set_auroc": 0.9066,
+    "known_accept_at_90pct_unknown_reject": 0.7306
+   }
+  }
+ }
+}

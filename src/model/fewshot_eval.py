@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
 
-from src.model.registry import SignRegistry, embed
+from src.model.registry import SignRegistry, embed, hybrid_embeddings, sequence_summary
 
 
 def split_classes(classes: list[str], novel_count: int, rng: np.random.Generator) -> tuple[list[str], list[str]]:
@@ -75,16 +75,8 @@ def evaluate_split(embeddings: np.ndarray, labels: np.ndarray, origins: np.ndarr
 
 
 def summary_embeddings(sequences: np.ndarray, reference: np.ndarray) -> np.ndarray:
-    def summarize(values):
-        return np.nan_to_num(np.concatenate([values.mean(axis=1), values.std(axis=1)], axis=1))
-    reference_summary = summarize(reference)
-    mean, std = reference_summary.mean(axis=0), reference_summary.std(axis=0) + 1e-3
-    return ((summarize(sequences) - mean) / std).astype(np.float32)
-
-
-def hybrid_embeddings(encoder: np.ndarray, summary: np.ndarray, encoder_weight: float = 0.5) -> np.ndarray:
-    unit = lambda rows: rows / np.maximum(np.linalg.norm(rows, axis=1, keepdims=True), 1e-9)
-    return np.concatenate([np.sqrt(encoder_weight) * unit(encoder), np.sqrt(1 - encoder_weight) * unit(summary)], axis=1).astype(np.float32)
+    reference_summary = sequence_summary(reference)
+    return ((sequence_summary(sequences) - reference_summary.mean(axis=0)) / (reference_summary.std(axis=0) + 1e-3)).astype(np.float32)
 
 
 def _mean_reports(reports: list[dict]) -> dict:
@@ -110,7 +102,7 @@ def run(args) -> dict:
         train = np.isin(classes[labels], base) & ~np.isin(origins, list(held))
         split_dir = out / f"split{split_index}"
         if not (split_dir / "ensemble.pt").is_file() or args.retrain:
-            cfg = training.Config(head="cosine", select_after_warmup=5, seed=args.seed + split_index,
+            cfg = training.Config(head=args.head, select_after_warmup=5, seed=args.seed + split_index,
                                   **({"max_epochs": args.epochs} if args.epochs else {}))
             training.run_training(sequences[train], np.asarray([base_index[name] for name in classes[labels[train]]]), base,
                                   origins[train], out_dir=split_dir, cfg=cfg, folds=args.folds, folds_to_run=1, add_full=True,
@@ -152,6 +144,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--retrain", action="store_true")
+    parser.add_argument("--head", choices=["cosine", "linear"], default="cosine")
     print(json.dumps(run(parser.parse_args())["mean"], ensure_ascii=False, indent=1))
 
 

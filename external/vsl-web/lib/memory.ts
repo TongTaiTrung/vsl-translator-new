@@ -110,6 +110,7 @@ export interface SampleResult {
   reason: "few_hands" | null;
   warning: "model_disagrees" | null;
   label: string;
+  new_label?: boolean;
   features: string;
   frames: number;
   hand_frames: number;

@@ -1,4 +1,4 @@
-"""VSL prediction from feature sequences, BGR clips or live frame streams."""
+"""VSL prediction from feature sequences, BGR clips or live frame streams, optionally extended with user-registered signs."""
 
 from __future__ import annotations
 
@@ -18,6 +18,8 @@ from src.features.extract import (FEATURE_DIM, FEATURE_VERSION, SEQ_FEATURE_DIM,
 from src.features.frame import frame_padding
 from src.model import training
 from src.model.checkpoints import latest_checkpoint
+
+REGISTRY_FILE = "registry.npz"
 
 
 @dataclass(frozen=True)
@@ -76,9 +78,36 @@ class VSLPredictor:
             )
         self.threshold = max(float(self.checkpoint["reject_threshold"]), min_confidence)
         self.min_probability_gap = min_probability_gap
+        self.registry = self._load_registry(self.checkpoint_path.with_name(REGISTRY_FILE))
+
+    def _load_registry(self, path: Path):
+        if not path.is_file():
+            return None
+        from src.model.registry import SignRegistry
+        registry = SignRegistry.load(path, ensemble=self.ensemble)
+        if registry.encoder is None or registry.classes != sorted(self.classes):
+            warnings.warn(f"Bỏ qua {path}: không khớp lớp của checkpoint hoặc thiếu thông tin encoder", stacklevel=3)
+            return None
+        return registry
+
+    def build_vocabulary(self, exemplars, *, max_per_label: int = 5):
+        if self.registry is None:
+            return None
+        from src.model.memory import check_exemplar_features
+        from src.model.registry import OpenVocabulary
+        grouped: dict[str, list[np.ndarray]] = {}
+        for exemplar in exemplars:
+            if exemplar.label in self.classes:
+                continue
+            grouped.setdefault(exemplar.label, []).append(
+                process_sequence(check_exemplar_features(exemplar.features), target_len=self.target_len))
+        if not grouped:
+            return None
+        return OpenVocabulary(self.registry, self.registry.encoder,
+                              {label: np.stack(items[-max_per_label:]) for label, items in grouped.items()})
 
     def predict_processed(self, sequence: np.ndarray, *, top_k: int = 3,
-                          ensemble: training.VSLEnsemble | None = None) -> dict:
+                          ensemble: training.VSLEnsemble | None = None, vocabulary=None) -> dict:
         features = np.asarray(sequence, dtype=np.float32)
         if features.shape != (self.target_len, self.feature_dim):
             raise ValueError(f"Expected processed features {(self.target_len, self.feature_dim)}, got {features.shape}")
@@ -108,16 +137,16 @@ class VSLPredictor:
         match = getattr(model, "last_match", None)
         if match is not None:
             result["memory"] = dict(match)
-        return result
+        return result if vocabulary is None else vocabulary.apply(features, result, top_k)
 
-    def predict_raw(self, raw_features: np.ndarray, *, top_k: int = 3, ensemble=None) -> dict:
+    def predict_raw(self, raw_features: np.ndarray, *, top_k: int = 3, ensemble=None, vocabulary=None) -> dict:
         features = np.asarray(raw_features, dtype=np.float32)
         if features.ndim != 2 or features.shape[0] == 0 or features.shape[1] != FEATURE_DIM:
             raise ValueError(f"Expected nonempty raw features (frames, {FEATURE_DIM}), got {features.shape}")
         if np.isinf(features).any():
             raise ValueError("Features cannot contain infinity")
         sequence = process_sequence(features, target_len=self.target_len)
-        return self.predict_processed(sequence, top_k=top_k, ensemble=ensemble)
+        return self.predict_processed(sequence, top_k=top_k, ensemble=ensemble, vocabulary=vocabulary)
 
     def predict_frames(self, frames_bgr: Iterable[np.ndarray], *, mirror_data: bool = False,
                        top_k: int = 3, fps: float | None = None) -> dict:
@@ -137,9 +166,10 @@ class VSLPredictor:
             raise ValueError("At least one BGR frame is required")
         return self.predict_raw(np.stack(features), top_k=top_k)
 
-    def open_stream(self, config: StreamConfig | None = None, *, memory=None) -> VSLStreamSession:
+    def open_stream(self, config: StreamConfig | None = None, *, memory=None, vocabulary=None) -> VSLStreamSession:
         session = VSLStreamSession(self, config=config)
         session.memory = memory
+        session.vocabulary = vocabulary
         return session
 
     def build_memory(self, exemplars, *, strength: float = 0.5, **kwargs):
@@ -166,6 +196,7 @@ class VSLStreamSession:
             running_mode=VisionRunningMode.VIDEO
         )
         self.memory = None
+        self.vocabulary = None
         self._closed = False
         self.reset()
 
@@ -249,9 +280,8 @@ class VSLStreamSession:
         return self.config.min_window_seconds
 
     def _predict(self, raw: np.ndarray, duration: float) -> dict:
-        if self.memory is None:
-            return self.predictor.predict_raw(raw, top_k=self.config.top_k)
-        return self.predictor.predict_raw(raw, top_k=self.config.top_k, ensemble=self.memory)
+        extra = {key: value for key, value in (("ensemble", self.memory), ("vocabulary", self.vocabulary)) if value is not None}
+        return self.predictor.predict_raw(raw, top_k=self.config.top_k, **extra)
 
     def close(self) -> None:
         if not self._closed:

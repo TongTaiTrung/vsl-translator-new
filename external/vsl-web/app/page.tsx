@@ -180,6 +180,7 @@ interface Health {
   classes?: string[];
   checkpoint?: string;
   featureDim?: number;
+  openVocabulary?: boolean;
   error?: string;
 }
 
@@ -354,7 +355,10 @@ export default function Home() {
         const url = `${settings.apiUrl.replace(/\/+$/, "")}/api/health`;
         const response = await fetch(url, { signal: controller.signal });
         const body = await response.json();
-        setHealth({ ok: response.ok, classes: body.classes, checkpoint: body.checkpoint, featureDim: body.feature_dim });
+        setHealth({
+          ok: response.ok, classes: body.classes, checkpoint: body.checkpoint, featureDim: body.feature_dim,
+          openVocabulary: Boolean(body.open_vocabulary),
+        });
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setHealth({ ok: false, error: "Không kết nối được API" });
@@ -417,7 +421,9 @@ export default function Home() {
     await addSample(sample);
     await reloadSamples();
     const top = result.prediction?.top[0];
-    setNotice(result.warning === "model_disagrees" && top
+    setNotice(result.new_label && result.warning === "model_disagrees" && top
+      ? { text: `Đã lưu từ mới “${result.label}”. Nó khá giống “${top.label}” (${Math.round(top.confidence * 100)}%), nên cần ký khác rõ hoặc ghi thêm mẫu.`, tone: "warn" }
+      : result.warning === "model_disagrees" && top
       ? { text: `Đã lưu mẫu “${label}”. Mô hình gốc thấy giống “${top.label}” (${Math.round(top.confidence * 100)}%); nếu ký nhầm, hãy xoá và ghi lại.`, tone: "warn" }
       : { text: `Đã lưu mẫu “${label}”.`, tone: "ok" });
   };
@@ -922,6 +928,7 @@ export default function Home() {
         open={personalizeOpen}
         onClose={() => setPersonalizeOpen(false)}
         classes={health?.classes ?? []}
+        openVocabulary={Boolean(health?.openVocabulary)}
         samples={usableSamples}
         staleCount={samples.length - usableSamples.length}
         enabled={settings.personalize}

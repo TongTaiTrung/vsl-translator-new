@@ -1,4 +1,4 @@
-"""Flask HTTP API for VSL prediction (single clip, streaming sessions, personal memory).
+"""Flask HTTP API for VSL prediction (single clip, streaming sessions, personal memory, user-registered new signs).
 
 Usage: python -m src.app.server --port 8000
 """
@@ -12,6 +12,7 @@ import json
 import secrets
 import threading
 import time
+import unicodedata
 from collections import deque
 from pathlib import Path
 
@@ -33,6 +34,7 @@ DEFAULT_FPS = 15.0
 MAX_TOP_K = 10
 MAX_STREAM_FRAMES = 60
 MIN_SAMPLE_HAND_FRAMES = 8
+MAX_LABEL_LENGTH = 40
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
@@ -107,6 +109,7 @@ class StreamSession:
         self.lock = threading.Lock()
         self.touched = time.monotonic()
         self.memory = None
+        self.vocabulary = None
 
     @property
     def extractor(self):
@@ -175,7 +178,7 @@ class StreamStore:
             if now - session.touched > self.idle_s and not session.lock.locked():
                 self._sessions.pop(sid).close()
 
-    def open(self, memory=None) -> str | None:
+    def open(self, memory=None, vocabulary=None) -> str | None:
         with self._lock:
             self._sweep()
             if len(self._sessions) >= self.max_sessions:
@@ -183,6 +186,7 @@ class StreamStore:
             sid = secrets.token_urlsafe(12)
             self._sessions[sid] = StreamSession(self.factory, self.window)
             self._sessions[sid].memory = memory
+            self._sessions[sid].vocabulary = vocabulary
             return sid
 
     def get(self, sid: str) -> StreamSession | None:
@@ -254,6 +258,24 @@ def parse_memory(body) -> tuple[list[Exemplar], float] | None:
     return exemplars, float(strength)
 
 
+def normalize_label(label) -> str:
+    if not isinstance(label, str):
+        raise BadRequest("'label' phải là chuỗi")
+    label = unicodedata.normalize("NFC", " ".join(label.split()))
+    if not 1 <= len(label) <= MAX_LABEL_LENGTH:
+        raise BadRequest(f"'label' phải có 1–{MAX_LABEL_LENGTH} ký tự")
+    return label
+
+
+def memory_summary(memory, vocabulary) -> dict | None:
+    if memory is None and vocabulary is None:
+        return None
+    summary = memory.summary() if memory is not None else {"exemplars": 0, "classes": {}, "ignored": []}
+    new_labels = vocabulary.summary()["labels"] if vocabulary is not None else {}
+    return {**summary, "exemplars": summary["exemplars"] + sum(new_labels.values()), "new_labels": new_labels,
+            "ignored": [label for label in summary.get("ignored", []) if label not in new_labels]}
+
+
 FILL_MODES = ("interp", "repeat")
 
 
@@ -282,21 +304,29 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
     streams = StreamStore(stream_extractor_factory, window=expected_frames or EXPECTED_FRAMES,
                           max_sessions=max_streams, idle_s=stream_idle_s)
 
-    def run_model(features: np.ndarray, top_k: int, memory=None) -> dict:
+    def run_model(features: np.ndarray, top_k: int, memory=None, vocabulary=None) -> dict:
         try:
             with model_lock, torch.inference_mode():
-                return predictor.predict_raw(features, top_k=top_k, ensemble=memory)
+                return predictor.predict_raw(features, top_k=top_k, ensemble=memory, vocabulary=vocabulary)
         except ValueError as exc:
             raise BadRequest(str(exc)) from None
 
     def build_memory(parsed):
         if parsed is None or not parsed[0]:
-            return None
+            return None, None
+        exemplars = [Exemplar(unicodedata.normalize("NFC", item.label), item.features) for item in parsed[0]]
+        known = [item for item in exemplars if item.label in predictor.classes]
         try:
             with model_lock, torch.inference_mode():
-                return predictor.build_memory(parsed[0], strength=parsed[1])
+                memory = predictor.build_memory(known if open_vocabulary() else exemplars, strength=parsed[1]) \
+                    if known or not open_vocabulary() else None
+                vocabulary = predictor.build_vocabulary(exemplars) if open_vocabulary() else None
         except ValueError as exc:
             raise BadRequest(str(exc)) from None
+        return memory, vocabulary
+
+    def open_vocabulary() -> bool:
+        return getattr(predictor, "registry", None) is not None
 
     def count_hand_frames(features) -> int:
         return int(sum(bool(active_presence(frame).any()) for frame in features))
@@ -359,7 +389,7 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", checkpoint=str(predictor.checkpoint_path), classes=list(predictor.classes),
-                       expected_frames=expected_frames, feature_dim=FEATURE_DIM,
+                       expected_frames=expected_frames, feature_dim=FEATURE_DIM, open_vocabulary=open_vocabulary(),
                        stream={"window": streams.window, "active": len(streams), "max": streams.max_sessions})
 
     @app.route("/api/predict", methods=["POST", "OPTIONS"])
@@ -403,12 +433,12 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         if request.method == "OPTIONS":
             return "", 204
         body = request.get_json(silent=True) if request.content_length else None
-        memory = build_memory(parse_memory(body.get("memory")) if isinstance(body, dict) else None)
-        sid = streams.open(memory)
+        memory, vocabulary = build_memory(parse_memory(body.get("memory")) if isinstance(body, dict) else None)
+        sid = streams.open(memory, vocabulary)
         if sid is None:
             return jsonify(error=f"Server đã đủ {streams.max_sessions} phiên, thử lại sau"), 503
         return jsonify(session_id=sid, window=streams.window, binary=True, landmarks=True,
-                       memory=memory.summary() if memory is not None else None), 201
+                       memory=memory_summary(memory, vocabulary)), 201
 
     @app.route("/api/stream/<sid>/memory", methods=["POST", "OPTIONS"])
     def stream_memory(sid: str):
@@ -416,21 +446,22 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
             return "", 204
         body = json_body()
         parsed = parse_memory(body.get("memory"))
-        memory = build_memory(parsed)
+        memory, vocabulary = build_memory(parsed)
         session = streams.get(sid)
         if session is None:
             return jsonify(error="Phiên không tồn tại hoặc đã hết hạn"), 404
-        session.memory = memory
-        return jsonify(memory=memory.summary() if memory is not None else None)
+        session.memory, session.vocabulary = memory, vocabulary
+        return jsonify(memory=memory_summary(memory, vocabulary))
 
     @app.route("/api/memory/sample", methods=["POST", "OPTIONS"])
     def memory_sample():
         if request.method == "OPTIONS":
             return "", 204
         body = json_body()
-        label = body.get("label")
-        if not isinstance(label, str) or label not in predictor.classes:
-            raise BadRequest("'label' phải là một lớp của checkpoint (xem /api/health)")
+        label = normalize_label(body.get("label"))
+        is_new = label not in predictor.classes
+        if is_new and not open_vocabulary():
+            raise BadRequest("'label' phải là một lớp của checkpoint (xem /api/health); server chưa có registry để thêm từ mới")
         if "landmarks" in body:
             landmarks = body["landmarks"]
             if not isinstance(landmarks, list) or not 1 <= len(landmarks) <= MAX_FRAMES:
@@ -448,7 +479,7 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         warning = None
         if result is not None and result["top"][0]["label"] != label and result["top"][0]["confidence"] >= 0.9:
             warning = "model_disagrees"
-        return jsonify(ok=accepted, reason=None if accepted else "few_hands", warning=warning, label=label,
+        return jsonify(ok=accepted, reason=None if accepted else "few_hands", warning=warning, label=label, new_label=is_new,
                        features=encode_features(features), frames=int(len(features)), hand_frames=hand_frames,
                        prediction=result)
 
@@ -495,7 +526,7 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         ready = buffered >= min_frames
         predicted = ready and predict_now
         model_input = repeat_frames(recent, expected_frames) if fill == "repeat" else recent
-        result = run_model(model_input, top_k, session.memory) if predicted else {}
+        result = run_model(model_input, top_k, session.memory, session.vocabulary) if predicted else {}
         hand_frames = round(count_hand_frames(recent) * covered / len(recent))
         capture_fps = round(1000 / session._interval(1000 / fps), 1)
         result.update(ready=ready, predicted=predicted, buffered=buffered, window=window_size,

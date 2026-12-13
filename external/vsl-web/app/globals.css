@@ -2028,6 +2028,16 @@ html.immersive .stage {
   white-space: nowrap;
 }
 
+.memory-new {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--jade);
+  color: var(--bg);
+  font-size: 11px;
+  font-style: normal;
+}
+
 .memory-dots {
   display: inline-flex;
   gap: 3px;
@@ -2060,7 +2070,8 @@ html.immersive .stage {
   gap: 10px;
 }
 
-.memory-correct select {
+.memory-correct select,
+.memory-correct input {
   flex: 1;
   min-width: 0;
   height: 42px;

@@ -1,7 +1,11 @@
-"""Sign registry: embed clips with a trained encoder and recognise signs by cosine similarity to a few registered examples per class, with rejection of unknown and ambiguous clips."""
+"""Sign registry: embed clips with a trained encoder (optionally joined with a feature summary), recognise signs by cosine similarity to a few registered examples per class, and let users add new signs on top of the classifier.
+
+Build a checkpoint's base registry: python -m src.model.registry --checkpoint runs/best/ensemble.pt --data data/cache/fewshot_dataset.npz
+"""
 
 from __future__ import annotations
 
+import argparse
 import unicodedata
 from pathlib import Path
 
@@ -30,12 +34,51 @@ def _unit(rows: np.ndarray) -> np.ndarray:
     return rows / np.maximum(np.linalg.norm(rows, axis=-1, keepdims=True), 1e-9)
 
 
+def sequence_summary(sequences: np.ndarray) -> np.ndarray:
+    sequences = np.asarray(sequences, dtype=np.float32)
+    return np.nan_to_num(np.concatenate([sequences.mean(axis=1), sequences.std(axis=1)], axis=1))
+
+
+def hybrid_embeddings(encoder: np.ndarray, summary: np.ndarray, encoder_weight: float = 0.5) -> np.ndarray:
+    return np.concatenate([np.sqrt(encoder_weight) * _unit(encoder), np.sqrt(1 - encoder_weight) * _unit(summary)],
+                          axis=1).astype(np.float32)
+
+
+class RegistryEncoder:
+    def __init__(self, ensemble, summary_mean: np.ndarray | None = None, summary_std: np.ndarray | None = None,
+                 encoder_weight: float = 0.5):
+        if not 0 < encoder_weight <= 1:
+            raise ValueError("encoder_weight phải trong (0, 1]")
+        if encoder_weight < 1 and (summary_mean is None or summary_std is None):
+            raise ValueError("Cần summary_mean/summary_std khi ghép feature summary")
+        self.ensemble = ensemble
+        self.summary_mean = None if summary_mean is None else np.asarray(summary_mean, dtype=np.float32)
+        self.summary_std = None if summary_std is None else np.asarray(summary_std, dtype=np.float32)
+        self.encoder_weight = float(encoder_weight)
+
+    @classmethod
+    def fit(cls, ensemble, sequences: np.ndarray, encoder_weight: float = 0.5) -> "RegistryEncoder":
+        summary = sequence_summary(sequences)
+        return cls(ensemble, summary.mean(axis=0), summary.std(axis=0) + 1e-3, encoder_weight)
+
+    def encode(self, sequences: np.ndarray) -> np.ndarray:
+        sequences = np.asarray(sequences, dtype=np.float32)
+        if sequences.ndim == 2:
+            sequences = sequences[None]
+        encoded = embed(self.ensemble, sequences)
+        if self.encoder_weight == 1:
+            return encoded
+        summary = (sequence_summary(sequences) - self.summary_mean) / self.summary_std
+        return hybrid_embeddings(encoded, summary, self.encoder_weight)
+
+
 class SignRegistry:
     def __init__(self, min_similarity: float = 0.0, min_gap: float = 0.0):
         self.examples: dict[str, np.ndarray] = {}
         self.min_similarity = float(min_similarity)
         self.min_gap = float(min_gap)
         self._cache: tuple[list[str], np.ndarray] | None = None
+        self.encoder: RegistryEncoder | None = None
 
     @property
     def classes(self) -> list[str]:
@@ -108,20 +151,114 @@ class SignRegistry:
                 "known_accept_correct": round(float((accepted & correct).mean()), 3),
                 "unknown_accept": None if unknown_best is None else round(float((unknown_best >= self.min_similarity).mean()), 3)}
 
-    def save(self, path: str | Path) -> Path:
+    def save(self, path: str | Path, encoder: RegistryEncoder | None = None) -> Path:
         path = Path(path)
         classes = self.classes
+        space = {} if encoder is None else {"encoder_weight": np.asarray(encoder.encoder_weight),
+                                            **({} if encoder.summary_mean is None else
+                                               {"summary_mean": encoder.summary_mean, "summary_std": encoder.summary_std})}
         np.savez_compressed(path, names=np.asarray(classes), counts=np.asarray([len(self.examples[name]) for name in classes]),
                             embeddings=np.concatenate([self.examples[name] for name in classes]) if classes else np.zeros((0, 0)),
-                            thresholds=np.asarray([self.min_similarity, self.min_gap]))
+                            thresholds=np.asarray([self.min_similarity, self.min_gap]), **space)
         return path
 
     @classmethod
-    def load(cls, path: str | Path) -> "SignRegistry":
+    def load(cls, path: str | Path, ensemble=None) -> "SignRegistry":
         with np.load(path, allow_pickle=False) as data:
             registry = cls(*data["thresholds"].tolist())
             start = 0
             for name, count in zip(data["names"].tolist(), data["counts"].tolist()):
                 registry.examples[name] = data["embeddings"][start:start + count].astype(np.float32)
                 start += count
+            registry.encoder = None
+            if ensemble is not None and "encoder_weight" in data.files:
+                registry.encoder = RegistryEncoder(ensemble, data["summary_mean"] if "summary_mean" in data.files else None,
+                                                   data["summary_std"] if "summary_std" in data.files else None,
+                                                   float(data["encoder_weight"]))
         return registry
+
+
+def leave_class_out_similarity(registry: SignRegistry, embeddings: np.ndarray, labels: list[str]) -> np.ndarray:
+    classes, _ = registry.prototypes()
+    similarity = registry.similarities(embeddings)
+    own = np.asarray([classes.index(label) for label in labels])
+    similarity[np.arange(len(own)), own] = -np.inf
+    return similarity.max(axis=1)
+
+
+def build_base_registry(ensemble, classes: list[str], sequences: np.ndarray, labels: list[str],
+                        encoder_weight: float = 0.5, unknown_reject: float = 0.9, min_gap: float = 0.0
+                        ) -> tuple[SignRegistry, RegistryEncoder]:
+    labels = [unicodedata.normalize("NFC", label) for label in labels]
+    missing = sorted(set(classes) - set(labels))
+    if missing:
+        raise ValueError(f"Thiếu mẫu gốc cho lớp: {missing}")
+    keep = np.isin(labels, list(classes))
+    sequences, labels = np.asarray(sequences, dtype=np.float32)[keep], list(np.asarray(labels)[keep])
+    encoder = RegistryEncoder.fit(ensemble, sequences, encoder_weight)
+    embeddings = encoder.encode(sequences)
+    registry = SignRegistry(min_gap=min_gap)
+    for name in classes:
+        registry.register(name, embeddings[np.asarray(labels) == name])
+    registry.min_similarity = float(np.quantile(leave_class_out_similarity(registry, embeddings, labels), unknown_reject))
+    return registry, encoder
+
+
+class OpenVocabulary:
+    def __init__(self, base: SignRegistry, encoder: RegistryEncoder, examples: dict[str, np.ndarray], margin: float = 0.0):
+        clash = sorted(set(examples) & set(base.classes))
+        if clash:
+            raise ValueError(f"Từ mới trùng lớp có sẵn: {clash}")
+        self.base, self.encoder, self.margin = base, encoder, float(margin)
+        self.user = SignRegistry()
+        for name, sequences in examples.items():
+            self.user.register(name, encoder.encode(sequences))
+
+    @property
+    def labels(self) -> list[str]:
+        return self.user.classes
+
+    def summary(self) -> dict:
+        return {"labels": {name: len(self.user.examples[name]) for name in self.labels}}
+
+    def apply(self, sequence: np.ndarray, result: dict, top_k: int = 3) -> dict:
+        if not self.user.examples:
+            return result
+        embedding = self.encoder.encode(sequence)
+        base_best = float(self.base.similarities(embedding).max())
+        user_row = self.user.similarities(embedding)[0]
+        order = np.argsort(-user_row)
+        label, similarity = self.labels[order[0]], float(user_row[order[0]])
+        runner_up = max(base_best, float(user_row[order[1]]) if len(order) > 1 else -1.0)
+        match = {"label": label, "similarity": round(similarity, 4), "base_similarity": round(base_best, 4)}
+        if similarity < self.base.min_similarity or similarity - runner_up <= self.margin:
+            return {**result, "registry": match}
+        top = [{"label": label, "confidence": similarity}] + [item for item in result["top"] if item["label"] != label]
+        return {**result, "label": label, "confidence": similarity, "probability_gap": similarity - runner_up,
+                "accepted": True, "rejection_reason": None, "top": top[:top_k], "registry": {**match, "selected": True}}
+
+
+def main(argv=None) -> None:
+    from src.model import training
+
+    parser = argparse.ArgumentParser(description="Dựng registry gốc (prototype mỗi lớp) cho một checkpoint")
+    parser.add_argument("--checkpoint", default="runs/best/ensemble.pt")
+    parser.add_argument("--data", required=True, help=".npz từ DataHandler.save_npz (dùng mẫu gốc)")
+    parser.add_argument("--encoder-weight", type=float, default=0.5)
+    parser.add_argument("--unknown-reject", type=float, default=0.9)
+    parser.add_argument("--out", default=None, help="mặc định: registry.npz cạnh checkpoint")
+    args = parser.parse_args(argv)
+    ensemble, checkpoint = training.load_ensemble(args.checkpoint)
+    with np.load(args.data, allow_pickle=False) as data:
+        original = ~data["augmented"]
+        sequences = data["X"][original]
+        labels = data["classes"][data["y"][original]].tolist()
+    registry, encoder = build_base_registry(ensemble, list(checkpoint["classes"]), sequences, labels,
+                                            args.encoder_weight, args.unknown_reject)
+    out = Path(args.out) if args.out else Path(args.checkpoint).with_name("registry.npz")
+    registry.save(out, encoder)
+    print(f"{out}: {len(registry.classes)} lớp, min_similarity={registry.min_similarity:.3f}")
+
+
+if __name__ == "__main__":
+    main()

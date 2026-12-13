@@ -1,4 +1,4 @@
-/** Personal sign memory UI: record, list and delete user exemplars. */
+/** Personal sign memory UI: record, list and delete user exemplars, and add new signs when the server supports it. */
 
 "use client";
 
@@ -12,6 +12,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   classes: string[];
+  openVocabulary: boolean;
   samples: Sample[];
   staleCount: number;
   enabled: boolean;
@@ -37,6 +38,7 @@ export function PersonalizeSheet(props: Props) {
   const { open, onClose, classes, samples, enabled, strength, autoLearn, learnMode, running, busy, committed } = props;
   const sheetRef = useRef<HTMLDivElement>(null);
   const [correction, setCorrection] = useState("");
+  const [newLabel, setNewLabel] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -54,6 +56,10 @@ export function PersonalizeSheet(props: Props) {
     labelCounts[sourceOf(sample)] += 1;
     counts.set(sample.label, labelCounts);
   });
+  const known = new Set(classes);
+  const custom = [...counts.keys()].filter((label) => !known.has(label)).sort((a, b) => a.localeCompare(b, "vi"));
+  const labels = props.openVocabulary ? [...classes, ...custom] : classes;
+  const trimmed = newLabel.trim().replace(/\s+/g, " ").normalize("NFC");
   const autoTotal = samples.filter((sample) => sourceOf(sample) === "auto").length;
   const recordable = running && !busy;
 
@@ -142,7 +148,7 @@ export function PersonalizeSheet(props: Props) {
                 </p>
                 <div className="memory-correct">
                   <select value={correction} onChange={(e) => setCorrection(e.target.value)} aria-label="Từ đúng">
-                    {classes.map((label) => <option key={label} value={label}>{label}</option>)}
+                    {labels.map((label) => <option key={label} value={label}>{label}</option>)}
                   </select>
                   <button className="btn btn-ghost" disabled={busy || !correction}
                     onClick={() => props.onSaveCorrection(correction)}>
@@ -155,16 +161,47 @@ export function PersonalizeSheet(props: Props) {
             )}
           </section>
 
+          {props.openVocabulary && (
+            <section className="group">
+              <h3>Thêm từ mới</h3>
+              <p className="help">
+                Nhập từ chưa có trong mô hình rồi ghi 3 mẫu trở lên. Từ mới được nhận ra bằng cách so với mẫu của bạn,
+                không cần train lại.
+              </p>
+              <form
+                className="memory-correct"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (trimmed && recordable) {
+                    props.onRecord(trimmed);
+                    setNewLabel("");
+                  }
+                }}
+              >
+                <input
+                  type="text" value={newLabel} maxLength={40} placeholder="Ví dụ: đi học" aria-label="Từ mới"
+                  onChange={(e) => setNewLabel(e.target.value)}
+                />
+                <button className="btn btn-ghost" type="submit" disabled={!recordable || !trimmed}>
+                  {known.has(trimmed) ? "Ghi mẫu (đã có)" : "Ghi mẫu"}
+                </button>
+              </form>
+            </section>
+          )}
+
           <section className="group">
             <h3>Mẫu theo từ</h3>
             {!running && <p className="help">Bật camera để ghi mẫu.</p>}
             <ul className="memory-list">
-              {classes.map((label) => {
+              {labels.map((label) => {
                 const labelCounts = counts.get(label) ?? { manual: 0, auto: 0 };
                 const total = labelCounts.manual + labelCounts.auto;
                 return (
                   <li key={label}>
-                    <span className="memory-label">{label}</span>
+                    <span className="memory-label">
+                      {label}
+                      {!known.has(label) && <em className="memory-new">mới</em>}
+                    </span>
                     <span className="memory-dots" aria-label={`${labelCounts.manual} mẫu ghi tay, ${labelCounts.auto} mẫu tự học, tối đa ${MAX_PER_LABEL}`}
                       title={`${labelCounts.manual} ghi tay · ${labelCounts.auto} tự học`}>
                       {Array.from({ length: MAX_PER_LABEL }, (_, i) => (

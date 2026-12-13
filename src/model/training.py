@@ -31,7 +31,7 @@ class Config:
     drop_path: float = 0.1
     d_model: int = 128
     gru_hidden: int = 96
-    kernels: tuple = (3, 5, 9)
+    kernels: tuple = (1,2,3,4,5,6,8,9)
     n_blocks: int = 2
     head: str = "linear"
     base_dropout: float = 0.2
@@ -392,7 +392,9 @@ class MultiScaleBlock(nn.Module):
         self.drop = nn.Dropout(dropout)
 
     def forward(self, x):
-        branches = torch.cat([conv(x) for conv in self.dw], dim=1)
+        # With padding=kernel_size // 2, even kernels produce one extra
+        # time step. Align every branch before concatenating them.
+        branches = torch.cat([conv(x)[..., :x.shape[-1]] for conv in self.dw], dim=1)
         return x + self.drop(self.act(self.bn(self.pw(branches))))
 
 

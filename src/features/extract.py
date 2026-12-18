@@ -23,6 +23,12 @@ USE_HAND_WORLD = True
 REST_Y = 0.9
 CONTACT_Z = 0.25
 STROKE_LAG = 5
+PATH_POINTS = 8
+PATH_FINE = 24
+PATH_MIN_EXTENT = 0.1
+PATH_FULL_EXTENT = 0.2
+PATH_TURN_HYSTERESIS = 0.1
+PATH_MEDIAN = 5
 
 _GROUPS = (
     ("hand_pos", 18),
@@ -51,11 +57,16 @@ MOTION_DIM = len(_MOTION_COLS)
 
 _STROKE_SRC = [(FEATURE_SLICES["hand_pos"].start + 9 * side + 6, FEATURE_SLICES["hand_pos"].start + 9 * side) for side in (0, 1)]
 STROKE_DIM = 12
-SEQ_FEATURE_DIM = FEATURE_DIM + MOTION_DIM + STROKE_DIM
+PATH_SIDE_DIM = 2 * PATH_POINTS + 7
+PATH_DIM = 2 * PATH_SIDE_DIM
+LEGACY_SEQ_FEATURE_DIM = FEATURE_DIM + MOTION_DIM + STROKE_DIM
+SEQ_FEATURE_DIM = LEGACY_SEQ_FEATURE_DIM + PATH_DIM
 
 PRESENCE_SLICE = FEATURE_SLICES["presence"]
 MOTION_SLICE = slice(FEATURE_DIM, FEATURE_DIM + MOTION_DIM)
-STROKE_SLICE = slice(MOTION_SLICE.stop, SEQ_FEATURE_DIM)
+STROKE_SLICE = slice(MOTION_SLICE.stop, LEGACY_SEQ_FEATURE_DIM)
+PATH_SLICE = slice(LEGACY_SEQ_FEATURE_DIM, SEQ_FEATURE_DIM)
+_PATH_MIRRORED = np.concatenate([2 * np.arange(PATH_POINTS), 2 * PATH_POINTS + np.array([1, 4, 5])])
 
 
 def _side_raw_cols(side: int) -> np.ndarray:
@@ -75,9 +86,11 @@ _PALM_Y = (FEATURE_SLICES["hand_pos"].start + 1, FEATURE_SLICES["hand_pos"].star
 def _with_motion(raw_cols: np.ndarray, side: int | None = None) -> np.ndarray:
     motion = FEATURE_DIM + np.flatnonzero(np.isin(_MOTION_COLS, raw_cols))
     half = STROKE_DIM // 2
-    stroke = np.arange(0) if side is None else np.arange(STROKE_SLICE.start + side * half,
-                                                         STROKE_SLICE.start + (side + 1) * half)
-    return np.concatenate([raw_cols, motion, stroke])
+    if side is None:
+        return np.concatenate([raw_cols, motion])
+    stroke = np.arange(STROKE_SLICE.start + side * half, STROKE_SLICE.start + (side + 1) * half)
+    path = np.arange(PATH_SLICE.start + side * PATH_SIDE_DIM, PATH_SLICE.start + (side + 1) * PATH_SIDE_DIM)
+    return np.concatenate([raw_cols, motion, stroke, path])
 
 
 SIDE_COLUMNS: dict[str, np.ndarray] = {
@@ -96,6 +109,7 @@ def _left_mirror() -> tuple[np.ndarray, np.ndarray]:
     face_vec_start = FEATURE_SLICES["face_vec"].start
     flip += [face_vec_start, face_vec_start + 3]
     flip += [STROKE_SLICE.start, STROKE_SLICE.start + 3]
+    flip += (PATH_SLICE.start + _PATH_MIRRORED).tolist()
     sign = np.ones(len(cols), dtype=np.float32)
     sign[[column_position[column] for column in flip]] = -1.0
     perm = np.arange(len(cols))
@@ -476,6 +490,63 @@ def _stroke(positions: np.ndarray, valid: np.ndarray, lag: int = STROKE_LAG) -> 
     return stroke
 
 
+def _longest_run(mask: np.ndarray) -> np.ndarray:
+    runs, count = ndimage.label(mask)
+    if count == 0:
+        return np.arange(0)
+    sizes = ndimage.sum(mask, runs, index=np.arange(1, count + 1))
+    return np.flatnonzero(runs == int(np.argmax(sizes)) + 1)
+
+
+def _resample_by_length(points: np.ndarray, cumulative: np.ndarray, count: int) -> np.ndarray:
+    targets = np.linspace(0.0, cumulative[-1], count)
+    return np.stack([np.interp(targets, cumulative, points[:, axis]) for axis in range(points.shape[1])], axis=1)
+
+
+def _vertical_turns(y_values: np.ndarray, threshold: float) -> int:
+    turns, direction, extreme = 0, 0, y_values[0]
+    for value in y_values[1:]:
+        if direction == 0:
+            if abs(value - extreme) > threshold:
+                direction, extreme = (1 if value > extreme else -1), value
+        elif direction * (value - extreme) > 0:
+            extreme = value
+        elif direction * (extreme - value) > threshold:
+            turns, direction, extreme = turns + 1, -direction, value
+    return turns
+
+
+def _path_side(tip: np.ndarray, palm: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    out = np.zeros(PATH_SIDE_DIM, dtype=np.float32)
+    frames = _longest_run(valid)
+    if len(frames) < 4:
+        return out
+    size = min(PATH_MEDIAN, len(frames) - (1 - len(frames) % 2))
+    tip = ndimage.median_filter(tip[frames], size=(size, 1), mode="nearest")
+    relative = ndimage.median_filter(tip - palm[frames], size=(size, 1), mode="nearest")
+    gate = float(np.clip((np.linalg.norm(np.ptp(tip, axis=0)) - PATH_MIN_EXTENT) / (PATH_FULL_EXTENT - PATH_MIN_EXTENT), 0.0, 1.0))
+    cumulative = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(tip, axis=0), axis=1))])
+    length = cumulative[-1]
+    if gate == 0.0 or length <= 1e-6:
+        return out
+    coarse = _resample_by_length(tip, cumulative, PATH_POINTS)
+    fine = _resample_by_length(tip, cumulative, PATH_FINE)
+    steps = np.diff(fine, axis=0)
+    turning = np.angle(np.exp(1j * np.diff(np.arctan2(steps[:, 1], steps[:, 0]))))
+    angles = np.unwrap(np.arctan2(relative[:, 1], relative[:, 0]))
+    hook = turning[-max(1, len(turning) // 4):]
+    out[:2 * PATH_POINTS] = ((coarse - coarse[0]) / length).ravel()
+    out[2 * PATH_POINTS:] = (_vertical_turns(fine[:, 1], PATH_TURN_HYSTERESIS * length), turning.sum() / np.pi,
+                             np.abs(turning).sum() / np.pi, np.linalg.norm(fine[-1] - fine[0]) / length,
+                             hook.sum() / np.pi, (angles[-1] - angles[0]) / np.pi, np.ptp(angles) / np.pi)
+    return out * gate
+
+
+def _path(sequence: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    return np.concatenate([_path_side(sequence[:, tip_column:tip_column + 2], sequence[:, palm_column:palm_column + 2], valid[:, side])
+                           for side, (tip_column, palm_column) in enumerate(_STROKE_SRC)])
+
+
 def process_sequence(
     raw_sequence: list[np.ndarray] | np.ndarray,
     target_len: int = 30,
@@ -536,8 +607,9 @@ def process_sequence(
         padded_valid = np.pad(valid, ((1, 1), (0, 0)), mode="edge")
         valid = padded_valid[:-2] & padded_valid[1:-1] & padded_valid[2:]
     stroke = np.broadcast_to(_stroke(positions, valid), (target_len, STROKE_DIM))
+    path = np.broadcast_to(_path(sequence, valid), (target_len, PATH_DIM))
 
-    return np.concatenate([sequence, motion, stroke], axis=1).astype(np.float32)
+    return np.concatenate([sequence, motion, stroke, path], axis=1).astype(np.float32)
 
 
 STILL_MIN_HOLD = 4

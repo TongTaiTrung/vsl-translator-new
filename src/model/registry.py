@@ -68,7 +68,7 @@ class RegistryEncoder:
         encoded = embed(self.ensemble, sequences)
         if self.encoder_weight == 1:
             return encoded
-        summary = (sequence_summary(sequences) - self.summary_mean) / self.summary_std
+        summary = (sequence_summary(sequences[..., :self.summary_mean.size // 2]) - self.summary_mean) / self.summary_std
         return hybrid_embeddings(encoded, summary, self.encoder_weight)
 
 

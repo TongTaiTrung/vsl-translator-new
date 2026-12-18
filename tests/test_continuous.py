@@ -30,6 +30,28 @@ class FakePredictor:
 
 
 class ContinuousTests(unittest.TestCase):
+    def test_short_hold_ignores_one_edge_only_with_a_confident_static_prediction(self):
+        def mask(edge, label="b", confidence=.92, enabled=True, gap=False):
+            decoder = ContinuousDecoder(FakePredictor(), ContinuousConfig(recover_short_hold=enabled))
+            decoder.last_label = "v"
+            raw = np.zeros((6, FEATURE_DIM))
+            local = raw[:, FEATURE_SLICES["hand_local"]].reshape(6, 2, -1)
+            local[edge, 0] = 2
+            local[:, 1] = np.nan
+            if gap:
+                local[3, 0] = np.nan
+            preds = [dict(label=label, confidence=confidence, accepted=True)]
+            return decoder._transition_mask(raw, [6], preds)
+
+        for edge in (0, -1):
+            self.assertEqual(mask(edge, enabled=False), {6})
+            self.assertEqual(mask(edge), set())
+            self.assertEqual(mask(edge, confidence=.89), {6})
+            self.assertEqual(mask(edge, gap=True), {6})
+            self.assertEqual(mask(edge, label="gặp", confidence=.75), {6})
+        self.assertEqual(mask(slice(0, 2)), {6})
+        self.assertEqual(mask(slice(-2, None)), {6})
+
     def test_transition_cases_pair_the_same_clips_and_count_missing_middle_signs(self):
         samples = list(cases(["b/1", "o/1", "k/1"], np.random.default_rng(2)))
         self.assertEqual(len(samples), 18)
@@ -41,6 +63,8 @@ class ContinuousTests(unittest.TestCase):
         scores = summary([row])["intentional_6"]
         self.assertEqual(scores["previous"]["middle_matched"], 0)
         self.assertEqual(scores["current"]["middle_matched"], 1)
+        self.assertIsNone(scores["previous"]["middle_p90_ms"])
+        self.assertAlmostEqual(scores["current"]["middle_p90_ms"], 5000 / 30)
 
     def test_transient_pose_guard_is_independent_of_the_letter_pair(self):
         def spell(labels, hold, enabled=True):

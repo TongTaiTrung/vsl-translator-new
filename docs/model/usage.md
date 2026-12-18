@@ -325,7 +325,8 @@ Camera Python và phiên web liên tục dùng chung decoder. Decoder đếm s�
 - Trong 6 frame gần nhất, decoder so sánh các tư thế cách nhau 2 frame để tìm 5 frame liên tiếp tương đối ổn định. Với cửa sổ 6 frame, decoder còn đo độ dịch chuyển từ đầu tới cuối để phát hiện đổi dáng từ từ.
 - Lớp tĩnh lấy từ bộ phân loại tĩnh đang bật hoặc danh sách tĩnh của dự án. Lớp động được phép di chuyển nhiều hơn. Cửa sổ từ 8 frame với độ tin cậy từ 90% và mọi cửa sổ từ 12 frame vẫn được xét bình thường.
 - Dự đoán bị lọc không xuất hiện ở phần xem trước và không thể tự chốt khi hạ tay. Nếu cửa sổ ngắn nhất bị lọc và chưa có đường đi, decoder vẫn nhớ một lượt xác nhận cho lần quét tiếp theo. Kết quả phải được xác nhận bằng một đoạn qua bộ lọc. Bộ lọc dùng lại các frame và dự đoán có sẵn.
-- Dùng `ContinuousConfig(transition_guard=False)` để bỏ bộ lọc. Quy tắc cũ cho một cặp chữ đã được gỡ bỏ.
+- Với dự đoán tĩnh đạt ít nhất 90% trên cửa sổ 6 frame, decoder kiểm tra riêng 5 frame đầu và 5 frame cuối. Nếu một đoạn có tay liên tục, cả chuyển động cách 2 frame lẫn độ dịch chuyển hai đầu đoạn đều không quá 0,23, decoder giữ ứng viên để quy hoạch động xét. Cách này cho phép một frame nối ở đầu hoặc cuối cửa sổ mà không chờ thêm frame. Dùng `ContinuousConfig(recover_short_hold=False)` để đối chiếu với bộ lọc trước đó.
+- Dùng `ContinuousConfig(transition_guard=False)` để bỏ bộ lọc và bước kiểm tra bổ sung.
 
 ### Chuyển từ chậm sang nhanh
 
@@ -352,6 +353,12 @@ Chạy một trong hai lệnh sau từ thư mục gốc. Cả hai dùng cùng b�
 - `--stroke-gate` là tùy chọn của `split` để giảm điểm tĩnh theo biên độ chuyển động. Mặc định tắt. Bỏ các cờ fusion và đường dẫn của hai nhánh để chạy model gốc.
 
 ### Benchmark chế độ liên tục
+
+Đo riêng thay đổi khi ký nhanh với cùng bộ chuỗi đã dùng đo bộ lọc. Xem [kết quả ký nhanh](../../runs/experiments/continuous/transitions/RECOVERY.md).
+
+```bash
+.venv/bin/python -m src.app.transition_benchmark --recovery --workers 5 --baseline runs/experiments/continuous/transitions/guard.json
+```
 
 Để so sánh với bản trước khi thay bộ lọc, dùng bản ghi kết quả đã lưu. Bỏ `--baseline` để đối chiếu bật và tắt bộ lọc trên cùng phiên bản. Xem [phương pháp và kết quả](../../runs/experiments/continuous/transitions/README.md).
 

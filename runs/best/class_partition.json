@@ -1,0 +1,275 @@
+{
+  "a": {
+    "originals": 20,
+    "median_stroke": 0.08986229822039604,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "age": {
+    "originals": 15,
+    "median_stroke": 0.5930987596511841,
+    "single_hand_fraction": 0.2,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "b": {
+    "originals": 5,
+    "median_stroke": 0.09149927645921707,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "bạn": {
+    "originals": 20,
+    "median_stroke": 0.2684321627020836,
+    "single_hand_fraction": 0.8,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "c": {
+    "originals": 20,
+    "median_stroke": 0.04860513471066952,
+    "single_hand_fraction": 0.25,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "có ích": {
+    "originals": 15,
+    "median_stroke": 0.7702563405036926,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "cảm ơn": {
+    "originals": 15,
+    "median_stroke": 0.28200671076774597,
+    "single_hand_fraction": 0.26666666666666666,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "d": {
+    "originals": 10,
+    "median_stroke": 0.4380394071340561,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu huyền": {
+    "originals": 5,
+    "median_stroke": 0.6609694361686707,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu hỏi": {
+    "originals": 20,
+    "median_stroke": 0.36988890171051025,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu ngã": {
+    "originals": 15,
+    "median_stroke": 0.6020000576972961,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu nặng": {
+    "originals": 15,
+    "median_stroke": 0.623896598815918,
+    "single_hand_fraction": 0.6666666666666666,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu sắc": {
+    "originals": 5,
+    "median_stroke": 0.7192123532295227,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu â,ô,ê": {
+    "originals": 5,
+    "median_stroke": 0.057108428329229355,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "dấu ă": {
+    "originals": 20,
+    "median_stroke": 0.41223977506160736,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "dấu ơ,ư": {
+    "originals": 5,
+    "median_stroke": 0.08574312180280685,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "e": {
+    "originals": 5,
+    "median_stroke": 0.04505593329668045,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "g": {
+    "originals": 15,
+    "median_stroke": 0.1115385964512825,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "gặp": {
+    "originals": 20,
+    "median_stroke": 0.9933447539806366,
+    "single_hand_fraction": 0.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "h": {
+    "originals": 30,
+    "median_stroke": 0.08599898964166641,
+    "single_hand_fraction": 0.8666666666666667,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "i": {
+    "originals": 15,
+    "median_stroke": 0.044768527150154114,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "k": {
+    "originals": 15,
+    "median_stroke": 0.061687298119068146,
+    "single_hand_fraction": 0.9333333333333333,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "l": {
+    "originals": 5,
+    "median_stroke": 0.036670587956905365,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "m": {
+    "originals": 30,
+    "median_stroke": 0.1282941848039627,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "n": {
+    "originals": 15,
+    "median_stroke": 0.1329267919063568,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "o": {
+    "originals": 5,
+    "median_stroke": 0.10442428290843964,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "p": {
+    "originals": 10,
+    "median_stroke": 0.10353422537446022,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "r": {
+    "originals": 15,
+    "median_stroke": 0.10708141326904297,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "s": {
+    "originals": 10,
+    "median_stroke": 0.0627307090908289,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "t": {
+    "originals": 15,
+    "median_stroke": 0.118708036839962,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "ten_la": {
+    "originals": 15,
+    "median_stroke": 0.31585532426834106,
+    "single_hand_fraction": 0.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "toi": {
+    "originals": 5,
+    "median_stroke": 0.1523752212524414,
+    "single_hand_fraction": 0.8,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "u": {
+    "originals": 15,
+    "median_stroke": 0.1500692516565323,
+    "single_hand_fraction": 0.7333333333333333,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "v": {
+    "originals": 5,
+    "median_stroke": 0.04559216648340225,
+    "single_hand_fraction": 0.8,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "x": {
+    "originals": 10,
+    "median_stroke": 0.10257298871874809,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "xin chào": {
+    "originals": 15,
+    "median_stroke": 0.42130768299102783,
+    "single_hand_fraction": 1.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  },
+  "y": {
+    "originals": 16,
+    "median_stroke": 0.09161169081926346,
+    "single_hand_fraction": 1.0,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "đ": {
+    "originals": 10,
+    "median_stroke": 0.19290947914123535,
+    "single_hand_fraction": 0.9,
+    "automatic": "static",
+    "branch": "static"
+  },
+  "địa chỉ": {
+    "originals": 15,
+    "median_stroke": 0.5333957672119141,
+    "single_hand_fraction": 0.0,
+    "automatic": "dynamic",
+    "branch": "dynamic"
+  }
+}

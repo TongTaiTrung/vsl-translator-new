@@ -21,8 +21,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.features.extract import (FEATURE_DIM, FEATURE_SLICES, FEATURE_VERSION, LEFT_MIRROR, PRESENCE_SLICE,
-                                  SEQ_FEATURE_DIM, SIDE_COLUMNS, STROKE_SLICE, still_versions, stroke_magnitude)
+from src.features.extract import (FEATURE_DIM, FEATURE_SLICES, FEATURE_VERSION, LEFT_MIRROR, LEGACY_SEQ_FEATURE_DIM,
+                                  PATH_SLICE, PRESENCE_SLICE, SEQ_FEATURE_DIM, SIDE_COLUMNS, STROKE_SLICE, still_versions,
+                                  stroke_magnitude)
 
 
 @dataclass
@@ -87,12 +88,14 @@ def get_device() -> torch.device:
 
 
 def default_groups(feature_dim: int) -> list[tuple[int, int]]:
-    if feature_dim in (FEATURE_DIM, SEQ_FEATURE_DIM):
+    if feature_dim in (FEATURE_DIM, LEGACY_SEQ_FEATURE_DIM, SEQ_FEATURE_DIM):
         slices = FEATURE_SLICES
         boundaries = [0, slices["handshape"].start, slices["hand_local"].start, slices["finger_curl"].start, slices["hand_closure"].start,
              slices["orientation"].start, slices["presence"].start, FEATURE_DIM]
+        if feature_dim != FEATURE_DIM:
+            boundaries += [STROKE_SLICE.start, STROKE_SLICE.stop]
         if feature_dim == SEQ_FEATURE_DIM:
-            boundaries += [STROKE_SLICE.start, SEQ_FEATURE_DIM]
+            boundaries += [PATH_SLICE.stop]
     else:
         boundaries = [0, feature_dim]
     return list(pairwise(boundaries))
@@ -157,7 +160,7 @@ def make_folds(labels: np.ndarray, fold_count: int, groups, seed: int) -> np.nda
 
 
 def hand_feature_columns(feature_dim: int) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
-    if feature_dim not in (FEATURE_DIM, SEQ_FEATURE_DIM):
+    if feature_dim not in (FEATURE_DIM, LEGACY_SEQ_FEATURE_DIM, SEQ_FEATURE_DIM):
         return None
     return tuple(SIDE_COLUMNS[side][SIDE_COLUMNS[side] < feature_dim] for side in ("left", "right", "shared"))
 
@@ -919,6 +922,7 @@ class VSLEnsemble(nn.Module):
         self.register_buffer("temperature", torch.tensor(float(temperature)))
 
     def forward(self, x):
+        x = x[..., :self.means.shape[-1]]
         probs = []
         for model_index, model in enumerate(self.models):
             normalized = normalize_features(x, self.means[model_index], self.stds[model_index], self.presence_aware)
@@ -926,6 +930,7 @@ class VSLEnsemble(nn.Module):
         return torch.stack(probs).mean(0)
 
     def logits_and_embeddings(self, x) -> tuple[torch.Tensor, torch.Tensor]:
+        x = x[..., :self.means.shape[-1]]
         logits, embs = [], []
         for model_index, model in enumerate(self.models):
             normalized = normalize_features(x, self.means[model_index], self.stds[model_index], self.presence_aware)

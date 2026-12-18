@@ -30,6 +30,7 @@ class ContinuousConfig:
     fast_switch: bool = True
     pause_seconds: float = 0.1
     transition_guard: bool = True
+    recover_short_hold: bool = True
 
     def __post_init__(self):
         if not 0 <= self.early_confidence <= 1:
@@ -76,13 +77,13 @@ def best_path(candidates: list[Segment], penalty: float) -> list[Segment]:
     return path[::-1]
 
 
-def _pose_change(raw: np.ndarray) -> tuple[float, float]:
+def _pose_change(raw: np.ndarray) -> tuple[float, float, float]:
     local = raw[:, FEATURE_SLICES["hand_local"]].reshape(len(raw), 2, 5, 4, 3)
     orientation = raw[:, FEATURE_SLICES["orientation"]].reshape(len(raw), 2, 3, 3)
     position = raw[:, FEATURE_SLICES["hand_pos"]].reshape(len(raw), 2, -1, 3)
 
     def step(points):
-        delta = np.concatenate((points[2:] - points[:-2], points[-1:] - points[:1]))
+        delta = np.concatenate((points[2:] - points[:-2], points[-2:] - points[:2], points[-1:] - points[:1]))
         return np.linalg.norm(delta, axis=-1).max(axis=-1)
 
     tips = step(local[:, :, :, -1])
@@ -90,9 +91,16 @@ def _pose_change(raw: np.ndarray) -> tuple[float, float]:
     shift = step(position[:, :, :1, :2])
     motion = (tips + turn + 2.5 * shift) / 3
     active = position[:, :, 0, 1] <= REST_Y
-    present = np.vstack((active[:-2] & active[1:-1] & active[2:], active.all(axis=0)))
+    present = np.vstack((active[:-2] & active[1:-1] & active[2:], active[:-1].all(axis=0),
+                         active[1:].all(axis=0), active.all(axis=0)))
     steps = np.where(present & np.isfinite(motion), motion, 0.0).max(axis=1)
-    return float(min(steps[:-2].max(), steps[1:-1].max())), float(steps[-1])
+    jumps = steps[:-3]
+    change = min(jumps[:-1].max(), jumps[1:].max())
+    spans = (max(jumps[:-1].max(), steps[-3]), max(jumps[1:].max(), steps[-2]))
+    valid = active & np.isfinite(local).all(axis=(2, 3, 4)) & np.isfinite(orientation[:, :, :2]).all(axis=(2, 3))
+    observed = [valid[:-1].all(axis=0).any(), valid[1:].all(axis=0).any()]
+    core = np.where(observed, spans, np.inf).min()
+    return float(change), float(steps[-1]), float(core)
 
 
 class ContinuousDecoder:
@@ -122,19 +130,24 @@ class ContinuousDecoder:
             expert = expert.expert
         static = expert.static_labels if isinstance(expert, StaticExpert) else STATIC
         limits = {}
+        strong_pose = False
         for size, prediction in zip(sizes, predictions, strict=True):
             label = prediction["label"]
             if not prediction["accepted"] or label == previous or not POSE_WINDOW <= size < SWITCH_WINDOW:
                 continue
             strong = prediction["confidence"] >= .90
             if label in static:
+                if size == POSE_WINDOW and strong:
+                    strong_pose = True
                 if size < SHORT_WINDOW or not strong:
                     limits[size] = (.36, size == POSE_WINDOW or prediction["confidence"] < self.config.early_confidence)
             elif size < SHORT_WINDOW and prediction["confidence"] < self.config.early_confidence:
                 limits[size] = (.75, True)
         if not limits:
             return set()
-        change, drift = _pose_change(raw[-POSE_WINDOW:])
+        change, drift, core = _pose_change(raw[-POSE_WINDOW:])
+        if self.config.recover_short_hold and strong_pose and core <= .23:
+            limits.pop(POSE_WINDOW, None)
         return {size for size, (limit, check_drift) in limits.items()
                 if change > limit or (check_drift and drift > 1.25 * limit)}
 

@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from src.builtin.mediapipe_builtin import LandmarkerLoader, VisionRunningMode
-from src.features.extract import (FEATURE_DIM, FEATURE_VERSION, SEQ_FEATURE_DIM, active_presence, extract,
+from src.features.extract import (FEATURE_DIM, FEATURE_VERSION, LEGACY_SEQ_FEATURE_DIM, SEQ_FEATURE_DIM, active_presence, extract,
                                   process_sequence)
 from src.features.frame import frame_padding
 from src.model import training
@@ -69,11 +69,12 @@ class VSLPredictor:
         self.device = device or training.get_device()
         self.ensemble, self.checkpoint = training.load_ensemble(self.checkpoint_path, device=self.device)
         self.classes = tuple(self.checkpoint["classes"])
-        self.target_len, self.feature_dim = map(int, self.checkpoint["in_shape"])
-        if self.feature_dim != SEQ_FEATURE_DIM:
+        self.target_len, self.model_dim = map(int, self.checkpoint["in_shape"])
+        if self.model_dim not in (SEQ_FEATURE_DIM, LEGACY_SEQ_FEATURE_DIM):
             raise ValueError(
-                f"Checkpoint expects {self.feature_dim} features; current extractor outputs {SEQ_FEATURE_DIM}"
+                f"Checkpoint expects {self.model_dim} features; current extractor outputs {SEQ_FEATURE_DIM}"
             )
+        self.feature_dim = SEQ_FEATURE_DIM
         self.feature_version = int(self.checkpoint.get("feature_version", 1))
         if self.feature_version != FEATURE_VERSION and not allow_feature_version_mismatch:
             raise ValueError(

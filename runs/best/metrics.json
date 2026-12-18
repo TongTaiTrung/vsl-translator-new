@@ -1,27 +1,32 @@
 {
- "cv_acc_mean": 0.9955555558204651,
- "cv_acc_std": 0.008888888359069824,
+ "cv_acc_mean": 0.992307698726654,
+ "cv_acc_std": 0.011213364782443287,
  "fold_acc": [
   1.0,
+  0.9903846383094788,
+  0.9711538553237915,
   1.0,
-  1.0,
-  0.9777777791023254,
   1.0
  ],
  "best_epochs": [
   10,
-  17,
+  11,
+  11,
   10,
-  10,
-  13
+  10
  ],
- "temperature": 1.000000238418579,
+ "temperature": 1.0000001192092896,
  "temperature_status": "at_bound",
  "reject_threshold": 0.2,
  "n_models": 6,
- "n_samples": 1485,
- "n_classes": 33,
+ "n_samples": 3900,
+ "n_classes": 39,
  "confusion_pairs": [
+  {
+   "actual": "bạn",
+   "predicted": "d",
+   "count": 1
+  },
   {
    "actual": "c",
    "predicted": "a",
@@ -31,206 +36,247 @@
    "actual": "cảm ơn",
    "predicted": "xin chào",
    "count": 1
+  },
+  {
+   "actual": "d",
+   "predicted": "l",
+   "count": 1
   }
  ],
  "closest_rivals": [
   {
+   "actual": "c",
+   "rival": "a",
+   "mean_rival_probability": 0.044465575367212296,
+   "samples": 20
+  },
+  {
    "actual": "cảm ơn",
    "rival": "xin chào",
-   "mean_rival_probability": 0.043325431644916534,
+   "mean_rival_probability": 0.04203007370233536,
    "samples": 15
   },
   {
-   "actual": "c",
-   "rival": "a",
-   "mean_rival_probability": 0.01992320641875267,
-   "samples": 20
-  },
-  {
-   "actual": "dấu hỏi",
+   "actual": "dấu ngã",
    "rival": "dấu ă",
-   "mean_rival_probability": 0.01813935860991478,
-   "samples": 20
+   "mean_rival_probability": 0.0280299074947834,
+   "samples": 15
   },
   {
-   "actual": "bạn",
-   "rival": "địa chỉ",
-   "mean_rival_probability": 0.013440178707242012,
-   "samples": 20
-  },
-  {
-   "actual": "dấu ă",
-   "rival": "dấu hỏi",
-   "mean_rival_probability": 0.009281262755393982,
-   "samples": 20
-  },
-  {
-   "actual": "toi",
-   "rival": "a",
-   "mean_rival_probability": 0.0065896110609173775,
-   "samples": 5
-  },
-  {
-   "actual": "gặp",
-   "rival": "dấu ă",
-   "mean_rival_probability": 0.0054400707595050335,
-   "samples": 20
+   "actual": "d",
+   "rival": "l",
+   "mean_rival_probability": 0.011694185435771942,
+   "samples": 10
   },
   {
    "actual": "n",
    "rival": "m",
-   "mean_rival_probability": 0.005107696168124676,
+   "mean_rival_probability": 0.010597487911581993,
    "samples": 15
   },
   {
-   "actual": "h",
-   "rival": "k",
-   "mean_rival_probability": 0.005083203315734863,
-   "samples": 30
+   "actual": "dấu hỏi",
+   "rival": "dấu ă",
+   "mean_rival_probability": 0.009759403765201569,
+   "samples": 20
   },
   {
-   "actual": "dấu ơ,ư",
-   "rival": "o",
-   "mean_rival_probability": 0.004727149847894907,
+   "actual": "toi",
+   "rival": "i",
+   "mean_rival_probability": 0.008973553776741028,
    "samples": 5
   },
   {
-   "actual": "age",
-   "rival": "dấu sắc",
-   "mean_rival_probability": 0.003305289428681135,
-   "samples": 15
+   "actual": "đ",
+   "rival": "x",
+   "mean_rival_probability": 0.007192312739789486,
+   "samples": 10
   },
   {
-   "actual": "đ",
-   "rival": "h",
-   "mean_rival_probability": 0.0032853693701326847,
-   "samples": 10
+   "actual": "dấu ă",
+   "rival": "dấu ngã",
+   "mean_rival_probability": 0.006552205886691809,
+   "samples": 20
+  },
+  {
+   "actual": "bạn",
+   "rival": "dấu nặng",
+   "mean_rival_probability": 0.004291302524507046,
+   "samples": 20
+  },
+  {
+   "actual": "dấu ơ,ư",
+   "rival": "y",
+   "mean_rival_probability": 0.004196835681796074,
+   "samples": 5
   },
   {
    "actual": "o",
    "rival": "c",
-   "mean_rival_probability": 0.0032500482629984617,
+   "mean_rival_probability": 0.0035053323954343796,
    "samples": 5
   },
   {
-   "actual": "dấu huyền",
-   "rival": "xin chào",
-   "mean_rival_probability": 0.0032209567725658417,
-   "samples": 5
+   "actual": "h",
+   "rival": "d",
+   "mean_rival_probability": 0.0032273961696773767,
+   "samples": 30
   },
   {
    "actual": "dấu nặng",
-   "rival": "bạn",
-   "mean_rival_probability": 0.0031856896821409464,
-   "samples": 15
-  },
-  {
-   "actual": "k",
-   "rival": "l",
-   "mean_rival_probability": 0.003171721240505576,
-   "samples": 15
-  },
-  {
-   "actual": "xin chào",
-   "rival": "cảm ơn",
-   "mean_rival_probability": 0.0031617009080946445,
-   "samples": 15
-  },
-  {
-   "actual": "l",
-   "rival": "dấu hỏi",
-   "mean_rival_probability": 0.003075369168072939,
-   "samples": 5
-  },
-  {
-   "actual": "v",
-   "rival": "u",
-   "mean_rival_probability": 0.0030432455241680145,
-   "samples": 5
-  },
-  {
-   "actual": "b",
-   "rival": "u",
-   "mean_rival_probability": 0.002838043263182044,
-   "samples": 5
-  },
-  {
-   "actual": "a",
-   "rival": "bạn",
-   "mean_rival_probability": 0.0028023403137922287,
-   "samples": 20
-  },
-  {
-   "actual": "t",
-   "rival": "o",
-   "mean_rival_probability": 0.002794915111735463,
-   "samples": 15
-  },
-  {
-   "actual": "dấu â,ô,ê",
-   "rival": "dấu ơ,ư",
-   "mean_rival_probability": 0.002784597920253873,
-   "samples": 5
-  },
-  {
-   "actual": "y",
-   "rival": "dấu ă",
-   "mean_rival_probability": 0.0027549774385988712,
-   "samples": 16
-  },
-  {
-   "actual": "ten_la",
-   "rival": "r",
-   "mean_rival_probability": 0.002728988416492939,
+   "rival": "có ích",
+   "mean_rival_probability": 0.0032134810462594032,
    "samples": 15
   },
   {
    "actual": "u",
-   "rival": "b",
-   "mean_rival_probability": 0.002716086572036147,
+   "rival": "bạn",
+   "mean_rival_probability": 0.003059624694287777,
    "samples": 15
   },
   {
-   "actual": "g",
-   "rival": "v",
-   "mean_rival_probability": 0.00270143267698586,
+   "actual": "x",
+   "rival": "đ",
+   "mean_rival_probability": 0.0030378687661141157,
+   "samples": 10
+  },
+  {
+   "actual": "p",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0027721086516976357,
+   "samples": 10
+  },
+  {
+   "actual": "l",
+   "rival": "dấu ngã",
+   "mean_rival_probability": 0.0026404638774693012,
+   "samples": 5
+  },
+  {
+   "actual": "a",
+   "rival": "đ",
+   "mean_rival_probability": 0.0025839994195848703,
+   "samples": 20
+  },
+  {
+   "actual": "k",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0025614139158278704,
+   "samples": 15
+  },
+  {
+   "actual": "v",
+   "rival": "đ",
+   "mean_rival_probability": 0.0025523200165480375,
+   "samples": 5
+  },
+  {
+   "actual": "dấu â,ô,ê",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0025311321951448917,
+   "samples": 5
+  },
+  {
+   "actual": "t",
+   "rival": "b",
+   "mean_rival_probability": 0.00252097868360579,
+   "samples": 15
+  },
+  {
+   "actual": "r",
+   "rival": "bạn",
+   "mean_rival_probability": 0.002417531330138445,
    "samples": 15
   },
   {
    "actual": "m",
-   "rival": "n",
-   "mean_rival_probability": 0.002651394112035632,
+   "rival": "bạn",
+   "mean_rival_probability": 0.002406500745564699,
    "samples": 30
   },
   {
-   "actual": "r",
-   "rival": "u",
-   "mean_rival_probability": 0.0026054682675749063,
+   "actual": "b",
+   "rival": "có ích",
+   "mean_rival_probability": 0.0023985705338418484,
+   "samples": 5
+  },
+  {
+   "actual": "y",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0023970664478838444,
+   "samples": 16
+  },
+  {
+   "actual": "i",
+   "rival": "n",
+   "mean_rival_probability": 0.0023438783828169107,
+   "samples": 15
+  },
+  {
+   "actual": "dấu huyền",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0023402697406709194,
+   "samples": 5
+  },
+  {
+   "actual": "xin chào",
+   "rival": "dấu huyền",
+   "mean_rival_probability": 0.0023306391667574644,
    "samples": 15
   },
   {
    "actual": "e",
    "rival": "b",
-   "mean_rival_probability": 0.0025655219797044992,
+   "mean_rival_probability": 0.002328338101506233,
    "samples": 5
   },
   {
-   "actual": "địa chỉ",
-   "rival": "k",
-   "mean_rival_probability": 0.002563012996688485,
-   "samples": 15
+   "actual": "gặp",
+   "rival": "dấu ă",
+   "mean_rival_probability": 0.0023185606114566326,
+   "samples": 20
   },
   {
-   "actual": "i",
-   "rival": "h",
-   "mean_rival_probability": 0.002528735436499119,
+   "actual": "g",
+   "rival": "dấu â,ô,ê",
+   "mean_rival_probability": 0.0023059004452079535,
    "samples": 15
   },
   {
    "actual": "dấu sắc",
-   "rival": "đ",
-   "mean_rival_probability": 0.002377628581598401,
+   "rival": "bạn",
+   "mean_rival_probability": 0.0022910269908607006,
    "samples": 5
+  },
+  {
+   "actual": "s",
+   "rival": "bạn",
+   "mean_rival_probability": 0.0022321564611047506,
+   "samples": 10
+  },
+  {
+   "actual": "địa chỉ",
+   "rival": "n",
+   "mean_rival_probability": 0.002193677704781294,
+   "samples": 15
+  },
+  {
+   "actual": "có ích",
+   "rival": "r",
+   "mean_rival_probability": 0.0021793206688016653,
+   "samples": 15
+  },
+  {
+   "actual": "ten_la",
+   "rival": "h",
+   "mean_rival_probability": 0.00215453514829278,
+   "samples": 15
+  },
+  {
+   "actual": "age",
+   "rival": "dấu sắc",
+   "mean_rival_probability": 0.002025391673669219,
+   "samples": 15
   }
  ],
  "config": {
@@ -281,9 +327,12 @@
  "dynamic_classes": [
   "age",
   "bạn",
+  "có ích",
   "cảm ơn",
+  "d",
   "dấu huyền",
   "dấu hỏi",
+  "dấu ngã",
   "dấu nặng",
   "dấu sắc",
   "dấu ă",
@@ -294,11 +343,11 @@
  ],
  "full_model": {
   "epochs": 25,
-  "final_lr": 1.0025362124638311e-05
+  "final_lr": 1.0003526375530945e-05
  },
  "evaluation": {
-  "accuracy": 0.9955654101995566,
-  "macro_f1": 0.9964614517369612,
+  "accuracy": 0.9923224568138196,
+  "macro_f1": 0.9914532766864002,
   "per_class": [
    {
     "class": "a",
@@ -324,8 +373,8 @@
    {
     "class": "bạn",
     "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
+    "recall": 0.95,
+    "f1": 0.9743589743589743,
     "support": 20
    },
    {
@@ -336,11 +385,25 @@
     "support": 20
    },
    {
+    "class": "có ích",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 15
+   },
+   {
     "class": "cảm ơn",
     "precision": 1.0,
     "recall": 0.9333333333333333,
     "f1": 0.9655172413793104,
     "support": 15
+   },
+   {
+    "class": "d",
+    "precision": 0.9,
+    "recall": 0.9,
+    "f1": 0.9,
+    "support": 10
    },
    {
     "class": "dấu huyền",
@@ -355,6 +418,13 @@
     "recall": 1.0,
     "f1": 1.0,
     "support": 20
+   },
+   {
+    "class": "dấu ngã",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 15
    },
    {
     "class": "dấu nặng",
@@ -435,9 +505,9 @@
    },
    {
     "class": "l",
-    "precision": 1.0,
+    "precision": 0.8333333333333334,
     "recall": 1.0,
-    "f1": 1.0,
+    "f1": 0.9090909090909091,
     "support": 5
    },
    {
@@ -462,11 +532,25 @@
     "support": 5
    },
    {
+    "class": "p",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 10
+   },
+   {
     "class": "r",
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
     "support": 15
+   },
+   {
+    "class": "s",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 10
    },
    {
     "class": "t",
@@ -502,6 +586,13 @@
     "recall": 1.0,
     "f1": 1.0,
     "support": 5
+   },
+   {
+    "class": "x",
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 10
    },
    {
     "class": "xin chào",
@@ -566,11 +657,23 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    [
     0,
     15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -636,13 +739,25 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    [
     0,
     0,
     0,
-    20,
+    19,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
     0,
     0,
     0,
@@ -706,6 +821,12 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    [
@@ -714,7 +835,54 @@
     0,
     0,
     0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     14,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -750,7 +918,54 @@
     0,
     0,
     0,
+    0,
+    9,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     5,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -779,6 +994,8 @@
     0
    ],
    [
+    0,
+    0,
     0,
     0,
     0,
@@ -811,9 +1028,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
     0,
     0,
     0,
@@ -846,9 +1069,57 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -881,9 +1152,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -916,9 +1193,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -951,9 +1234,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -986,9 +1275,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1021,9 +1316,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1056,9 +1357,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1091,9 +1398,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1126,9 +1439,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1161,9 +1480,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1196,9 +1521,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1231,9 +1562,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1266,9 +1603,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1301,9 +1644,15 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1336,9 +1685,141 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1398,6 +1879,12 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     15,
     0,
     0,
@@ -1414,36 +1901,6 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    15,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
     0,
     0,
     0,
@@ -1476,9 +1933,15 @@
     0,
     0,
     0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1511,9 +1974,15 @@
     0,
     0,
     0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1546,9 +2015,57 @@
     0,
     0,
     0,
+    0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1584,6 +2101,12 @@
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1619,6 +2142,12 @@
     0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1686,6 +2215,12 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     15
    ]
   ],
@@ -1695,9 +2230,12 @@
    "b",
    "bạn",
    "c",
+   "có ích",
    "cảm ơn",
+   "d",
    "dấu huyền",
    "dấu hỏi",
+   "dấu ngã",
    "dấu nặng",
    "dấu sắc",
    "dấu â,ô,ê",
@@ -1713,67 +2251,70 @@
    "m",
    "n",
    "o",
+   "p",
    "r",
+   "s",
    "t",
    "ten_la",
    "toi",
    "u",
    "v",
+   "x",
    "xin chào",
    "y",
    "đ",
    "địa chỉ"
   ],
   "top_k": {
-   "1": 0.9955654101995566,
-   "3": 0.9977827050997783,
-   "5": 0.9977827050997783
+   "1": 0.9923224568138196,
+   "3": 0.9942418426103646,
+   "5": 0.9980806142034548
   },
   "hard_pairs": [
    {
-    "class_a": "cảm ơn",
-    "class_b": "xin chào",
-    "mean_rival_probability": 0.04332544644844657,
-    "pairwise_accuracy": 0.9666666666666667,
-    "n_samples": 30
-   },
-   {
     "class_a": "a",
     "class_b": "c",
-    "mean_rival_probability": 0.01992320789750947,
+    "mean_rival_probability": 0.044465576579670915,
     "pairwise_accuracy": 0.975,
     "n_samples": 40
    },
    {
-    "class_a": "dấu hỏi",
-    "class_b": "dấu ă",
-    "mean_rival_probability": 0.018139344768915516,
-    "pairwise_accuracy": 1.0,
-    "n_samples": 40
+    "class_a": "cảm ơn",
+    "class_b": "xin chào",
+    "mean_rival_probability": 0.04203008240458246,
+    "pairwise_accuracy": 0.9666666666666667,
+    "n_samples": 30
    },
    {
-    "class_a": "bạn",
-    "class_b": "địa chỉ",
-    "mean_rival_probability": 0.013440172679000531,
+    "class_a": "dấu ngã",
+    "class_b": "dấu ă",
+    "mean_rival_probability": 0.028029909080101514,
     "pairwise_accuracy": 1.0,
     "n_samples": 35
    },
    {
-    "class_a": "cảm ơn",
-    "class_b": "địa chỉ",
-    "mean_rival_probability": 0.010667928363076703,
+    "class_a": "d",
+    "class_b": "l",
+    "mean_rival_probability": 0.01169418492896341,
+    "pairwise_accuracy": 0.9333333333333333,
+    "n_samples": 15
+   },
+   {
+    "class_a": "m",
+    "class_b": "n",
+    "mean_rival_probability": 0.010597486797551386,
     "pairwise_accuracy": 1.0,
-    "n_samples": 30
+    "n_samples": 45
    }
   ],
   "bootstrap_ci_95": {
    "accuracy": [
-    0.9889135254988913,
-    1.0
+    0.9846449136276392,
+    0.9980806142034548
    ],
    "macro_f1": [
-    0.9658455685728413,
-    1.0
+    0.9650546522281086,
+    0.9987773281380905
    ]
   }
  }

@@ -398,8 +398,8 @@ class StrokeTests(unittest.TestCase):
         cols = fx.SIDE_COLUMNS["left"]
         is_stroke = np.isin(cols, np.arange(fx.STROKE_SLICE.start, fx.STROKE_SLICE.start + 6))
         mirrored = (left[0, cols[perm]] * sign)[is_stroke[perm]]
-        np.testing.assert_allclose(mirrored, right[0, fx.STROKE_SLICE.start + 6:], atol=1e-5)
-        self.assertIn((fx.STROKE_SLICE.start, fx.SEQ_FEATURE_DIM), tr.default_groups(fx.SEQ_FEATURE_DIM))
+        np.testing.assert_allclose(mirrored, right[0, fx.STROKE_SLICE.start + 6:fx.STROKE_SLICE.stop], atol=1e-5)
+        self.assertIn((fx.STROKE_SLICE.start, fx.STROKE_SLICE.stop), tr.default_groups(fx.SEQ_FEATURE_DIM))
 
 
 def _bend(hand: np.ndarray, finger: int, degrees: float) -> np.ndarray:
@@ -495,7 +495,8 @@ class HandClosureTests(unittest.TestCase):
             self.assertTrue(np.isin(np.arange(start, start + fx.CLOSURE_DIM), fx.SIDE_COLUMNS[side]).all())
         self.assertIn((feature_slice.start, feature_slice.stop), tr.default_groups(fx.SEQ_FEATURE_DIM))
         self.assertEqual(fx.FEATURE_DIM, 383)
-        self.assertEqual(fx.SEQ_FEATURE_DIM, 434)
+        self.assertEqual(fx.LEGACY_SEQ_FEATURE_DIM, 434)
+        self.assertEqual(fx.SEQ_FEATURE_DIM, 434 + fx.PATH_DIM)
 
     def test_gap_grows_monotonically_from_closed_o_to_open_c(self):
         stats = np.array([fx._closure_stats(_ring(g)) for g in (0.0, 30.0, 60.0, 90.0)])

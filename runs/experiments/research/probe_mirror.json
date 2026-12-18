@@ -1,0 +1,114 @@
+{
+ "n": 436,
+ "oof_top1": {
+  "identity": 0.995,
+  "canonical_mirror": 0.995
+ },
+ "residual_vs_identity": {
+  "hand_pos": {
+   "dims": 18,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 12,
+   "worst_column_mean_abs": 0.0
+  },
+  "inter_hand_vec": {
+   "dims": 3,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 20,
+   "worst_column_mean_abs": 0.0
+  },
+  "body_contact": {
+   "dims": 22,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 38,
+   "worst_column_mean_abs": 0.0
+  },
+  "hand_contact": {
+   "dims": 4,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 45,
+   "worst_column_mean_abs": 0.0
+  },
+  "face_vec": {
+   "dims": 12,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 56,
+   "worst_column_mean_abs": 0.0
+  },
+  "hand_scale": {
+   "dims": 2,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 60,
+   "worst_column_mean_abs": 0.0
+  },
+  "handshape": {
+   "dims": 76,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 100,
+   "worst_column_mean_abs": 0.0
+  },
+  "hand_local": {
+   "dims": 120,
+   "mean_abs_in_std": 0.0001,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 211,
+   "worst_column_mean_abs": 0.0039
+  },
+  "finger_curl": {
+   "dims": 90,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 302,
+   "worst_column_mean_abs": 0.0
+  },
+  "hand_closure": {
+   "dims": 16,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 357,
+   "worst_column_mean_abs": 0.0
+  },
+  "orientation": {
+   "dims": 18,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 380,
+   "worst_column_mean_abs": 0.0
+  },
+  "presence": {
+   "dims": 2,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 382,
+   "worst_column_mean_abs": 0.0
+  },
+  "motion": {
+   "dims": 39,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 392,
+   "worst_column_mean_abs": 0.0
+  },
+  "stroke": {
+   "dims": 12,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 431,
+   "worst_column_mean_abs": 0.0
+  },
+  "path": {
+   "dims": 46,
+   "mean_abs_in_std": 0.0,
+   "clips_with_max_over_0p5std": 0.0,
+   "worst_column": 477,
+   "worst_column_mean_abs": 0.0001
+  }
+ }
+}

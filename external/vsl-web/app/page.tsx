@@ -41,7 +41,7 @@ interface Settings {
   rememberKey: boolean;
   model: string;
   mirrorPreview: boolean;
-  mirrorData: boolean;
+  handedness: Handedness;
   debugCrop: boolean;
   continuous: boolean;
   speed: Speed;
@@ -57,13 +57,24 @@ interface Settings {
 
 type LearnMode = "realtime" | "sentence";
 
+type Handedness = "right" | "left";
+
+const HANDEDNESS: Record<Handedness, { label: string; hint: string }> = {
+  right: { label: "Phải", hint: "Giữ nguyên ảnh, như lúc thu dữ liệu huấn luyện." },
+  left: { label: "Trái", hint: "Lật ảnh trước khi nhận diện để tay trái được nhận như tay phải." },
+};
+
+function mirrorFor(handedness: Handedness): boolean {
+  return handedness === "left" ? !DEFAULT_OPTIONS.mirrorData : DEFAULT_OPTIONS.mirrorData;
+}
+
 const DEFAULT_SETTINGS: Settings = {
   apiUrl: DEFAULT_OPTIONS.apiUrl,
   groqKey: "",
   rememberKey: false,
   model: DEFAULT_MODEL,
   mirrorPreview: true,
-  mirrorData: DEFAULT_OPTIONS.mirrorData,
+  handedness: "right",
   debugCrop: false,
   continuous: DEFAULT_OPTIONS.continuous,
   speed: "accurate",
@@ -101,14 +112,17 @@ const GROQ_KEY = "vsl-web:groq-key";
 
 function loadSettings(): Settings {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    const { mirrorData: legacyMirror, ...saved } = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     const groqKey = localStorage.getItem(GROQ_KEY) || "";
     const speed = saved.speed in SPEED_PRESETS ? saved.speed : DEFAULT_SETTINGS.speed;
     const learnMode = saved.learnMode === "sentence" ? "sentence" : DEFAULT_SETTINGS.learnMode;
     const turbo = saved.turbo === true;
     const turboLevel = TURBO_LEVELS.includes(saved.turboLevel) ? saved.turboLevel : DEFAULT_SETTINGS.turboLevel;
+    const handedness: Handedness = saved.handedness === "left" || saved.handedness === "right"
+      ? saved.handedness
+      : legacyMirror === mirrorFor("left") ? "left" : DEFAULT_SETTINGS.handedness;
     return {
-      ...DEFAULT_SETTINGS, ...saved, continuous: saved.continuous === true, speed, turbo, turboLevel, learnMode, groqKey, rememberKey: Boolean(groqKey),
+      ...DEFAULT_SETTINGS, ...saved, continuous: saved.continuous === true, speed, turbo, turboLevel, learnMode, handedness, groqKey, rememberKey: Boolean(groqKey),
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -344,7 +358,7 @@ export default function Home() {
       minHandFrames,
       idleHandFrames: preset.idleHandFrames ?? DEFAULT_OPTIONS.idleHandFrames,
       fill: preset.fill ?? DEFAULT_OPTIONS.fill,
-      mirrorData: settings.mirrorData,
+      mirrorData: mirrorFor(settings.handedness),
       minConsecutive: settings.minConsecutive,
       sentenceGapMs: settings.sentenceGapSeconds * 1000,
     });
@@ -1000,6 +1014,29 @@ export default function Home() {
 
           <section className="group">
             <h3>Nhận diện</h3>
+            <fieldset className="segmented">
+              <legend>Tay thuận</legend>
+              <div
+                className="segmented-track"
+                style={{
+                  "--i": (Object.keys(HANDEDNESS) as Handedness[]).indexOf(settings.handedness),
+                  "--n": Object.keys(HANDEDNESS).length,
+                } as React.CSSProperties}
+              >
+                <span className="segmented-thumb" aria-hidden="true" />
+                {(Object.keys(HANDEDNESS) as Handedness[]).map((key) => (
+                  <label key={key} className={settings.handedness === key ? "selected" : ""}>
+                    <input
+                      type="radio" name="handedness" value={key}
+                      checked={settings.handedness === key}
+                      onChange={() => update("handedness", key)}
+                    />
+                    {HANDEDNESS[key].label}
+                  </label>
+                ))}
+              </div>
+              <Swap value={settings.handedness} className="help">{HANDEDNESS[settings.handedness].hint}</Swap>
+            </fieldset>
             <Switch
               label="Nhận diện liên tục"
               hint="Ký liền nhiều từ, không cần hạ tay giữa các từ. Hạ tay ít nhất 0,6 giây để lặp lại cùng một từ."
@@ -1092,7 +1129,6 @@ export default function Home() {
           <section className="group">
             <h3>Camera và kết nối</h3>
             <Switch label="Lật gương hình xem trước" checked={settings.mirrorPreview} onChange={(value) => update("mirrorPreview", value)} />
-            <Switch label="Lật ảnh khi nhận diện (khớp lúc thu dữ liệu)" checked={settings.mirrorData} onChange={(value) => update("mirrorData", value)} />
             <Switch label="Hiện khung crop người ký (debug)" checked={settings.debugCrop} onChange={(value) => update("debugCrop", value)} />
             <label className="field">
               <span>Địa chỉ API nhận diện</span>

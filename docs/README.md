@@ -19,7 +19,7 @@ Mỗi thư mục module có:
 - `README.md`: tổng quan, kiến trúc, luồng dữ liệu, điểm cần lưu ý.
 - `usage.md`: ví dụ chạy và tham chiếu API.
 
-Ngoài ra, [Đánh giá kiến trúc AI và quy trình huấn luyện](tue-17-11.md) tổng hợp điểm yếu, bằng chứng thực nghiệm và lộ trình ưu tiên (P0–P2).
+Ngoài ra, [Đánh giá kiến trúc AI và quy trình huấn luyện](tue-17-11.md) tổng hợp điểm yếu, bằng chứng thực nghiệm và lộ trình ưu tiên (P0–P2). [Nghiên cứu kiến trúc mô hình và trích xuất đặc trưng (18/12)](nghien-cuu-kien-truc-dac-trung-18-12.md) đối chiếu tài liệu với phép thử trên `runs/best` (người thuận tay trái, góc quay mô phỏng, ablation nhóm đặc trưng) và đề xuất lộ trình.
 
 ## Pipeline tổng thể
 

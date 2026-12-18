@@ -1,0 +1,389 @@
+{
+ "identity_max_abs_err_median": 0.0,
+ "identity_max_abs_err_p95": 5.960464477539063e-08,
+ "base_all": {
+  "n": 521,
+  "top1": 0.992,
+  "accepted_correct": 0.988,
+  "false_accept": 0.002,
+  "mean_true_prob": 0.9110000133514404
+ },
+ "base_lm": {
+  "n": 436,
+  "top1": 0.995,
+  "accepted_correct": 0.993,
+  "false_accept": 0.002,
+  "mean_true_prob": 0.9150000214576721
+ },
+ "train_view": {
+  "n": 436,
+  "top1": 0.943,
+  "accepted_correct": 0.929,
+  "false_accept": 0.011,
+  "mean_true_prob": 0.8619999885559082
+ },
+ "hard_view": {
+  "n": 872,
+  "top1": 0.892,
+  "accepted_correct": 0.86,
+  "false_accept": 0.009,
+  "mean_true_prob": 0.8059999942779541
+ },
+ "hard_view_per_class": {
+  "b": "6/10",
+  "g": "19/30",
+  "u": "22/30",
+  "t": "23/30",
+  "m": "49/60",
+  "c": "33/40",
+  "dấu ă": "33/40",
+  "y": "27/32",
+  "dấu nặng": "26/30",
+  "n": "26/30",
+  "a": "35/40",
+  "cảm ơn": "27/30",
+  "e": "9/10",
+  "l": "9/10",
+  "r": "27/30",
+  "toi": "9/10",
+  "v": "9/10",
+  "dấu ngã": "28/30",
+  "i": "28/30",
+  "xin chào": "28/30",
+  "h": "58/60",
+  "k": "29/30",
+  "dấu hỏi": "39/40",
+  "gặp": "39/40",
+  "age": "30/30",
+  "dấu huyền": "10/10",
+  "dấu sắc": "10/10",
+  "dấu â,ô,ê": "10/10",
+  "dấu ơ,ư": "10/10",
+  "o": "10/10",
+  "ten_la": "30/30",
+  "địa chỉ": "30/30"
+ },
+ "mirror_left_handed": {
+  "n": 436,
+  "top1": 0.101,
+  "accepted_correct": 0.05,
+  "false_accept": 0.055,
+  "mean_true_prob": 0.08399999886751175
+ },
+ "mirror_left_handed_per_class": {
+  "a": "0/20",
+  "c": "0/20",
+  "dấu huyền": "0/5",
+  "dấu hỏi": "0/20",
+  "dấu nặng": "0/15",
+  "dấu sắc": "0/5",
+  "dấu â,ô,ê": "0/5",
+  "dấu ă": "0/20",
+  "dấu ơ,ư": "0/5",
+  "e": "0/5",
+  "i": "0/15",
+  "k": "0/15",
+  "l": "0/5",
+  "m": "0/30",
+  "n": "0/15",
+  "o": "0/5",
+  "toi": "0/5",
+  "u": "0/15",
+  "xin chào": "0/15",
+  "y": "0/16",
+  "địa chỉ": "0/15",
+  "dấu ngã": "1/15",
+  "g": "1/15",
+  "h": "3/30",
+  "r": "2/15",
+  "b": "1/5",
+  "cảm ơn": "3/15",
+  "t": "3/15",
+  "v": "1/5",
+  "age": "4/15",
+  "ten_la": "5/15",
+  "gặp": "20/20"
+ },
+ "mirror_tta_max_conf": {
+  "n": 436,
+  "top1": 0.995,
+  "accepted_correct": 0.993,
+  "false_accept": 0.002,
+  "mean_true_prob": 0.9150000214576721
+ },
+ "mirror_top_confusions": [
+  [
+   "địa chỉ->xin chào",
+   14
+  ],
+  [
+   "dấu ă->gặp",
+   12
+  ],
+  [
+   "m->bạn",
+   12
+  ],
+  [
+   "c->bạn",
+   10
+  ],
+  [
+   "dấu hỏi->gặp",
+   9
+  ],
+  [
+   "ten_la->n",
+   9
+  ],
+  [
+   "dấu hỏi->bạn",
+   8
+  ],
+  [
+   "y->bạn",
+   8
+  ],
+  [
+   "age->dấu nặng",
+   7
+  ],
+  [
+   "dấu nặng->bạn",
+   7
+  ],
+  [
+   "h->b",
+   7
+  ],
+  [
+   "a->bạn",
+   6
+  ]
+ ],
+ "ablation": {
+  "hand_pos": {
+   "dims": 18,
+   "base_top1": 0.993,
+   "base_true_prob": 0.9139999747276306,
+   "hard_top1": 0.891,
+   "hard_true_prob": 0.8050000071525574
+  },
+  "inter_hand_vec": {
+   "dims": 3,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9150000214576721,
+   "hard_top1": 0.892,
+   "hard_true_prob": 0.8059999942779541
+  },
+  "body_contact": {
+   "dims": 22,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9150000214576721,
+   "hard_top1": 0.891,
+   "hard_true_prob": 0.8040000200271606
+  },
+  "hand_contact": {
+   "dims": 4,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9150000214576721,
+   "hard_top1": 0.892,
+   "hard_true_prob": 0.8050000071525574
+  },
+  "face_vec": {
+   "dims": 12,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9150000214576721,
+   "hard_top1": 0.894,
+   "hard_true_prob": 0.8040000200271606
+  },
+  "hand_scale": {
+   "dims": 2,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9150000214576721,
+   "hard_top1": 0.892,
+   "hard_true_prob": 0.8050000071525574
+  },
+  "handshape": {
+   "dims": 76,
+   "base_top1": 0.991,
+   "base_true_prob": 0.9070000052452087,
+   "hard_top1": 0.892,
+   "hard_true_prob": 0.781000018119812
+  },
+  "hand_local": {
+   "dims": 120,
+   "base_top1": 0.991,
+   "base_true_prob": 0.8939999938011169,
+   "hard_top1": 0.87,
+   "hard_true_prob": 0.7409999966621399
+  },
+  "finger_curl": {
+   "dims": 90,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9049999713897705,
+   "hard_top1": 0.884,
+   "hard_true_prob": 0.765999972820282
+  },
+  "hand_closure": {
+   "dims": 16,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9139999747276306,
+   "hard_top1": 0.891,
+   "hard_true_prob": 0.8019999861717224
+  },
+  "orientation": {
+   "dims": 18,
+   "base_top1": 0.995,
+   "base_true_prob": 0.9120000004768372,
+   "hard_top1": 0.89,
+   "hard_true_prob": 0.7950000166893005
+  },
+  "motion": {
+   "dims": 39,
+   "base_top1": 0.972,
+   "base_true_prob": 0.6420000195503235,
+   "hard_top1": 0.844,
+   "hard_true_prob": 0.5239999890327454
+  },
+  "stroke": {
+   "dims": 12,
+   "base_top1": 0.991,
+   "base_true_prob": 0.890999972820282,
+   "hard_top1": 0.886,
+   "hard_true_prob": 0.7799999713897705
+  },
+  "path": {
+   "dims": 46,
+   "base_top1": 0.982,
+   "base_true_prob": 0.9049999713897705,
+   "hard_top1": 0.876,
+   "hard_true_prob": 0.7900000214576721
+  },
+  "ALL_location": {
+   "dims": 61,
+   "base_top1": 0.993,
+   "base_true_prob": 0.9100000262260437,
+   "hard_top1": 0.891,
+   "hard_true_prob": 0.7940000295639038
+  },
+  "ALL_handshape": {
+   "dims": 302,
+   "base_top1": 0.323,
+   "base_true_prob": 0.18700000643730164,
+   "hard_top1": 0.243,
+   "hard_true_prob": 0.1340000033378601
+  },
+  "ALL_movement": {
+   "dims": 97,
+   "base_top1": 0.805,
+   "base_true_prob": 0.5569999814033508,
+   "hard_top1": 0.692,
+   "hard_true_prob": 0.45899999141693115
+  }
+ },
+ "group_sensitivity_nearest_centroid": {
+  "hand_pos": {
+   "dims": 18,
+   "nc_loo_orig": 0.766,
+   "nc_hard": 0.321,
+   "shift_over_margin_median": 1.678
+  },
+  "inter_hand_vec": {
+   "dims": 3,
+   "nc_loo_orig": 0.156,
+   "nc_hard": 0.122,
+   "shift_over_margin_median": 0.0
+  },
+  "body_contact": {
+   "dims": 22,
+   "nc_loo_orig": 0.606,
+   "nc_hard": 0.218,
+   "shift_over_margin_median": 1.854
+  },
+  "hand_contact": {
+   "dims": 4,
+   "nc_loo_orig": 0.103,
+   "nc_hard": 0.073,
+   "shift_over_margin_median": 0.0
+  },
+  "face_vec": {
+   "dims": 12,
+   "nc_loo_orig": 0.642,
+   "nc_hard": 0.284,
+   "shift_over_margin_median": 1.533
+  },
+  "hand_scale": {
+   "dims": 2,
+   "nc_loo_orig": 0.188,
+   "nc_hard": 0.083,
+   "shift_over_margin_median": 13.513
+  },
+  "handshape": {
+   "dims": 76,
+   "nc_loo_orig": 0.888,
+   "nc_hard": 0.741,
+   "shift_over_margin_median": 0.507
+  },
+  "hand_local": {
+   "dims": 120,
+   "nc_loo_orig": 0.844,
+   "nc_hard": 0.709,
+   "shift_over_margin_median": 0.436
+  },
+  "finger_curl": {
+   "dims": 90,
+   "nc_loo_orig": 0.872,
+   "nc_hard": 0.736,
+   "shift_over_margin_median": 0.489
+  },
+  "hand_closure": {
+   "dims": 16,
+   "nc_loo_orig": 0.729,
+   "nc_hard": 0.518,
+   "shift_over_margin_median": 0.677
+  },
+  "orientation": {
+   "dims": 18,
+   "nc_loo_orig": 0.791,
+   "nc_hard": 0.642,
+   "shift_over_margin_median": 0.6
+  },
+  "motion": {
+   "dims": 39,
+   "nc_loo_orig": 0.39,
+   "nc_hard": 0.346,
+   "shift_over_margin_median": 0.426
+  },
+  "stroke": {
+   "dims": 12,
+   "nc_loo_orig": 0.275,
+   "nc_hard": 0.211,
+   "shift_over_margin_median": 0.723
+  },
+  "path": {
+   "dims": 46,
+   "nc_loo_orig": 0.328,
+   "nc_hard": 0.259,
+   "shift_over_margin_median": 0.976
+  },
+  "ALL_location": {
+   "dims": 61,
+   "nc_loo_orig": 0.812,
+   "nc_hard": 0.351,
+   "shift_over_margin_median": 1.498
+  },
+  "ALL_handshape": {
+   "dims": 302,
+   "nc_loo_orig": 0.89,
+   "nc_hard": 0.75,
+   "shift_over_margin_median": 0.416
+  },
+  "ALL_movement": {
+   "dims": 97,
+   "nc_loo_orig": 0.42,
+   "nc_hard": 0.312,
+   "shift_over_margin_median": 0.766
+  }
+ }
+}

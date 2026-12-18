@@ -15,6 +15,7 @@ Luồng chính: video BGR → pad 1280×1280 → MediaPipe pose + hand → **383
 | Cài đặt, lệnh, test | [[Setup-and-Development]] |
 | Thư viện và cấu hình | [[Dependencies-and-Config]] |
 | Công cụ đánh giá/thí nghiệm | [[Experiment-Tools]] |
+| Nghiên cứu kiến trúc và đặc trưng (18/12) | [`docs/nghien-cuu-kien-truc-dac-trung-18-12.md`](../docs/nghien-cuu-kien-truc-dac-trung-18-12.md) |
 
 ### Module
 [[Module-features]] · [[Module-data]] · [[Module-model]] · [[Module-app]] · [[Module-mediapipe-builtin]] · [[Module-visualization]] · [[Module-web]]

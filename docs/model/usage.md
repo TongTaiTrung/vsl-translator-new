@@ -245,7 +245,7 @@ Quy tắc:
 - `VSLPredictor` dùng chung được giữa các request.
 - `VSLStreamSession` **không** dùng chung; mỗi client/camera một session.
 - Luôn `close()` session khi client ngắt kết nối.
-- `mirror_data` phải giống lúc thu thập dữ liệu (webcam thường lật gương, video upload thì không).
+- `mirror_data` phải giống lúc thu thập dữ liệu (webcam thường lật gương, video upload thì không). Người ký thuận tay trái thì đảo lại: dữ liệu hiện có do người thuận tay phải ký, lật ảnh làm tay trái được nhận như tay phải. Web suy ra giá trị này từ lựa chọn "Tay thuận".
 
 ## 7. Tham chiếu nhanh
 

@@ -63,7 +63,8 @@ Nếu điện thoại không vào được, kiểm tra tường lửa macOS có 
   chính (debug)" trong Cài đặt để xem khung: liền = khung đã làm mượt, đứt = vùng thực đưa vào model, xanh dương = mặt
   (xanh lá = đã khoá mặt, cam = vùng mặc định).
   Toạ độ crop được đổi về canvas **1280×1280** giống hệt `src/features/frame.py:frame_padding`
-  (scale đều cho cạnh dài = 1280, đặt giữa, nền đen; lật gương trước nếu bật "Lật ảnh trước khi nhận diện")
+  (scale đều cho cạnh dài = 1280, đặt giữa, nền đen; lật gương trước nếu chọn "Tay thuận: Trái" trong Cài đặt,
+  vì dữ liệu train do người thuận tay phải ký và không lật, nên lật ảnh làm tay trái được nhận như tay phải)
   để toạ độ landmark chuẩn hoá cùng tỉ lệ như lúc trích đặc trưng train. Chỉ landmark (pose 33 điểm, 0–2 tay
   21 điểm + world landmark, ~2.7 KB JSON/frame) được gửi lên API, không gửi ảnh; server chỉ chạy `extract` và
   model. Mặc định dùng GPU (WebGL, ~34 ms/frame trên máy dev; CPU/WASM ~57 ms), GPU lỗi thì tự chuyển CPU.

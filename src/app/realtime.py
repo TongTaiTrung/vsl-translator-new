@@ -284,7 +284,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--buffer-frames", type=int, default=60, help="số frame chờ tối đa trong --continuous")
     parser.add_argument("--resolution", type=parse_resolution, default=None,
                         help="RỘNGxCAO cố định (vd. 1920x1080); mặc định: 1280x720 với --continuous, 16:9 lớn nhất với chế độ khác")
-    parser.add_argument("--mirror-data", action="store_true", help="phải giống MIRROR_DATA lúc thu dữ liệu")
+    parser.add_argument("--mirror-data", action="store_true",
+                        help="lật ảnh trước khi nhận diện: giống MIRROR_DATA lúc thu dữ liệu, đảo lại nếu người ký thuận tay trái")
     parser.add_argument("--no-mirror-preview", action="store_true")
     parser.add_argument("--min-consecutive", type=int, default=5, help="số frame liên tiếp để chốt một từ")
     parser.add_argument("--min-confidence", type=float, default=0.65)

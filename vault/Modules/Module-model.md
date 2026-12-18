@@ -26,7 +26,7 @@ d	# `src/model`
 - Kết quả JSON: `label`, `confidence`, `accepted`, `probability_gap`, `rejection_reason` (`ambiguous`/`low_confidence`), `top`. `min_probability_gap` mặc định 0.08.
 - `VSLStreamSession`: `update_frame`, `update_features`, `reset`, `close`. Mỗi client một phiên; không chia sẻ.
 - `StreamConfig` mặc định: cửa sổ 2.0 s, tối thiểu 1.5 s, `min_frames`=8, dự đoán mỗi 3 frame, `stability_frames`=3, `no_hand_timeout`=0.6 s, `target_fps`=15 (bỏ frame đến nhanh hơn; `None` tắt).
-- `mirror_data` phải khớp lúc thu dữ liệu.
+- `mirror_data` phải khớp lúc thu dữ liệu; người ký thuận tay trái thì đảo lại (web: lựa chọn "Tay thuận").
 
 ## Bộ nhớ cá nhân (`memory.py`)
 

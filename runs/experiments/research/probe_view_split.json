@@ -1,0 +1,156 @@
+{
+ "n": 436,
+ "hard_params": {
+  "yaw": 30.0,
+  "pitch": 18.0,
+  "roll": 8.0,
+  "distance": [
+   0.6,
+   1.8
+  ],
+  "hand_size": [
+   0.85,
+   1.15
+  ],
+  "shift": 0.2,
+  "finger_sigma": 12.0
+ },
+ "parts": [
+  "hard",
+  "hard_no_shift",
+  "camera_only",
+  "shift_only"
+ ],
+ "hard": {
+  "oof_top1": 0.878,
+  "groups": {
+   "ALL_location": {
+    "nc": 0.339,
+    "shift_over_margin_median": 1.558
+   },
+   "hand_pos": {
+    "nc": 0.349,
+    "shift_over_margin_median": 1.762
+   },
+   "body_contact": {
+    "nc": 0.218,
+    "shift_over_margin_median": 1.858
+   },
+   "face_vec": {
+    "nc": 0.268,
+    "shift_over_margin_median": 1.629
+   },
+   "ALL_handshape": {
+    "nc": 0.706,
+    "shift_over_margin_median": 0.417
+   },
+   "orientation": {
+    "nc": 0.626,
+    "shift_over_margin_median": 0.618
+   },
+   "ALL_movement": {
+    "nc": 0.319,
+    "shift_over_margin_median": 0.75
+   }
+  }
+ },
+ "hard_no_shift": {
+  "oof_top1": 0.881,
+  "groups": {
+   "ALL_location": {
+    "nc": 0.353,
+    "shift_over_margin_median": 1.5
+   },
+   "hand_pos": {
+    "nc": 0.33,
+    "shift_over_margin_median": 1.793
+   },
+   "body_contact": {
+    "nc": 0.25,
+    "shift_over_margin_median": 1.813
+   },
+   "face_vec": {
+    "nc": 0.3,
+    "shift_over_margin_median": 1.584
+   },
+   "ALL_handshape": {
+    "nc": 0.716,
+    "shift_over_margin_median": 0.418
+   },
+   "orientation": {
+    "nc": 0.619,
+    "shift_over_margin_median": 0.573
+   },
+   "ALL_movement": {
+    "nc": 0.314,
+    "shift_over_margin_median": 0.748
+   }
+  }
+ },
+ "camera_only": {
+  "oof_top1": 0.883,
+  "groups": {
+   "ALL_location": {
+    "nc": 0.362,
+    "shift_over_margin_median": 1.469
+   },
+   "hand_pos": {
+    "nc": 0.353,
+    "shift_over_margin_median": 1.755
+   },
+   "body_contact": {
+    "nc": 0.252,
+    "shift_over_margin_median": 1.803
+   },
+   "face_vec": {
+    "nc": 0.294,
+    "shift_over_margin_median": 1.559
+   },
+   "ALL_handshape": {
+    "nc": 0.734,
+    "shift_over_margin_median": 0.074
+   },
+   "orientation": {
+    "nc": 0.617,
+    "shift_over_margin_median": 0.573
+   },
+   "ALL_movement": {
+    "nc": 0.323,
+    "shift_over_margin_median": 0.748
+   }
+  }
+ },
+ "shift_only": {
+  "oof_top1": 0.993,
+  "groups": {
+   "ALL_location": {
+    "nc": 0.663,
+    "shift_over_margin_median": 0.643
+   },
+   "hand_pos": {
+    "nc": 0.642,
+    "shift_over_margin_median": 0.685
+   },
+   "body_contact": {
+    "nc": 0.436,
+    "shift_over_margin_median": 0.997
+   },
+   "face_vec": {
+    "nc": 0.505,
+    "shift_over_margin_median": 0.652
+   },
+   "ALL_handshape": {
+    "nc": 0.892,
+    "shift_over_margin_median": 0.0
+   },
+   "orientation": {
+    "nc": 0.796,
+    "shift_over_margin_median": 0.218
+   },
+   "ALL_movement": {
+    "nc": 0.422,
+    "shift_over_margin_median": 0.067
+   }
+  }
+ }
+}

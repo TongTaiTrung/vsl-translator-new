@@ -49,7 +49,7 @@ Class names are NFC-normalized Vietnamese. `augment.py` and `reextract.py` call 
 - `VSLPredictor` loads one checkpoint (by default `runs/best/ensemble.pt`, see below) and exposes `predict_raw((frames,383))`, `predict_processed((30,480))` and `predict_frames(bgr_frames, fps=None)`; pass the video fps so MediaPipe gets the same timestamps as `reextract.py`.
 - Results are JSON-compatible and include `accepted`, `probability_gap` and `rejection_reason` (`ambiguous` or `low_confidence`). `min_probability_gap` defaults to 0.08.
 - For live video, use `predictor.open_stream(StreamConfig(...))` to get a `VSLStreamSession`. Each session owns its MediaPipe landmarkers and frame history, so create one per client or camera and close it when done. Never share a session between clients. `StreamConfig.target_fps` (default 15, the collection rate; `None` disables it) skips frames that arrive faster, because gap filling and spike removal count frames.
-- `mirror_data` must match the setting used during collection.
+- `mirror_data` must match the setting used during collection, inverted for a left-handed signer (the data are right-handed and unflipped, so flipping turns a left hand into a right hand). The web app derives it from its "Tay thuận" setting; never add a second handedness flip on top, or the two cancel.
 
 **MediaPipe wrapper.** `src/builtin/mediapipe_builtin/` provides `LandmarkerLoader`, which wraps the bundled pose and hand `.task` models (paths are in `defs.py`) and handles IMAGE/VIDEO running modes. Timestamps passed to `detect` must strictly increase in VIDEO mode.
 

@@ -11,6 +11,6 @@ Không nằm trong luồng chạy chính; dùng để đo những gì CV theo m�
 
 ## `runs/experiments/`
 
-Kết quả đã lưu (không bị `publish_run` xoá): `bench/`, `p1/`, `p2/` (ladder 3 seed, `run_step.sh` giới hạn 40 phút/bước), `p3/` (ladder v4: F1 = v4 + VSLNet, F2 = + SignFormer, F3 = + cosine head; `compare.py BASE STEP` in chênh lệch ghép cặp; `v3_snapshot/` giữ `src/` trước v4 để quay lại), `still_neg/` (so sánh still negative), `train_speed/`.
+Kết quả đã lưu (không bị `publish_run` xoá): `bench/`, `p1/`, `p2/` (ladder 3 seed, `run_step.sh` giới hạn 40 phút/bước), `p3/` (ladder v4: F1 = v4 + VSLNet, F2 = + SignFormer, F3 = + cosine head; `compare.py BASE STEP` in chênh lệch ghép cặp; `v3_snapshot/` giữ `src/` trước v4 để quay lại), `still_neg/` (so sánh still negative), `train_speed/`, `research/` (phép thử chỉ suy luận trên `runs/best`: người thuận tay trái bằng phản chiếu landmark, góc quay mô phỏng và phần tách camera / vị trí ký, ablation và độ nhạy theo nhóm đặc trưng; chạy `python -m runs.experiments.research.probe` hoặc `probe_view_split`).
 
 Giữ output thí nghiệm ở đây để `VSLPredictor` không nhặt nhầm `runs/*/ensemble.pt` mới nhất.

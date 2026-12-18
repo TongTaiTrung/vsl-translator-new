@@ -14,7 +14,7 @@ flowchart TD
     H --> I[realtime_predict.ipynb<br/>hoặc src.app / src.app.server]
 ```
 
-1. **Thu**: `data_collect.ipynb` hoặc CLI `python -m src.data.data_collect -c <lớp>`; `alphabet_data_collector.ipynb` cho chữ cái. `MIRROR_DATA` phải giống lúc chạy thực tế.
+1. **Thu**: `data_collect.ipynb` hoặc CLI `python -m src.data.data_collect -c <lớp>`; `alphabet_data_collector.ipynb` cho chữ cái. `MIRROR_DATA` phải giống lúc chạy thực tế. Dữ liệu hiện có do người thuận tay phải ký, không lật; lúc chạy, người thuận tay trái dùng giá trị ngược lại.
 2. **Trích lại** (`reextract_features.ipynb`, `src/data/reextract.py`): dựng đặc trưng và `landmarks.npz` từ video gốc. Bắt buộc sau khi đổi extractor ([[Feature-Contract]]).
 3. **Tăng cường** (`augment_features.ipynb`): xem [[Module-data]].
 4. **Huấn luyện** (`train.ipynb`): `run_training` train vào thư mục tạm `<timestamp>`, `checkpoints.publish_run` đổi thành `runs/best` ([[Module-model]]). `vsl_model_finetuner.ipynb` tinh chỉnh ensemble đã có với dữ liệu mới và cũng dùng `publish_run`.

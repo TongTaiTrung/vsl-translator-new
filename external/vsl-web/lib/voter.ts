@@ -23,11 +23,15 @@ export class WordVoter {
       this.count = 1;
     }
     if (label === this.blocked || this.count < this.minConsecutive) return null;
+    this.commit(label);
+    return label;
+  }
+
+  commit(label: string): void {
     this.sequence.push(label);
     if (this.sequence.length > this.maxWords) this.sequence.splice(0, this.sequence.length - this.maxWords);
     this.blocked = label;
     this.interrupt();
-    return label;
   }
 
   interrupt(): void {

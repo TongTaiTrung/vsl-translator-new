@@ -1,0 +1,227 @@
+{
+ "a": {
+  "n": 20,
+  "none": 12,
+  "any_ok": 8,
+  "extra": 0,
+  "first_ok_frames": 216,
+  "first_ok": 8
+ },
+ "age": {
+  "n": 15,
+  "none": 14,
+  "any_ok": 1,
+  "extra": 0,
+  "first_ok_frames": 47,
+  "first_ok": 1
+ },
+ "b": {
+  "n": 5,
+  "none": 5,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "c": {
+  "n": 20,
+  "first_wrong": 3,
+  "any_ok": 0,
+  "extra": 3,
+  "none": 17
+ },
+ "cảm ơn": {
+  "n": 15,
+  "first_wrong": 3,
+  "any_ok": 0,
+  "extra": 3,
+  "none": 12
+ },
+ "dấu huyền": {
+  "n": 5,
+  "none": 5,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "dấu hỏi": {
+  "n": 20,
+  "none": 17,
+  "any_ok": 2,
+  "extra": 1,
+  "first_ok_frames": 64,
+  "first_ok": 2,
+  "first_wrong": 1
+ },
+ "dấu nặng": {
+  "first_ok_frames": 232,
+  "n": 15,
+  "first_ok": 6,
+  "any_ok": 6,
+  "extra": 0,
+  "none": 9
+ },
+ "dấu sắc": {
+  "first_ok_frames": 59,
+  "n": 5,
+  "first_ok": 2,
+  "any_ok": 2,
+  "extra": 0,
+  "none": 3
+ },
+ "dấu â,ô,ê": {
+  "n": 5,
+  "none": 5,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "dấu ă": {
+  "n": 20,
+  "none": 19,
+  "any_ok": 1,
+  "extra": 0,
+  "first_ok_frames": 27,
+  "first_ok": 1
+ },
+ "dấu ơ,ư": {
+  "n": 5,
+  "none": 5,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "e": {
+  "n": 5,
+  "none": 5,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "g": {
+  "first_ok_frames": 405,
+  "n": 15,
+  "first_ok": 15,
+  "any_ok": 15,
+  "extra": 0
+ },
+ "gặp": {
+  "n": 20,
+  "none": 20,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "h": {
+  "n": 30,
+  "none": 22,
+  "any_ok": 4,
+  "extra": 4,
+  "first_wrong": 4,
+  "first_ok_frames": 108,
+  "first_ok": 4
+ },
+ "i": {
+  "n": 15,
+  "none": 15,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "k": {
+  "n": 15,
+  "none": 15,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "l": {
+  "n": 5,
+  "none": 1,
+  "any_ok": 4,
+  "extra": 0,
+  "first_ok_frames": 108,
+  "first_ok": 4
+ },
+ "m": {
+  "n": 30,
+  "none": 30,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "n": {
+  "n": 15,
+  "none": 15,
+  "any_ok": 0,
+  "extra": 0
+ },
+ "o": {
+  "n": 5,
+  "none": 3,
+  "any_ok": 2,
+  "extra": 0,
+  "first_ok_frames": 54,
+  "first_ok": 2
+ },
+ "r": {
+  "n": 15,
+  "none": 2,
+  "any_ok": 13,
+  "extra": 0,
+  "first_ok_frames": 351,
+  "first_ok": 13
+ },
+ "t": {
+  "n": 15,
+  "none": 14,
+  "any_ok": 1,
+  "extra": 0,
+  "first_ok_frames": 27,
+  "first_ok": 1
+ },
+ "ten_la": {
+  "first_ok_frames": 94,
+  "n": 15,
+  "first_ok": 2,
+  "any_ok": 2,
+  "extra": 0,
+  "none": 13
+ },
+ "toi": {
+  "first_ok_frames": 135,
+  "n": 5,
+  "first_ok": 5,
+  "any_ok": 5,
+  "extra": 0
+ },
+ "u": {
+  "n": 15,
+  "none": 14,
+  "any_ok": 1,
+  "extra": 0,
+  "first_ok_frames": 27,
+  "first_ok": 1
+ },
+ "v": {
+  "first_ok_frames": 108,
+  "n": 5,
+  "first_ok": 4,
+  "any_ok": 4,
+  "extra": 0,
+  "none": 1
+ },
+ "xin chào": {
+  "first_ok_frames": 405,
+  "n": 15,
+  "first_ok": 15,
+  "any_ok": 15,
+  "extra": 0
+ },
+ "y": {
+  "n": 16,
+  "none": 6,
+  "any_ok": 10,
+  "extra": 0,
+  "first_ok_frames": 270,
+  "first_ok": 10
+ },
+ "địa chỉ": {
+  "first_ok_frames": 214,
+  "n": 15,
+  "first_ok": 7,
+  "any_ok": 7,
+  "extra": 0,
+  "none": 8
+ }
+}

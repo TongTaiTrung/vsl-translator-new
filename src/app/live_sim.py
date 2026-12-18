@@ -109,13 +109,13 @@ def build_live(pose, hands, world, *, entry: int, exit_: int, pre: int, post: in
     return tuple(np.concatenate([part[component_index] for part in parts]).astype(np.float32) for component_index in range(3))
 
 
-def replay(predictor, ensemble, features, preset) -> list[str]:
+def replay(predictor, ensemble, features, preset, *, commit_frames=None) -> list[str]:
     predict_frames, min_frames, stride, min_hand = preset
     buffer: list[np.ndarray] = []
     since = None
     candidate, count, blocked = None, 0, None
     committed = []
-    for feature in features:
+    for frame_index, feature in enumerate(features):
         buffer.append(feature)
         buffer = buffer[-30:]
         since = 0 if since is None else since + 1
@@ -137,6 +137,8 @@ def replay(predictor, ensemble, features, preset) -> list[str]:
         count = count + 1 if label == candidate else 1
         candidate = label
         if label != blocked and count >= MIN_CONSECUTIVE:
+            if commit_frames is not None:
+                commit_frames.append(frame_index)
             committed.append(label)
             blocked, candidate, count = label, None, 0
             buffer, since = [], None
@@ -145,6 +147,9 @@ def replay(predictor, ensemble, features, preset) -> list[str]:
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Mô phỏng luồng web có động tác nâng/hạ tay")
+    parser.add_argument("--stroke-gate", action="store_true", help="giảm điểm nhánh tĩnh theo biên độ nét ký")
+    parser.add_argument("--dynamic-checkpoint", type=Path, help="thử hai model riêng với --static-data")
+    parser.add_argument("--static-data", type=Path, help="train nhánh tĩnh theo fold từ dataset .npz")
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--data", type=Path, default=Path("data/processed"))
     parser.add_argument("--preset", choices=sorted(PRESETS), default="accurate")
@@ -164,6 +169,24 @@ def main(argv=None) -> None:
     predictor = VSLPredictor(args.checkpoint, device="cpu")
     folds_path = predictor.checkpoint_path.parent / "folds.json"
     folds = None if args.no_holdout else json.loads(folds_path.read_text(encoding="utf-8"))["fold_by_group"]
+    if args.stroke_gate and not args.dynamic_checkpoint:
+        parser.error("--stroke-gate requires --dynamic-checkpoint")
+    temporal = predictor
+    if args.dynamic_checkpoint:
+        if not args.static_data:
+            parser.error("--dynamic-checkpoint requires --static-data")
+        temporal = VSLPredictor(args.dynamic_checkpoint, device="cpu")
+        if folds is not None:
+            temporal_folds = json.loads(args.dynamic_checkpoint.with_name("folds.json").read_text())["fold_by_group"]
+            expected = {key: fold for key, fold in folds.items() if key.split("/")[0] in temporal.classes}
+            if expected != temporal_folds:
+                raise ValueError("Temporal folds do not match base checkpoint")
+    experts = {}
+    if args.static_data:
+        from src.model.static_expert import SplitExpert, train_experts
+        experts = train_experts(args.static_data, predictor.classes, folds)
+        if args.dynamic_checkpoint:
+            experts = {fold: SplitExpert(expert, temporal.classes, use_stroke=args.stroke_gate) for fold, expert in experts.items()}
     ensembles = {}
     stats: dict[str, Counter] = defaultdict(Counter)
     wrong: dict[str, Counter] = defaultdict(Counter)
@@ -181,7 +204,7 @@ def main(argv=None) -> None:
                 continue
             fold = -1 if folds is None else int(folds[key])
             if fold not in ensembles:
-                ensembles[fold] = predictor.ensemble if fold < 0 else make_fast_ensemble(predictor, fold)
+                ensembles[fold] = temporal.ensemble if fold < 0 else make_fast_ensemble(temporal, fold)
             clip_landmarks = load_landmarks(lm_path)
             if args.view:
                 rng = np.random.default_rng([args.seed, *map(ord, key)])
@@ -191,8 +214,13 @@ def main(argv=None) -> None:
             live = build_live(*clip_landmarks, entry=args.entry, exit_=args.exit, pre=8, post=12)
             if live is None:
                 continue
-            words = replay(predictor, ensembles[fold], features_from_landmarks(*live), PRESETS[args.preset])
+            predictor.static_expert = experts.get(fold)
+            frames = []
+            words = replay(predictor, ensembles[fold], features_from_landmarks(*live), PRESETS[args.preset],
+                           commit_frames=frames)
             first = words[0] if words else None
+            if first == name:
+                stats[name]["first_ok_frames"] += frames[0] - 8 + 1
             stats[name]["n"] += 1
             stats[name]["first_ok" if first == name else "none" if first is None else "first_wrong"] += 1
             stats[name]["any_ok"] += name in words

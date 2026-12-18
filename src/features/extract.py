@@ -493,7 +493,10 @@ def process_sequence(
     sequence[:, FEATURE_SLICES["presence"]] = np.nan_to_num(presence, nan=0.0)
     _drop_resting_hands(sequence)
 
-    for column_index in range(FEATURE_DIM):
+    missing = np.isnan(sequence)
+    absent = missing.all(axis=0)
+    sequence[:, absent] = 0
+    for column_index in np.flatnonzero(missing.any(axis=0) & ~absent):
         sequence[:, column_index] = _fill_gaps(sequence[:, column_index], max_gap)
 
     if num_frames >= 3:

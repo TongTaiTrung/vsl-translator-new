@@ -1015,12 +1015,14 @@ def load_ensemble(path, device="cpu") -> tuple[VSLEnsemble, dict]:
 
 
 @torch.no_grad()
-def predict_topk(ensemble: VSLEnsemble, sequences: np.ndarray, classes, k=5, reject_threshold=0.0):
+def predict_topk(ensemble: VSLEnsemble, sequences: np.ndarray, classes, k=5, reject_threshold=0.0, *, static_expert=None):
     device = next(ensemble.buffers()).device
-    batch = torch.as_tensor(np.asarray(sequences, dtype=np.float32), device=device)
-    if batch.ndim == 2:
-        batch = batch[None]
-    probabilities = ensemble(batch).cpu().numpy()
+    features = np.asarray(sequences, dtype=np.float32)
+    if features.ndim == 2:
+        features = features[None]
+    probabilities = ensemble(torch.as_tensor(features, device=device)).cpu().numpy()
+    if static_expert is not None:
+        probabilities = static_expert.fuse(features, probabilities)
     results = []
     for row in probabilities:
         top_indices = np.argsort(-row)[:k]
@@ -1089,7 +1091,8 @@ def closest_rivals(probs: np.ndarray, labels: np.ndarray, classes) -> list[dict]
 def run_training(sequences, labels, classes, groups=None, out_dir="runs/vsl", cfg: Config | None = None,
                  folds: int = 5, folds_to_run: int = 0, add_full: bool = True,
                  export_onnx_model: bool = True, device=None,
-                 validation_mask: np.ndarray | None = None, publish: bool = True) -> dict:
+                 validation_mask: np.ndarray | None = None, publish: bool = True,
+                 fixed_folds: dict[str, int] | None = None) -> dict:
     cfg = cfg or Config()
     set_seed(cfg.seed)
     device = device or get_device()
@@ -1159,7 +1162,12 @@ def run_training(sequences, labels, classes, groups=None, out_dir="runs/vsl", cf
         originals = (labels == class_index) & validation_mask
         if len(np.unique(group_ids[originals])) < fold_count:
             raise ValueError(f"Class {classes[class_index]} needs at least {fold_count} independent source groups")
-    original_folds = make_folds(labels[validation_mask], fold_count, group_ids[validation_mask], cfg.seed)
+    if fixed_folds is None:
+        original_folds = make_folds(labels[validation_mask], fold_count, group_ids[validation_mask], cfg.seed)
+    else:
+        original_folds = np.asarray([fixed_folds[group] for group in group_ids[validation_mask]])
+        if original_folds.dtype.kind not in "iu" or set(original_folds) != set(range(fold_count)):
+            raise ValueError("Invalid fixed folds")
     fold_by_group = dict(zip(group_ids[validation_mask], original_folds))
     fold_of = np.asarray([fold_by_group[group] for group in group_ids], dtype=np.int64)
     run_folds = list(range(fold_count))[: (folds_to_run or fold_count)]

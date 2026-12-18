@@ -218,6 +218,62 @@ class StreamTests(unittest.TestCase):
     def send(self, sid, frames, **extra):
         return self.client.post(f"/api/stream/{sid}", json={"frames": frames, **extra})
 
+    def test_continuous_landmarks_keep_all_commits_and_separate_sessions(self):
+        def open_stream():
+            opened = self.client.post("/api/stream", json={"continuous": True}).get_json()
+            self.assertTrue(opened["continuous"])
+            return "/api/stream/" + opened["session_id"]
+
+        a, b = open_stream(), open_stream()
+        hand = fake_landmarks()
+        result = dict(accepted=True, label="a", confidence=.99, probability_gap=.97)
+        with mock.patch.object(self.predictor, "predict_windows",
+                               side_effect=lambda windows, **kwargs: [result] * len(windows)):
+            self.client.post(a, json={"landmarks": [hand] * 4, "fps": 30})
+            reply = self.client.post(b, json={"landmarks": [hand] * 4, "fps": 30}).get_json()
+            self.assertEqual(reply["buffered"], 4)
+            reply = self.client.post(a, json={"landmarks": [hand] * 12,
+                "timestamps": [133, 167, 1000, 1033, 1066, 1100, 1133, 1166, 1200, 1233, 1266, 1300]}).get_json()
+            commits = [c for step in reply["steps"] for c in step["commits"]]
+            self.assertEqual([(c["label"], c["frames"], c["back"]) for c in commits], [("a", 6, 1), ("a", 8, 0)])
+            self.assertTrue(reply["steps"][2]["released"])
+            self.assertEqual(reply["preview"]["label"], "a")
+            reply = self.client.post(b, json={"landmarks": [hand] * 4, "reset": True}).get_json()
+            self.assertEqual(reply["buffered"], 4)
+            self.assertEqual(self.client.post(b + "/flush").get_json()["steps"][0]["commits"], [])
+
+    def test_continuous_flush_release_and_legacy_session(self):
+        self.assertEqual(self.client.post("/api/stream", json={"continuous": 1}).status_code, 400)
+        self.assertEqual(self.client.post(f"/api/stream/{self.open()}/flush").status_code, 400)
+        sid = self.client.post("/api/stream", json={"continuous": True}).get_json()["session_id"]
+        path = f"/api/stream/{sid}/flush"
+        result = dict(accepted=True, label="x", confidence=.99, probability_gap=.98)
+        with mock.patch.object(self.predictor, "predict_windows", return_value=[result]):
+            self.send(sid, [self.hand] * 7, fps=30)
+            commits = self.client.post(path).get_json()["steps"][0]["commits"]
+            self.assertEqual([c["label"] for c in commits], ["x"])
+            self.assertEqual(self.client.post(path).get_json()["steps"][0]["commits"], [])
+            self.send(sid, [self.hand] * 6, fps=30)
+            step = self.send(sid, [self.empty], timestamps=[1200]).get_json()["steps"][0]
+            self.assertTrue(step["released"])
+            self.assertFalse(step["present"])
+            self.assertEqual(step["commits"][0]["label"], "x")
+
+    def test_continuous_short_pause_commits_before_release_by_capture_time(self):
+        sid = self.client.post("/api/stream", json={"continuous": True}).get_json()["session_id"]
+        result = dict(accepted=True, label="a", confidence=.94, probability_gap=.90)
+        with mock.patch.object(self.predictor, "predict_windows",
+                               side_effect=lambda windows, **kwargs: [result.copy()] * len(windows)):
+            self.send(sid, [self.hand] * 40, fps=30)
+            result["label"] = "b"
+            times = [1400, 1433, 1466, 1500, 1533, 1566, 1640, 1666, 1750, 2166]
+            reply = self.send(sid, [self.hand] * 6 + [self.empty] * 4, timestamps=times).get_json()
+            steps = reply["steps"]
+            self.assertEqual([(s["timestamp"], c["label"], c["frames"]) for s in steps for c in s["commits"]],
+                             [(1666, "b", 6)])
+            self.assertFalse(steps[7]["released"])
+            self.assertTrue(steps[-1]["released"])
+
     def test_window_fills_then_predicts_only_new_frames(self):
         sid = self.open()
         body = self.send(sid, [self.empty] * 25).get_json()

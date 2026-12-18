@@ -222,11 +222,18 @@ class OpenVocabulary:
         return {"labels": {name: len(self.user.examples[name]) for name in self.labels}}
 
     def apply(self, sequence: np.ndarray, result: dict, top_k: int = 3) -> dict:
+        return self.apply_batch(sequence[None], [result], top_k)[0]
+
+    def apply_batch(self, sequences: np.ndarray, results: list[dict], top_k: int = 3) -> list[dict]:
         if not self.user.examples:
-            return result
-        embedding = self.encoder.encode(sequence)
-        base_best = float(self.base.similarities(embedding).max())
-        user_row = self.user.similarities(embedding)[0]
+            return results
+        embeddings = self.encoder.encode(sequences)
+        base = self.base.similarities(embeddings).max(axis=1)
+        user = self.user.similarities(embeddings)
+        return [self._select(result, float(best), row, top_k)
+                for result, best, row in zip(results, base, user, strict=True)]
+
+    def _select(self, result, base_best, user_row, top_k):
         order = np.argsort(-user_row)
         label, similarity = self.labels[order[0]], float(user_row[order[0]])
         runner_up = max(base_best, float(user_row[order[1]]) if len(order) > 1 else -1.0)

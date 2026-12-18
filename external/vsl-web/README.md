@@ -26,6 +26,14 @@ Trình duyệt gọi API qua `/vsl-api/...` cùng origin với trang; Next chuy�
 `VSL_API_ORIGIN` (mặc định `http://127.0.0.1:8000`, xem `.env.example`), nên Flask chỉ cần nghe ở 127.0.0.1.
 Muốn trình duyệt gọi thẳng API thì đặt `NEXT_PUBLIC_VSL_API_URL` hoặc đổi trong phần Cài đặt.
 
+### Nhận diện liên tục
+
+Trong **Cài đặt → Nhận diện**, bật **Nhận diện liên tục**. Ký liền các từ khác nhau. Hạ tay ít nhất 0,6 giây để lặp cùng một từ. Dùng **Kết thúc câu** hoặc **Dừng phiên dịch** để xử lý hết phần còn chờ và chốt từ cuối. Đổi chế độ sẽ bỏ các frame chưa chốt, nên kết thúc câu trước khi đổi.
+
+Chế độ này nhắm tới 30 fps. Số fps thực phụ thuộc camera và MediaPipe trên thiết bị. Mỗi phiên có bộ giải mã riêng, dùng các cửa sổ 6–38 frame có tay và quy hoạch động thay cho bộ đếm phiếu. Trình duyệt giữ tối đa 60 frame landmark chờ gửi. Nếu đầy, frame chờ cũ nhất bị bỏ. **Chờ** hiển thị khi có hơn hai frame trong hàng đợi, **Bỏ** đếm các frame bị loại hoặc gửi lỗi. Độ trễ trên màn hình tính từ frame cuối của lần gửi đến khi nhận phản hồi.
+
+`POST /api/stream` với `{"continuous":true}` mở phiên. Gửi landmark và timestamp thu hình (ms) theo thứ tự đến `POST /api/stream/<sid>`. Mỗi phần tử trong `steps` ứng với một frame và có thể chứa nhiều từ trong `commits`. Với mỗi từ, `frames` là số frame có tay được chọn, `back` là số frame có tay sau đoạn đó tính đến bước hiện tại. `preview` là dự đoán tạm. `POST /api/stream/<sid>/flush` chốt phần còn lại. Phiên thường vẫn dùng tốc độ và số phiếu trong cài đặt.
+
 ### Mở trên điện thoại / máy khác cùng mạng LAN
 
 Trình duyệt chỉ cho dùng camera trên trang HTTPS (trừ `localhost`), nên chạy dev server bằng HTTPS thay cho
@@ -71,7 +79,7 @@ Nếu điện thoại không vào được, kiểm tra tường lửa macOS có 
   phiếu, câu đã ghép; chưa ký thì hiện câu vừa xong) ở góc dưới trái, nút đổi camera trước/sau, xoá từ cuối, kết
   thúc câu, dừng dọc mép phải. Bấm dừng để về trang thường (cài đặt, hội thoại). Camera trước hiện lật gương, camera
   sau hiện đúng chiều; landmark gửi lên không đổi theo camera vì cả hai đều cho ảnh không lật như webcam lúc thu.
-- **Máy chậm (điện thoại)**: MediaPipe trên điện thoại thường không kịp 15 fps. Mọi thứ tính theo thời gian chứ
+- **Máy chậm (điện thoại), chế độ thường**: MediaPipe trên điện thoại thường không kịp 15 fps. Mọi thứ tính theo thời gian chứ
   không theo số frame: server giữ cửa sổ 2 giây theo timestamp của client và trả `hand_frames`/`buffered` theo
   đơn vị nhịp 15 fps; nhịp dự đoán, thời lượng ghi mẫu cá nhân và cửa sổ của từ đã chốt cũng tính bằng ms. Vòng
   thu dùng `setTimeout` sau mỗi frame (không dồn tick như `setInterval`) để vẫn nhường event loop cho mạng và
@@ -79,7 +87,7 @@ Nếu điện thoại không vào được, kiểm tra tường lửa macOS có 
   nhận ảnh crop ≤ 512 px nên 4K chỉ làm chậm. HUD hiện fps thu thật (màu cam khi < 12 fps). Phát lại 321 clip
   gốc ở 7.5 fps: cửa sổ theo số frame cũ đúng 89%, ở 5 fps không bao giờ dự đoán; cửa sổ theo thời gian giữ
   nguyên như 15 fps.
-- Thu 15 fps, cửa sổ dự đoán 30 frame (2 giây). App mở một phiên `POST /api/stream` (phản hồi phải có
+- Chế độ thường thu 15 fps, cửa sổ dự đoán 30 frame (2 giây). App mở một phiên `POST /api/stream` (phản hồi phải có
   `landmarks: true`) rồi gửi **từng frame ngay khi detect xong** tới `POST /api/stream/<id>` dạng JSON
   `{ landmarks, timestamps, predict, ... }`. Chỉ mỗi `strideFrames` frame mới gửi `predict: true`; các request
   còn lại chỉ thêm frame vào cửa sổ (`predicted: false`). Server giữ cửa sổ 30 frame; phiên nhận landmark không

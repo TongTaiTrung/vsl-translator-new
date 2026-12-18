@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<!-- Animated presentation for STEMPETITION 2026–2027. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ngôn ngữ Ký hiệu Việt Nam × Học máy · STEMPETITION</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+<div class="topbar">
+  <div class="brand"><i></i>STEMPETITION</div>
+  <div class="nav" id="nav">
+    <div class="pill-bg"></div>
+    <span data-sec="intro">Tổng quan</span>
+    <span data-sec="problem">Vấn đề</span>
+    <span data-sec="method">Phương pháp</span>
+    <span data-sec="system">Hệ thống</span>
+    <span data-sec="result">Kết quả</span>
+    <span data-sec="end">Kết luận</span>
+  </div>
+  <div class="top-right">
+    <span class="tag dark">2026–27</span>
+    <img class="school-logo" src="assets/fpt-schools-dark.png" width="168" height="84" alt="FPT Education – FPT Schools">
+  </div>
+</div>
+
+<section class="slide" data-id="cover" data-sec="intro">
+  <div class="cover-copy">
+    <div class="eyebrow" data-a="rise">Báo cáo tóm tắt</div>
+    <h1 class="cover-title" data-a="title">Ngôn ngữ<br><mark>Ký hiệu</mark><br>Việt Nam</h1>
+    <div class="cover-summary">
+      <p data-a="rise">Phát triển hệ thống hỗ trợ giáo dục nền tảng Ngôn ngữ Ký hiệu Việt&nbsp;Nam ứng dụng mô hình học máy</p>
+      <div class="directions" data-a="rise"><i class="chevrons" aria-hidden="true"></i>Nhận diện ký hiệu ⇄ đánh vần câu</div>
+      <dl class="cover-credits" data-a="rise">
+        <dt>Nhóm</dt><dd>Sáng tạo</dd>
+        <dt>Mentor</dt><dd>Lê Hữu Kỳ Quan</dd>
+        <dt>Tác giả</dt>
+        <dd>Trần Tiến Trung<br>Phạm Bình Minh<br>Trần Thanh Phúc</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="cover-facts" data-a="rise">
+    <div><div class="eyebrow">Mục tiêu</div><strong>Từ ký hiệu đến đọc, viết tiếng Việt</strong><p>Theo Thông tư 17/2020/TT-BGDĐT</p></div>
+    <div><strong><span data-count="33">0</span> lớp</strong><p><span data-count="451">0</span> video gốc tự quay</p></div>
+    <div><strong><span data-count="99.6" data-dec="1">0</span>%</strong><p>Kiểm định chéo 5 phần<br>Điều kiện quay ổn định</p></div>
+    <div><div class="eyebrow">STEMPETITION</div><strong>Học sinh trung học</strong><p>Năm học 2026 – 2027</p></div>
+  </div>
+</section>
+
+<section class="slide" data-id="toc" data-sec="intro">
+  <div class="agenda">
+    <h2 class="h-lg" data-a="title">Nội dung<br><mark>trình bày</mark></h2>
+    <p class="body" data-a="rise">Từ nhu cầu thực tế đến nguyên mẫu hai chiều chạy cục bộ trên laptop, dùng webcam và thư viện mã nguồn mở.</p>
+    <div class="agenda-hand" data-a="tile">
+      <canvas class="art" data-art="hand" data-label="#agenda-letter" data-grid="0" data-scale=".74"></canvas>
+      <span class="label-float">Chữ <b id="agenda-letter">a</b></span>
+    </div>
+  </div>
+  <div class="agenda-list">
+    <div class="toc-card" data-a="rise"><div class="t">01</div><div class="topic">VẤN ĐỀ</div><div class="n">Đặt vấn đề</div><div class="d">Tính cấp thiết, khoảng trống, câu hỏi nghiên cứu</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">02</div><div class="topic">PHƯƠNG PHÁP</div><div class="n">Chu trình &amp; dữ liệu</div><div class="d">5 bước học tập, 451 video tự quay</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">03</div><div class="topic">HỆ THỐNG</div><div class="n">Thiết kế hệ thống</div><div class="d">383 đặc trưng, tổ hợp 6 mô hình</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">04</div><div class="topic">HUẤN LUYỆN</div><div class="n">Học &amp; chống rò rỉ</div><div class="d">Tăng cường khung xương, chia theo mẫu gốc</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">05</div><div class="topic">KẾT QUẢ</div><div class="n">Kết quả kỹ thuật</div><div class="d">99,6% kiểm định chéo và giới hạn của nó</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">06</div><div class="topic">HIỆN TRƯỜNG</div><div class="n">Thực nghiệm</div><div class="d">3 đợt làm việc tại Trung tâm, 10 tiêu chí</div></div>
+    <div class="toc-card" data-a="rise"><div class="t">07</div><div class="topic">KẾT LUẬN</div><div class="n">Hướng phát triển</div><div class="d">Nhiều người ký, thực nghiệm lại, ONNX</div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="need" data-sec="problem">
+  <div class="need-copy">
+    <div class="eyebrow" data-a="rise">1.1 · Tính cấp thiết</div>
+    <h2 class="h-lg" data-a="title">Nhu cầu<br>hỗ trợ<br><mark>là rõ rệt</mark></h2>
+    <p class="body" data-a="rise">Rào cản đầu tiên là người học chưa nắm hệ thống ký hiệu chuẩn tương ứng với chữ cái, thanh dấu và quy tắc ghép vần tiếng Việt.</p>
+    <div class="need-standard" data-a="rise">
+      <div class="eyebrow">TT 17/2020/TT-BGDĐT</div>
+      <div class="h-xs">Chuẩn quốc gia về ngôn ngữ ký hiệu xác định 5 thành tố của ký hiệu.</div>
+    </div>
+  </div>
+  <div class="need-stats">
+    <div class="card kpi" data-a="card"><div class="pad">
+      <div class="eyebrow">Trường GDCB TP. Cần Thơ</div>
+      <div class="num"><span data-count="69">0</span></div>
+      <div class="body-sm">trẻ khiếm thính trong năm học 2026–2027&nbsp;[6]</div></div></div>
+    <div class="card mint kpi" data-a="card"><div class="pad">
+      <div class="eyebrow">Trung tâm HTPTGDHN Hậu Giang</div>
+      <div class="num"><span data-count="23">0</span><span class="unit">/31</span></div>
+      <div class="body-sm">học viên cần hỗ trợ về khiếm thính và giao tiếp hòa nhập</div></div></div>
+    <div class="card forest kpi" data-a="card"><div class="pad">
+      <div class="eyebrow">Điều tra người khuyết tật 2023</div>
+      <div class="num"><span data-count="2.21" data-dec="2">0</span><span class="unit">%</span></div>
+      <div class="body-sm">người từ 16 tuổi khuyết tật nghe; ĐBSCL 2,20% [3]</div></div></div>
+    <div class="card kpi" data-a="card"><div class="pad">
+      <div class="eyebrow">Việt Nam</div>
+      <div class="num">~<span data-count="116000">0</span></div>
+      <div class="body-sm">trẻ điếc và nghe kém tại Việt Nam (Ngân hàng Thế giới, 2022)</div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="gap" data-sec="problem">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:1620px" data-a="title">Không dịch hội thoại.<br><mark>Xây cây cầu biết chữ.</mark></h2>
+  <svg class="abs" style="left:64px;top:350px" width="1792" height="340" viewBox="0 0 1792 340">
+    <path d="M0 270H1792" stroke="#ebedf1" stroke-width="6" data-a="draw" data-at=".5"/>
+    <path id="arch" d="M220 270Q896 -70 1572 270" fill="none" stroke="#d7ff00" stroke-width="10" stroke-linecap="round" data-a="draw" data-at=".7"/>
+    <g id="cables" stroke="#d7ff00" stroke-width="3" opacity=".6"></g>
+    <rect x="160" y="270" width="120" height="70" fill="#7a7f88" data-a="grow-y" data-at=".6"/>
+    <rect x="1512" y="270" width="120" height="70" fill="#7a7f88" data-a="grow-y" data-at=".6"/>
+    <g id="travelers" font-family="BVP" font-size="30" font-weight="600"></g>
+  </svg>
+  <span class="chip forest abs" style="left:370px;top:640px" data-a="pop" data-at="1">Ký hiệu nền tảng</span>
+  <span class="chip mint abs" style="left:1290px;top:640px" data-a="pop" data-at="1.1">Đọc · viết tiếng Việt</span>
+  <div class="card" style="left:64px;top:720px;width:870px;height:290px" data-a="card"><div class="pad">
+    <div class="eyebrow">Your Voice [4] · ChatSign [5] · 2026</div>
+    <div class="h-sm" style="margin-top:14px">Phiên dịch hội thoại hai chiều tức thời</div>
+    <div class="body-sm" style="margin-top:14px">Khám bệnh, thủ tục hành chính, du lịch. Cần kho ngữ liệu câu lớn, xử lý ngữ cảnh phức tạp và mặc định người dùng đã có vốn ngôn ngữ hoàn chỉnh.</div></div></div>
+  <div class="card mint" style="left:954px;top:720px;width:902px;height:290px" data-a="card"><div class="pad">
+    <div class="eyebrow">Đề tài này</div>
+    <div class="h-sm" style="margin-top:14px">Giáo dục nền tảng theo Thông tư 17</div>
+    <div class="body-sm" style="margin-top:14px">Chữ cái ngón tay, thanh dấu, dấu phụ, từ cơ bản. Khi đã biết chữ, người học dùng tin nhắn, bàn phím và văn bản để giao tiếp. Không thay thế giáo viên hay người phiên dịch.</div></div></div>
+</section>
+
+<section class="slide" data-id="tt17" data-sec="problem">
+  <span class="chip mint abs" style="left:64px;top:140px" data-a="pop"><span class="dot" style="background:#111"></span>Thông tư 17/2020</span>
+  <p class="body-sm abs" style="left:380px;top:134px;width:560px" data-a="rise">Chuẩn quốc gia xác định năm thành tố của một ký hiệu. Hệ thống đo trực tiếp bốn thành tố từ khung xương MediaPipe; con số là số chiều đặc trưng tương ứng.</p>
+  <h2 class="h-lg abs" style="left:1080px;top:120px;width:780px" data-a="title">Năm thành tố<br>của ký hiệu</h2>
+  <div class="card ink" style="left:64px;top:400px;width:1792px;height:610px" data-a="card">
+    <div class="card mint" style="left:20px;top:20px;width:336px;height:570px" data-a="rise"><div class="pad">
+      <div class="eyebrow">01</div>
+      <svg width="200" height="200" viewBox="0 0 200 200" style="display:block;margin:10px auto 0"><circle cx="100" cy="100" r="20" fill="#111"/><circle class="pulse" cx="100" cy="100" r="40" fill="none" stroke="#111" stroke-width="3"/><circle class="pulse" cx="100" cy="100" r="40" fill="none" stroke="#111" stroke-width="3"/></svg>
+      <div class="h-sm">Vị trí</div>
+      <div class="num" style="font-size:56px;margin-top:6px"><span data-count="61">0</span></div>
+      <div class="body-sm">vị trí tay theo hệ trục thân người, tiếp xúc với mặt, ngực, vai; vector tới mũi</div></div></div>
+    <div class="card forest" style="left:372px;top:20px;width:336px;height:570px" data-a="rise">
+      <div class="pad">
+      <div class="eyebrow">02</div>
+      <div class="component-art"><canvas class="art" data-art="hand" data-grid="0" data-poses="b,a,c,o,y" data-period="1.8" data-scale=".9"></canvas></div>
+      <div class="h-sm">Hình dạng bàn tay</div>
+      <div class="num" style="font-size:56px;margin-top:6px"><span data-count="302">0</span></div>
+      <div class="body-sm">góc giữa các ngón, tọa độ cục bộ, độ gập, độ khép ngón cái – trỏ</div></div></div>
+    <div class="card" style="left:724px;top:20px;width:336px;height:570px;background:var(--card);color:#fff" data-a="rise">
+      <div class="pad">
+      <div class="eyebrow">03</div>
+      <div class="component-art"><canvas class="art" data-art="seq" data-name="dấu sắc" data-scale=".95"></canvas></div>
+      <div class="h-sm">Chuyển động</div>
+      <div class="num" style="font-size:56px;margin-top:6px"><span data-count="51">0</span></div>
+      <div class="body-sm">39 vận tốc + 12 “nét vung” cho cử động ngắn như dấu sắc</div></div></div>
+    <div class="card mint" style="left:1076px;top:20px;width:336px;height:570px" data-a="rise"><div class="pad">
+      <div class="eyebrow">04</div>
+      <svg width="200" height="200" viewBox="0 0 200 200" style="display:block;margin:10px auto 0"><circle cx="100" cy="100" r="78" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="4 10"/><g class="compass"><path d="M100 30 L116 100 L100 92 L84 100Z" fill="#111"/><path d="M100 170 L116 100 L100 108 L84 100Z" fill="#111" opacity=".4"/></g></svg>
+      <div class="h-sm">Chiều hướng</div>
+      <div class="num" style="font-size:56px;margin-top:6px"><span data-count="18">0</span></div>
+      <div class="body-sm">pháp tuyến lòng bàn tay và hướng ngón</div></div></div>
+    <div class="card line" style="left:1428px;top:20px;width:344px;height:570px;border-color:#444;color:#fff" data-a="rise"><div class="pad">
+      <div class="eyebrow" style="color:var(--muted)">05</div>
+      <svg width="200" height="200" viewBox="0 0 200 200" style="display:block;margin:10px auto 0"><circle cx="100" cy="100" r="62" fill="none" stroke="#969ca7" stroke-width="3" stroke-dasharray="6 8"/><circle cx="78" cy="88" r="6" fill="#969ca7"/><circle cx="122" cy="88" r="6" fill="#969ca7"/><path d="M76 126 Q100 142 124 126" stroke="#969ca7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div class="h-sm" style="color:#bbb">Diễn tả không bằng tay</div>
+      <div class="num" style="font-size:56px;margin-top:6px;color:var(--muted)">—</div>
+      <div class="body-sm" style="color:var(--muted)">nét mặt, khẩu hình: chưa được mô hình hóa</div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="questions" data-sec="problem">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:660px" data-a="title">Câu hỏi<br>nghiên cứu</h2>
+  <div class="tile" style="left:64px;top:380px;width:640px;height:270px" data-a="tile"><canvas class="art" data-art="sphere" data-theme="dark" data-n="700"></canvas></div>
+  <div class="card" style="left:760px;top:120px;width:1096px;height:160px" data-a="card"><div class="pad" style="display:flex;gap:34px;align-items:center;height:100%"><div class="num" style="font-size:72px;color:var(--mint)">01</div><div class="h-xs" style="font-weight:400">Hệ thống tự học dựa trên AI hỗ trợ người học nhận biết, quan sát và luyện đúng ký hiệu nền tảng theo TT 17 như thế nào?</div></div></div>
+  <div class="card mint" style="left:760px;top:300px;width:1096px;height:160px" data-a="card"><div class="pad" style="display:flex;gap:34px;align-items:center;height:100%"><div class="num" style="font-size:72px">02</div><div class="h-xs" style="font-weight:400">Bộ dữ liệu tự quay cần thiết kế, trích xuất đặc trưng và chia tập ra sao để phản ánh các thành tố và tránh rò rỉ dữ liệu?</div></div></div>
+  <div class="card forest" style="left:760px;top:480px;width:1096px;height:160px" data-a="card"><div class="pad" style="display:flex;gap:34px;align-items:center;height:100%"><div class="num" style="font-size:72px;color:var(--mint)">03</div><div class="h-xs" style="font-weight:400">Nguyên mẫu vận hành ra sao trên máy tính phổ thông và được lãnh đạo, giáo viên, học sinh Trung tâm đánh giá thế nào?</div></div></div>
+  <div class="eyebrow abs" style="left:64px;top:690px" data-a="rise">1.4 · Phạm vi nghiên cứu</div>
+  <div class="card mint" style="left:64px;top:730px;width:433px;height:280px" data-a="card"><div class="pad"><div class="h-xs">Nội dung</div><div class="body-sm" style="margin-top:12px">Chữ cái ngón tay, thanh dấu, dấu phụ và một số từ giao tiếp nền tảng theo TT 17.</div></div></div>
+  <div class="card" style="left:517px;top:730px;width:433px;height:280px" data-a="card"><div class="pad"><div class="h-xs">Chức năng</div><div class="body-sm" style="margin-top:12px">Nhận diện bộ nhãn đóng có cơ chế từ chối; chuyển câu tiếng Việt thành chuỗi hình ký hiệu.</div></div></div>
+  <div class="card forest" style="left:970px;top:730px;width:433px;height:280px" data-a="card"><div class="pad"><div class="h-xs">Giới hạn</div><div class="body-sm" style="margin-top:12px">Không thay thế giáo viên chuyên biệt, người phiên dịch. Thành tố thứ năm chưa được mô hình hóa.</div></div></div>
+  <div class="card ink" style="left:1423px;top:730px;width:433px;height:280px" data-a="card"><div class="pad"><div class="h-xs">Đạo đức · bảo mật</div><div class="body-sm" style="margin-top:12px">Dữ liệu huấn luyện tự quay, tách khỏi thực nghiệm; học sinh được che mặt, dùng mã ẩn danh.</div></div></div>
+</section>
+
+<section class="slide" data-id="loop" data-sec="method">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:820px" data-a="title">Chu trình<br>học tập <mark>5 bước</mark></h2>
+  <p class="body abs" style="left:64px;top:360px;width:640px" data-a="rise">Người học tự luyện trước webcam. Hệ thống đưa phản hồi tham khảo và liên hệ ngay với chữ viết tiếng Việt.</p>
+  <div class="abs" style="left:64px;top:520px;width:640px;display:flex;flex-wrap:wrap;gap:12px" data-a="rise">
+    <span class="chip mint">Chữ cái ngón tay</span><span class="chip forest">Thanh dấu · dấu phụ</span><span class="chip">Từ giao tiếp</span>
+  </div>
+  <div class="card" style="left:64px;top:640px;width:640px;height:370px" data-a="card"><div class="pad">
+    <div class="eyebrow">Cây cầu biết chữ</div>
+    <div class="h-sm" style="margin-top:14px">Ký hiệu → chữ cái → ghép vần → đọc, viết</div>
+    <div class="body-sm" style="margin-top:14px">Khi đã biết chữ, người học có thể dùng tin nhắn, bàn phím và văn bản phổ thông để giao tiếp: đó là điểm kết thúc của nhiệm vụ mà đề tài đặt ra.</div></div></div>
+  <svg class="abs" style="left:900px;top:190px" width="800" height="800" viewBox="0 0 800 800">
+    <circle cx="400" cy="400" r="330" fill="none" stroke="#383c42" stroke-width="4"/>
+    <path id="loopPath" d="M400 70 A330 330 0 1 1 399.9 70" fill="none" stroke="#d7ff00" stroke-width="6" stroke-linecap="round" data-a="draw" data-at=".4" data-dur="1.6"/>
+    <circle id="loopDot" r="14" fill="#d7ff00" stroke="#111" stroke-width="4"/>
+  </svg>
+  <div class="tile dk" style="left:1150px;top:440px;width:300px;height:300px;border-radius:50%" data-a="tile"><canvas class="art" data-art="hand" data-grid="0" data-scale=".66" data-period="1.6"></canvas></div>
+  <div id="loopNodes"></div>
+</section>
+
+<section class="slide" data-id="data" data-sec="method">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:1060px" data-a="title">451 video gốc<br><mark>33 lớp ký hiệu</mark></h2>
+  <div class="abs" style="left:64px;top:360px;width:1060px">
+    <div class="eyebrow" data-a="rise">Chữ cái ngón tay · 18 lớp</div>
+    <div class="chips" id="chips-letters" style="margin-top:14px"></div>
+    <div class="eyebrow" style="margin-top:34px" data-a="rise">Thanh dấu và dấu phụ · 7 lớp</div>
+    <div class="chips" id="chips-marks" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+    <div class="eyebrow" style="margin-top:34px" data-a="rise">Từ giao tiếp · 8 lớp</div>
+    <div class="chips" id="chips-words" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+    <p class="body-sm" style="margin-top:34px;width:960px" data-a="rise">Quay bằng webcam, 5–30 video mỗi lớp, động tác đối chiếu với bài giảng từ nguồn uy tín. Mỗi video lưu kèm đặc trưng và tọa độ khung xương gốc, nên có thể trích xuất lại mà không cần quay lại.</p>
+  </div>
+  <div class="card ink" style="left:1180px;top:120px;width:676px;height:540px" data-a="card"><div class="pad">
+    <div class="eyebrow">Tập huấn luyện</div>
+    <div class="num" style="font-size:150px;margin-top:18px"><span data-count="1485">0</span></div>
+    <div class="body-sm" style="margin-top:6px">mẫu huấn luyện</div>
+    <div style="margin-top:40px;height:64px;background:var(--line);position:relative;overflow:hidden">
+      <div class="abs" style="left:0;top:0;bottom:0;width:30.4%;background:var(--silver);border-right:3px solid #111" data-a="grow-x" data-at="1"></div>
+      <div class="abs" style="left:30.4%;top:0;bottom:0;width:69.6%;background:var(--mint)" data-a="grow-x" data-at="1.5"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:20px">
+      <span><b>451</b> <span >video gốc</span></span>
+      <span><b style="color:var(--mint)">+1.034</b> <span >bản tăng cường</span></span></div>
+  </div></div>
+  <div class="card line" style="left:1180px;top:690px;width:676px;height:320px" data-a="card"><div class="pad">
+    <span class="chip sm" style="background:var(--warn);color:var(--ink)">Giới hạn của dữ liệu</span>
+    <div class="h-xs" style="margin-top:18px">Một người ký, phần lớn trong cùng một buổi quay.</div>
+    <div class="body-sm" style="margin-top:12px">Cùng một ký hiệu quay ở hai bối cảnh có thể cách xa nhau trong không gian đặc trưng hơn cả hai ký hiệu khác nhau quay cùng bối cảnh.</div></div></div>
+</section>
+
+<section class="slide" data-id="pipeline" data-sec="system">
+  <h2 class="h-md abs" style="left:64px;top:130px;width:1400px" data-a="title">Quy trình nhận diện · chiều thuận</h2>
+  <p class="body abs" style="left:64px;top:230px;width:1100px" data-a="rise">Webcam → máy chủ Python (Flask) → nhận diện → hiển thị chữ và phát âm tiếng Việt. Chạy cục bộ trên CPU, không cần GPU.</p>
+  <div class="tile dk" style="left:1500px;top:110px;width:356px;height:270px" data-a="tile"><canvas class="art" data-art="seq" data-name="xin chào" data-scale=".8"></canvas><span class="label-float" style="left:14px;top:14px;font-size:15px"><span style="color:#e33">●</span> xin chào · landmarks thật</span></div>
+  <div class="card ink" style="left:64px;top:420px;width:1792px;height:590px" data-a="card">
+    <svg class="abs" style="left:0;top:0" width="1792" height="200" viewBox="0 0 1792 200">
+      <path d="M155 110H1637" stroke="#41444a" stroke-width="4"/>
+      <path d="M155 110H1637" stroke="#d7ff00" stroke-width="4" data-a="draw" data-at=".6" data-dur="2"/>
+      <g id="pipeNodes"></g>
+    </svg>
+    <div class="abs" style="left:40px;top:44px;font-size:17px;letter-spacing:.1em;color:#bdc0c6">MỖI KHUNG HÌNH</div>
+    <div class="abs" style="right:40px;top:44px;font-size:17px;letter-spacing:.1em;color:#bdc0c6">MỖI ĐOẠN KÝ HIỆU</div>
+    <div class="station" style="left:24px;top:200px" data-a="rise" data-at=".8"><div class="i">01</div><div class="v">1280²</div><div class="k">Chuẩn hóa khung hình</div><div class="s">Co giãn và đệm về khung vuông 1280×1280 điểm ảnh</div></div>
+    <div class="station" style="left:320px;top:200px" data-a="rise"><div class="i">02</div><div class="v">33 + 2×21</div><div class="k">MediaPipe</div><div class="s">Pose: 33 điểm cơ thể; Hand: 21 điểm mỗi tay, kèm tọa độ 3D thực</div></div>
+    <div class="station" style="left:616px;top:200px" data-a="rise"><div class="i">03</div><div class="v"><span data-count="383">0</span></div><div class="k">Đặc trưng / khung</div><div class="s">Hệ trục thân người: gốc giữa hai vai, đơn vị là độ rộng vai</div></div>
+    <div class="station" style="left:912px;top:200px" data-a="rise"><div class="i">04</div><div class="v">30 × 434</div><div class="k">Chuẩn hóa chuỗi</div><div class="s">Lấy mẫu lại 30 khung; bỏ tay buông; +39 vận tốc, +12 nét vung</div></div>
+    <div class="station" style="left:1208px;top:200px" data-a="rise"><div class="i">05</div><div class="v">× 6</div><div class="k">Tổ hợp mô hình</div><div class="s">5 mô hình kiểm định chéo + 1 trên toàn bộ dữ liệu → xác suất 33 lớp</div></div>
+    <div class="station hl" style="left:1504px;top:200px" data-a="rise"><div class="i">06</div><div class="v">≥ 0,65</div><div class="k">Từ chối</div><div class="s">Chấp nhận khi p cao nhất ≥ 0,65 và cách hạng 2 ≥ 0,08</div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="features" data-sec="system">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:1100px" data-a="title">383 đặc trưng<br>mỗi khung hình</h2>
+  <div class="abs" style="left:1200px;top:150px;width:656px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end" data-a="rise">
+    <span class="chip forest">Vị trí · 61</span><span class="chip mint">Hình dạng tay · 302</span><span class="chip ink">Chiều hướng · 18</span><span class="chip">Hiện diện · 2</span>
+  </div>
+  <div class="abs" id="featBar" style="left:64px;top:370px;width:1792px;height:96px;display:flex;gap:4px"></div>
+  <div class="abs" id="featList" style="left:64px;top:510px;width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:40px"></div>
+  <div class="card mint" style="left:64px;top:810px;width:900px;height:200px" data-a="card"><div class="pad">
+    <div class="eyebrow">Theo chuỗi</div>
+    <div class="h-xs" style="margin-top:10px">383 + 39 vận tốc + 12 nét vung = <b>434</b> cột × 30 khung</div>
+    <div class="body-sm" style="margin-top:8px">Nét vung: dịch chuyển lớn nhất của đầu ngón trỏ và lòng bàn tay trong 5 khung liên tiếp.</div></div></div>
+  <div class="card ink" style="left:1000px;top:510px;width:856px;height:500px" data-a="card">
+    <div class="abs" style="left:32px;top:26px;font-size:17px;letter-spacing:.1em;color:#bdc0c6">CHUỖI ĐẦU VÀO · 30 KHUNG × 434 ĐẶC TRƯNG</div>
+    <div class="abs" style="left:32px;top:70px;right:32px;bottom:32px"><canvas class="art" data-art="matrix"></canvas></div></div>
+</section>
+
+<section class="slide" data-id="arch" data-sec="system">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:1170px" data-a="title">Kiến trúc mô hình</h2>
+  <p class="body abs" style="left:64px;top:250px;width:900px" data-a="rise">Tích chập thời gian đa tỉ lệ kết hợp GRU hai chiều. Đặc trưng được chuẩn hóa riêng cho từng bàn tay, chỉ tính trên khung có tay xuất hiện.</p>
+  <div class="card mint" style="left:1300px;top:110px;width:556px;height:250px" data-a="card"><div class="pad">
+    <div class="eyebrow">Mỗi mô hình thành phần</div>
+    <div class="num" style="font-size:95px;margin-top:6px">≈ <span data-count="472">0</span><span class="unit">nghìn</span></div>
+    <div class="body-sm">tham số</div></div></div>
+  <div id="archRow" class="abs" style="left:64px;top:400px;width:1792px;height:310px"></div>
+  <div class="eyebrow abs" style="left:64px;top:750px" data-a="rise">Tổ hợp 6 mô hình</div>
+  <div id="ens" class="abs" style="left:64px;top:790px;width:1792px;height:220px"></div>
+</section>
+
+<section class="slide" data-id="augment" data-sec="method">
+  <div class="card ink" style="left:64px;top:120px;width:820px;height:890px" data-a="card">
+    <canvas class="art" data-art="orbit"></canvas>
+    <span class="label-float" style="left:28px;top:28px">xoay ngang · cao thấp · nghiêng</span>
+    <span class="label-float" style="right:28px;top:84px;background:var(--mint)">khoảng cách · trường nhìn</span>
+    <span class="label-float" style="left:28px;bottom:28px">kích thước tay · sai lệch khớp ngón</span>
+  </div>
+  <h2 class="h-md abs" style="left:940px;top:120px;width:920px" data-a="title">Tăng cường dữ liệu<br>trên khung xương</h2>
+  <div class="card mint" style="left:940px;top:330px;width:450px;height:220px" data-a="card"><div class="pad">
+    <div class="num" style="font-size:68px"><span data-count="1034">0</span></div>
+    <div class="body-sm" style="margin-top:12px">bản tăng cường mô phỏng một bối cảnh quay khác, rồi tính lại đặc trưng</div></div></div>
+  <div class="card" style="left:1410px;top:330px;width:446px;height:220px" data-a="card"><div class="pad">
+    <div class="num" style="font-size:68px"><span data-count="1485">0</span></div>
+    <div class="body-sm" style="margin-top:12px">mẫu huấn luyện; bỏ bản không còn bàn tay hợp lệ</div></div></div>
+  <div class="card forest" style="left:940px;top:570px;width:450px;height:220px" data-a="card"><div class="pad">
+    <div class="h-xs">Tay gây nhiễu</div>
+    <div class="body-sm" style="margin-top:12px">Chèn bàn tay từ mẫu khác vào mẫu một tay, để mô hình không lệch khi tay thứ hai lọt vào khung.</div></div></div>
+  <div class="card ink" style="left:1410px;top:570px;width:446px;height:220px" data-a="card"><div class="pad">
+    <div class="h-xs">Mẫu âm “giữ tư thế” · 12 lớp</div>
+    <div class="body-sm" style="margin-top:12px">Bản chỉ giữ tư thế, không cử động, học về phân bố đều: không nhận ký hiệu động từ một khung tĩnh.</div></div></div>
+  <div class="abs" style="left:940px;top:830px;width:916px;display:flex;flex-wrap:wrap;gap:10px">
+    <span class="chip" data-a="pop">AdamW · lr 0,002 → 10⁻⁵</span><span class="chip" data-a="pop">EMA 0,99</span><span class="chip" data-a="pop">Làm mềm nhãn 0,1</span>
+    <span class="chip mint" data-a="pop">Hard-negative margin</span><span class="chip" data-a="pop">Khởi động 5 epoch</span><span class="chip forest" data-a="pop">Dừng sớm 10 / tối đa 60 epoch</span>
+  </div>
+</section>
+
+<section class="slide" data-id="leak" data-sec="method">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:680px" data-a="title">Chống rò rỉ<br><mark>dữ liệu</mark></h2>
+  <p class="body abs" style="left:64px;top:360px;width:640px" data-a="rise"><b style="color:var(--mint)">StratifiedGroupKFold</b>, 5 phần theo mẫu gốc. Mỗi video gốc và mọi bản tăng cường của nó luôn nằm trong cùng một phần.</p>
+  <div class="abs" style="left:64px;top:560px;display:flex;gap:12px" data-a="rise"><span class="chip"><span class="dot" style="width:16px;height:16px;background:var(--mint)"></span>video gốc</span><span class="chip"><span class="dot" style="background:#c7cbd1"></span>bản tăng cường</span></div>
+  <div class="card forest" style="left:64px;top:660px;width:640px;height:350px" data-a="card"><div class="pad">
+    <div class="eyebrow">Đánh giá trung thực</div>
+    <div class="h-sm" style="margin-top:14px">Độ chính xác kiểm định chỉ tính trên video gốc</div>
+    <div class="body-sm" style="margin-top:14px">Nhiệt độ softmax và ngưỡng từ chối cũng được ước lượng trên dự đoán ngoài phần huấn luyện (out-of-fold).</div></div></div>
+  <div id="folds" class="abs" style="left:780px;top:120px;width:1076px;height:890px"></div>
+</section>
+
+<section class="slide" data-id="reject" data-sec="system">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:680px" data-a="title">Biết nói<br>“chưa chắc chắn”</h2>
+  <p class="body abs" style="left:64px;top:360px;width:640px" data-a="rise">Thay vì đoán, hệ thống chỉ chấp nhận kết quả khi đủ tin cậy, nhờ vậy phản hồi cho người học an toàn hơn.</p>
+  <div class="card mint" style="left:64px;top:560px;width:310px;height:220px" data-a="card"><div class="pad"><div class="eyebrow">Xác suất cao nhất</div><div class="num" style="font-size:65px;margin-top:16px">≥ 0,65</div></div></div>
+  <div class="card forest" style="left:394px;top:560px;width:310px;height:220px" data-a="card"><div class="pad"><div class="eyebrow">Cách hạng 2</div><div class="num" style="font-size:65px;margin-top:16px">≥ 0,08</div></div></div>
+  <p class="note abs" style="left:64px;top:820px;width:640px" data-a="rise">Minh họa với xác suất giả định; ngưỡng thật được hiệu chỉnh trên dự đoán out-of-fold.</p>
+  <div class="card ink" style="left:760px;top:120px;width:1096px;height:890px" data-a="card">
+    <div class="abs" style="left:48px;top:44px;font-size:17px;letter-spacing:.1em;color:#bdc0c6">MÔ HÌNH ĐANG THẤY</div>
+    <div class="abs" id="rjCase" style="right:48px;top:36px"><span class="chip sm" style="background:var(--line);color:#ccc">Ví dụ 1/3</span></div>
+    <div class="abs" style="left:48px;top:120px;width:1000px" id="rjRows"></div>
+    <div class="abs" id="rjLine">0,65</div>
+    <div class="abs" style="left:48px;top:440px;width:1000px;height:2px;background:var(--line)"></div>
+    <div class="abs" style="left:48px;top:480px;font-size:17px;letter-spacing:.1em;color:#bdc0c6">KẾT QUẢ</div>
+    <div class="abs" id="rjVerdict" style="left:48px;top:530px;font-size:76px;letter-spacing:-.04em;color:#fff;font-weight:700">—</div>
+    <div class="abs" id="rjReason" style="left:48px;top:650px;font-size:24px;width:1000px"></div>
+    <div class="abs" style="left:48px;bottom:44px;width:1000px;height:110px;background:var(--card);display:flex;align-items:center;gap:22px;padding:0 28px">
+      <span class="chip mint sm">accepted</span><span class="chip sm" style="background:var(--warn);color:var(--ink)">low_confidence</span><span class="chip sm" style="background:#41444a;color:#fff">ambiguous</span>
+      <span style="color:#c7cbd1;font-size:17px">mỗi kết quả trả về kèm lý do từ chối</span></div>
+  </div>
+</section>
+
+<section class="slide" data-id="newsign" data-sec="system">
+  <div class="card ink" style="left:64px;top:120px;width:900px;height:890px" data-a="card">
+    <canvas class="art" data-art="embed"></canvas>
+    <span class="label-float" style="right:28px;bottom:28px">không gian vector nhúng</span></div>
+  <h2 class="h-md abs" style="left:1020px;top:120px;width:840px;font-size:49px" data-a="title">Thêm ký hiệu mới<br>không cần huấn luyện lại</h2>
+  <div class="abs" style="left:1020px;top:320px;width:836px" id="nsSteps"></div>
+  <div class="card mint" style="left:1020px;top:720px;width:410px;height:290px" data-a="card"><div class="pad">
+    <div class="num" style="font-size:110px"><span data-count="90">0</span>%</div>
+    <div class="body-sm" style="margin-top:14px">mẫu của ký hiệu mới được nhận đúng khi đăng ký 3 mẫu mỗi ký hiệu</div></div></div>
+  <div class="card" style="left:1450px;top:720px;width:406px;height:290px" data-a="card"><div class="pad">
+    <div class="num" style="font-size:43px">99,4 → <span data-count="98.7" data-dec="1">0</span>%</div>
+    <div class="body-sm" style="margin-top:14px">độ chính xác các lớp sẵn có · đánh giá nội bộ, 3 lần chia, cùng buổi quay</div></div></div>
+</section>
+
+<section class="slide" data-id="results" data-sec="result">
+  <h2 class="h-lg abs" style="left:64px;top:120px;width:680px" data-a="title"><mark>Kết quả</mark><br>kiểm định chéo</h2>
+  <div class="tile dk" style="left:64px;top:390px;width:640px;height:370px" data-a="tile"><canvas class="art" data-art="hand" data-poses="a,c" data-period="1.4" data-scale=".7" data-label="#res-letter"></canvas>
+    <span class="label-float" style="left:20px;top:20px">cặp dễ nhầm a ↔ c · đang hiện <b id="res-letter">a</b></span></div>
+  <div class="card ink" style="left:760px;top:120px;width:960px;height:260px" data-a="card"><div class="pad" style="display:flex;align-items:flex-end;gap:36px;height:100%">
+    <div class="num" style="font-size:156px"><span data-count="99.6" data-dec="1">0</span><span style="font-size:80px">%</span></div>
+    <div class="body-sm" style="padding-bottom:8px">độ chính xác trên video gốc<br>± 0,9% · macro-F1 99,6%</div></div></div>
+  <div class="abs" style="left:1660px;top:150px;width:190px;height:190px;border-radius:50%;color:var(--ink);background:var(--mint);display:grid;place-items:center;text-align:center;font-weight:600;font-size:20px;line-height:1.2;z-index:2" data-a="pop"><svg class="abs" viewBox="0 0 190 190" width="190" height="190"><defs><path id="circ" d="M95 95m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0"/></defs><text class="spin-slow" font-size="14" font-weight="600" letter-spacing="2.5" fill="#111"><textPath href="#circ">CẬN TRÊN · MỘT NGƯỜI KÝ · MỘT BUỔI QUAY ·</textPath></text></svg>33<br>lớp</div>
+  <div id="foldBars" class="abs" style="left:760px;top:420px;width:1096px"></div>
+  <div class="card" style="left:64px;top:800px;width:400px;height:210px" data-a="card"><div class="pad"><div class="eyebrow">Khoảng tin cậy 95%</div><div class="num" style="font-size:50px;margin-top:14px">98,9 – 100%</div></div></div>
+  <div class="card mint" style="left:484px;top:800px;width:300px;height:210px" data-a="card"><div class="pad"><div class="eyebrow">Top-3</div><div class="num" style="font-size:50px;margin-top:14px"><span data-count="99.8" data-dec="1">0</span>%</div></div></div>
+  <div class="card" style="left:804px;top:800px;width:300px;height:210px" data-a="card"><div class="pad"><div class="eyebrow">Mẫu nhầm</div><div class="num" style="font-size:50px;margin-top:14px">2 / 451</div><div class="body-sm">c → a · cảm ơn → xin chào</div></div></div>
+  <div class="card forest" style="left:1124px;top:800px;width:732px;height:210px" data-a="card"><div class="pad">
+    <div class="eyebrow">Cặp gần nhau nhất</div>
+    <div style="display:flex;gap:40px;margin-top:18px">
+      <div><div class="num" style="font-size:56px;color:var(--mint)">96,7%</div><div class="body-sm">cảm ơn ↔ xin chào</div></div>
+      <div><div class="num" style="font-size:56px;color:var(--mint)">97,5%</div><div class="body-sm">a ↔ c</div></div>
+    </div></div></div>
+</section>
+
+<section class="slide" data-id="ui" data-sec="result">
+  <h2 class="h-md abs" style="left:64px;top:120px;width:1100px" data-a="title">Giao diện hai chiều</h2>
+  <div class="shot" style="left:64px;top:270px;width:975px;height:570px" data-a="shot"><img src="assets/hinh1-chieu-thuan.png" alt="Giao diện chiều thuận"></div>
+  <span class="chip ink abs" style="left:64px;top:875px" data-a="pop"><span class="dot"></span>Chiều thuận · webcam → chuỗi ký hiệu → câu</span>
+  <div class="shot" style="left:1080px;top:560px;width:776px;height:469px" data-a="shot"><img src="assets/hinh2-chieu-nguoc.png" alt="Giao diện chiều ngược"></div>
+  <span class="chip mint abs" style="left:1080px;top:485px" data-a="pop">Chiều ngược · câu → hình ký hiệu</span>
+  <div class="card" style="left:1080px;top:120px;width:776px;height:340px" data-a="card"><div class="pad">
+    <div class="eyebrow">Đánh vần “xin chào”</div>
+    <div id="typed" style="font-size:38px;font-weight:600;margin-top:4px;height:50px;letter-spacing:-.02em"></div>
+    <div id="spell" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"></div></div></div>
+</section>
+
+<section class="slide" data-id="field" data-sec="result">
+  <h2 class="h-md abs" style="left:64px;top:120px;width:1620px" data-a="title">Thực nghiệm tại Trung tâm</h2>
+  <p class="body abs" style="left:64px;top:210px;width:1720px" data-a="rise">Trung tâm Hỗ trợ phát triển giáo dục hòa nhập Hậu Giang · chuẩn bị từ 29/10, ba đợt làm việc 06/11 – 10/11/2026</p>
+  <div id="timeline" class="abs" style="left:0;top:290px;width:1920px;height:370px"></div>
+  <div class="card" style="left:64px;top:690px;width:400px;height:320px" data-a="card"><div class="pad">
+    <svg width="150" height="150" viewBox="0 0 150 150" class="abs" style="right:28px;top:28px"><circle cx="75" cy="75" r="60" stroke="#383c42" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="60" stroke="#d7ff00" stroke-width="14" fill="none" stroke-linecap="round" transform="rotate(-90 75 75)" class="ring" data-v=".70"/></svg>
+    <div class="eyebrow">Nhận diện</div><div class="num" style="font-size:61px;margin:68px 0 14px">~<span data-count="70">0</span>%</div><div class="body-sm">đánh giá thăm dò trên phiếu nhận xét</div></div></div>
+  <div class="card" style="left:484px;top:690px;width:400px;height:320px" data-a="card"><div class="pad">
+    <svg width="150" height="150" viewBox="0 0 150 150" class="abs" style="right:28px;top:28px"><circle cx="75" cy="75" r="60" stroke="#383c42" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="60" stroke="#d7ff00" stroke-width="14" fill="none" stroke-linecap="round" transform="rotate(-90 75 75)" class="ring" data-v=".50"/></svg>
+    <div class="eyebrow">Tốc độ</div><div class="num" style="font-size:61px;margin:68px 0 14px">~<span data-count="50">0</span>%</div><div class="body-sm">đánh giá thăm dò, nguyên mẫu lúc đó</div></div></div>
+  <div class="card ink" style="left:904px;top:690px;width:952px;height:320px" data-a="card"><div class="pad">
+    <div class="eyebrow">Phòng thí nghiệm ↔ hiện trường</div>
+    <div style="margin-top:18px">
+      <div class="bar-row" style="grid-template-columns:170px 1fr 90px;height:46px"><span style="font-size:18px">Kiểm định chéo</span><div class="bar-track" style="background:var(--line);height:30px"><div class="bar-fill mint" style="width:99.6%" data-a="grow-x"></div></div><b>99,6%</b></div>
+      <div class="bar-row" style="grid-template-columns:170px 1fr 90px;height:46px"><span style="font-size:18px">Hiện trường</span><div class="bar-track" style="background:var(--line);height:30px"><div class="bar-fill" style="width:70%;background:var(--warn);color:var(--ink)" data-a="grow-x"></div></div><b>~70%</b></div>
+    </div>
+    <div class="body-sm" style="margin-top:14px">Lệch bối cảnh quay: ánh sáng, góc camera, người ký mới, tay thuận, vùng miền. Sau thực nghiệm đã bổ sung tăng cường góc máy, mẫu âm giữ tư thế, cơ chế từ chối, thêm ký hiệu mới. <b style="color:#fff">Mô hình hiện tại chưa được thực nghiệm lại.</b></div></div></div>
+</section>
+
+<section class="slide" data-id="criteria" data-sec="result">
+  <h2 class="h-md abs" style="left:64px;top:120px;width:1100px" data-a="title">Đối chiếu 10 tiêu chí</h2>
+  <div class="abs" style="left:1180px;top:132px;width:676px;display:flex;gap:10px;justify-content:flex-end" data-a="rise"><span class="chip mint">8 Đạt</span><span class="chip" style="background:var(--silver);color:var(--ink)">1 Đạt bước đầu</span><span class="chip" style="background:var(--warn);color:var(--ink)">1 Đạt một phần</span></div>
+  <div id="critGrid" class="abs" style="left:64px;top:250px;width:1792px;height:500px"></div>
+  <div class="card ink" style="left:64px;top:790px;width:1792px;height:220px" data-a="card"><div class="pad" style="display:flex;gap:60px;align-items:center;height:100%">
+    <div style="flex:0 0 520px"><div class="eyebrow">Tiêu chí 4 · Chiều thuận</div><div class="h-sm" style="margin-top:12px">Đạt một phần: cần dữ liệu nhiều người ký</div></div>
+    <div class="body" style="flex:1">99,6% trên kiểm định chéo nhưng khoảng 70% tại hiện trường với nguyên mẫu trước. Tiêu chí 6: chạy trên CPU không cần GPU, chưa đo lại độ trễ của mô hình hiện tại trên máy phổ thông.</div></div></div>
+</section>
+
+<section class="slide" data-id="ethics" data-sec="end">
+  <div id="ethicsRows" class="abs" style="left:64px;top:130px;width:1050px"></div>
+  <h2 class="h-lg abs" style="left:64px;top:780px;width:1050px" data-a="title">An toàn dữ liệu<br>và đạo đức</h2>
+  <div class="card ink" style="left:1180px;top:120px;width:676px;height:890px" data-a="card"><canvas class="art" data-art="mosaic"></canvas>
+    <span class="label-float" style="left:28px;top:28px">che mặt · mã ẩn danh</span></div>
+</section>
+
+<section class="slide" data-id="future" data-sec="end">
+  <div class="card ink" style="left:64px;top:120px;width:600px;height:890px" data-a="card">
+    <div class="abs" style="left:0;top:0;width:600px;height:470px"><canvas class="art" data-art="ribbon" data-theme="dark" data-n="36"></canvas></div>
+    <div class="abs" style="left:40px;top:500px;width:520px">
+      <div class="eyebrow">Kết luận</div>
+      <div class="h-xs" style="margin-top:14px;color:#fff">Một hệ thống AI gọn nhẹ, chạy cục bộ, hỗ trợ người khiếm thính học ký hiệu nền tảng và hướng tới đọc, viết tiếng Việt.</div>
+      <div class="body-sm" style="margin-top:14px">33 lớp · cơ chế từ chối · thêm ký hiệu mới không cần huấn luyện lại · chiều ngược được giáo viên đánh giá hữu ích cho đánh vần.</div></div></div>
+  <div class="abs" style="left:540px;top:150px;width:150px;height:150px;border-radius:50%;color:var(--ink);background:var(--mint);display:grid;place-items:center;text-align:center;font-weight:600;font-size:22px;z-index:2;line-height:1.1" data-a="pop">5<br>hướng</div>
+  <h2 class="h-lg abs" style="left:740px;top:120px;width:1116px" data-a="title">Hướng phát triển</h2>
+  <div id="futureGrid" class="abs" style="left:740px;top:280px;width:1116px;height:730px"></div>
+</section>
+
+<section class="slide" data-id="thanks" data-sec="end">
+  <canvas class="art" data-art="flow"></canvas>
+  <div class="abs" style="left:1060px;top:120px;width:800px;height:880px"><canvas class="art" data-art="seq" data-name="cảm ơn" data-scale=".88" data-fps="10"></canvas></div>
+  <span class="chip ghost abs" style="left:64px;top:200px" data-a="rise">Ký hiệu “cảm ơn” · landmarks thật từ bộ dữ liệu</span>
+  <h1 class="abs" style="left:64px;top:320px" data-a="title">Cảm <mark>ơn</mark></h1>
+  <p class="abs" style="left:64px;top:600px;width:860px;font-size:30px;line-height:1.4" data-a="rise">Cảm ơn Hội đồng giám khảo, Ban Giám đốc, giáo viên và học sinh Trung tâm đã đồng hành.</p>
+</section>
+
+<div id="wipe"><div class="w1"></div><div class="w2"></div></div>
+<div id="counter">01 / 22</div>
+</div>
+</div>
+<div id="hint">← → để chuyển slide · F toàn màn hình</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/DrawSVGPlugin.min.js"></script>
+<script src="vendor/MotionPathPlugin.min.js"></script>
+<script src="vendor/CustomEase.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/deck.js"></script>
+</body>
+</html>

@@ -16,20 +16,36 @@ export interface Prediction {
   accepted: boolean;
   rejection_reason: "ambiguous" | "low_confidence" | null;
   top: TopItem[];
-  frames: number;
+  frames?: number;
   hand_frames?: number;
-  elapsed_ms: number;
+  elapsed_ms?: number;
   memory?: { label: string; similarity: number };
 }
 
-type StreamResponse = Partial<Prediction> & {
+type ContinuousStep = {
+  timestamp: number;
+  present: boolean;
+  released: boolean;
+  commits: { label: string; confidence: number; frames: number; back: number; memory: Prediction["memory"] | null }[];
+};
+
+type ContinuousResponse = {
+  buffered: number;
+  preview: Prediction | null;
+  steps: ContinuousStep[];
+};
+
+type WindowResponse = Partial<Prediction> & {
   ready: boolean;
   predicted: boolean;
   buffered: number;
   window: number;
+  frames: number;
   hand_frames: number;
   elapsed_ms: number;
 };
+
+type StreamResponse = ContinuousResponse | WindowResponse;
 
 export type Phase = "stopped" | "starting" | "buffering" | "idle" | "entering" | "signing";
 export type Facing = "user" | "environment";
@@ -104,6 +120,7 @@ export const TURBO_PRESETS: Record<TurboLevel, SpeedPreset> = {
 
 export interface RecognizerOptions {
   apiUrl: string;
+  continuous: boolean;
   captureFps: number;
   predictFrames: number;
   minFrames: number;
@@ -119,6 +136,7 @@ export interface RecognizerOptions {
 }
 
 export const DEFAULT_OPTIONS: RecognizerOptions = {
+  continuous: false,
   apiUrl: process.env.NEXT_PUBLIC_VSL_API_URL || "/vsl-api",
   captureFps: 15,
   predictFrames: SPEED_PRESETS.accurate.predictFrames,
@@ -140,6 +158,9 @@ const OLD_SERVER = "Server chưa nhận landmark: cập nhật và chạy lại 
 
 export interface RecognizerState {
   phase: Phase;
+  draining: boolean;
+  queued: number;
+  dropped: number;
   buffered: number;
   windowFrames: number;
   inFlight: boolean;
@@ -211,6 +232,7 @@ export class Recognizer {
   private lastPredictAt: number | null = null;
   private generation = 0;
   private inFlight: AbortController | null = null;
+  private pending: Promise<void> | null = null;
   private idleSince: number | null = null;
   private sessionId: string | null = null;
   private serverBuffered = 0;
@@ -232,6 +254,9 @@ export class Recognizer {
     this.voter = new WordVoter(this.options.minConsecutive);
     this.state = {
       phase: "stopped",
+      draining: false,
+      queued: 0,
+      dropped: 0,
       buffered: 0,
       windowFrames: Math.min(this.options.minFrames, this.options.predictFrames),
       inFlight: false,
@@ -263,14 +288,19 @@ export class Recognizer {
   setOptions(partial: Partial<RecognizerOptions>): void {
     const apiChanged = partial.apiUrl !== undefined && partial.apiUrl !== this.options.apiUrl;
     const mirrorChanged = partial.mirrorData !== undefined && partial.mirrorData !== this.options.mirrorData;
-    this.options = { ...this.options, ...partial };
-    this.voter.minConsecutive = this.options.minConsecutive;
-    if (this.timer && partial.captureFps !== undefined) this.restartTimer();
-    if (apiChanged && this.running) {
+    const modeChanged = partial.continuous !== undefined && partial.continuous !== this.options.continuous;
+    const fpsChanged = partial.captureFps !== undefined && partial.captureFps !== this.options.captureFps;
+    if ((apiChanged || modeChanged) && this.running) {
       this.inFlight?.abort();
       this.closeSession();
+      this.voter.release();
       this.resetWindow();
-    } else if (mirrorChanged && this.running) {
+      this.emit({ prediction: null, candidate: null, count: 0, dropped: 0, phase: this.timer ? "buffering" : this.state.phase });
+    }
+    this.options = { ...this.options, ...partial };
+    this.voter.minConsecutive = this.options.minConsecutive;
+    if (this.timer && fpsChanged) this.restartTimer();
+    if (mirrorChanged && this.running) {
       this.resetWindow();
     }
     this.emit({ required: this.options.minConsecutive });
@@ -340,7 +370,7 @@ export class Recognizer {
 
   async start(): Promise<void> {
     if (this.running) return;
-    this.emit({ phase: "starting", error: null });
+    this.emit({ phase: "starting", error: null, dropped: 0 });
     if (!this.detector) {
       try {
         this.detector = await LandmarkDetector.create(this.options.delegate, this.options.numPoses);
@@ -432,7 +462,38 @@ export class Recognizer {
     this.resetWindow();
     this.voter.interrupt();
     this.idleSince = null;
-    this.emit({ phase: "stopped", inFlight: false, candidate: null, count: 0, buffered: 0, memoryExemplars: null });
+    this.emit({ phase: "stopped", inFlight: false, candidate: null, count: 0, buffered: 0, queued: 0,
+      prediction: null, memoryExemplars: null });
+  }
+
+  async endSentence(stop = false): Promise<void> {
+    if (this.state.draining) return;
+    if (this.options.continuous && this.running && this.timer && !this.capture) {
+      this.emit({ draining: true });
+      if (stop) this.stream?.getTracks().forEach((track) => track.stop());
+      const generation = this.generation;
+      try {
+        await this.pending;
+        if (generation !== this.generation) return;
+        for (let attempt = 0; this.buffer.length && attempt < 2; attempt++) {
+          this.maybePredict();
+          await this.pending;
+          if (generation !== this.generation) return;
+        }
+        if (this.sessionId && !this.resetNext) {
+          const path = `/api/stream/${encodeURIComponent(this.sessionId)}/flush`;
+          await this.run((signal) => this.post<StreamResponse>(path, {}, signal), []);
+        }
+        if (generation !== this.generation) return;
+        this.resetWindow();
+      } finally {
+        this.emit({ draining: false });
+        if (stop && this.running) this.stop();
+      }
+    } else if (stop) {
+      this.stop();
+    }
+    this.events.onSentenceEnd(this.finishSentence());
   }
 
   finishSentence(): string[] {
@@ -503,6 +564,7 @@ export class Recognizer {
     this.windowLandmarks = [];
     this.lastPredictAt = null;
     this.serverBuffered = 0;
+    this.idleSince = null;
     this.resetNext = true;
   }
 
@@ -514,13 +576,14 @@ export class Recognizer {
   }
 
   private tick(): void {
+    if (this.state.draining) return;
     const frame = this.grab();
     if (frame) this.measureFps(frame.t);
     if (this.capture) {
       if (frame) this.captureFrame(frame);
       return;
     }
-    this.checkSentenceGap(performance.now());
+    if (!this.options.continuous) this.checkSentenceGap(performance.now());
     if (frame) this.addFrame(frame);
   }
 
@@ -537,7 +600,7 @@ export class Recognizer {
     const capture = this.capture!;
     capture.frames.push(frame);
     const span = frame.t - capture.frames[0].t;
-    const done = Math.min(capture.total, Math.round(span / this.frameMs) + 1);
+    const done = Math.min(capture.total, Math.round(span * DEFAULT_OPTIONS.captureFps / 1000) + 1);
     this.emit({ capture: { done, total: capture.total } });
     if (done >= capture.total) this.endCapture(null);
   }
@@ -555,11 +618,16 @@ export class Recognizer {
   }
 
   private addFrame(frame: Frame): void {
-    this.windowLandmarks.push(frame);
-    const oldest = frame.t - (MAX_WINDOW_FRAMES - 0.5) * this.frameMs;
-    while (this.windowLandmarks.length > 1 && this.windowLandmarks[0].t < oldest) this.windowLandmarks.shift();
+    if (!this.options.continuous) {
+      this.windowLandmarks.push(frame);
+      const oldest = frame.t - (MAX_WINDOW_FRAMES - 0.5) * this.frameMs;
+      while (this.windowLandmarks.length > 1 && this.windowLandmarks[0].t < oldest) this.windowLandmarks.shift();
+    }
     this.buffer.push(frame);
-    if (this.buffer.length > MAX_STREAM_FRAMES) this.buffer.splice(0, this.buffer.length - MAX_STREAM_FRAMES);
+    if (this.buffer.length > MAX_STREAM_FRAMES) {
+      this.buffer.shift();
+      this.emit({ dropped: this.state.dropped + 1 });
+    }
     this.lastPredictAt ??= frame.t - this.frameMs;
     this.emitBuffered();
     this.maybePredict();
@@ -567,8 +635,9 @@ export class Recognizer {
 
   private emitBuffered(): void {
     const { predictFrames, minFrames } = this.options;
-    const target = Math.min(minFrames, predictFrames);
-    this.emit({ buffered: Math.min(target, this.serverBuffered + this.buffer.length), windowFrames: target });
+    const target = this.options.continuous ? 6 : Math.min(minFrames, predictFrames);
+    this.emit({ buffered: Math.min(target, this.serverBuffered + this.buffer.length), windowFrames: target,
+      queued: this.buffer.length });
   }
 
   private grab(): Frame | null {
@@ -592,26 +661,34 @@ export class Recognizer {
     const due = this.lastPredictAt === null || last - this.lastPredictAt >= (this.options.strideFrames - 0.5) * this.frameMs;
     this.buffer = [];
     if (due) this.lastPredictAt = last;
-    void this.run((signal) => this.predictStream(frames, due, signal));
+    this.pending = this.run((signal) => this.predictStream(frames, due, signal), frames);
   }
 
-  private async run(request: (signal: AbortSignal) => Promise<StreamResponse | null>): Promise<void> {
+  private async run(request: (signal: AbortSignal) => Promise<StreamResponse | null>, frames: Frame[]): Promise<void> {
     const controller = new AbortController();
     const generation = this.generation;
     this.inFlight = controller;
     const started = performance.now();
+    const timeout = setTimeout(() => controller.abort(new Error("API phản hồi quá chậm")), 10000);
     try {
       const body = await request(controller.signal);
       if (body && generation === this.generation && this.running && !this.capture) {
-        this.handle(body, performance.now() - started);
+        if ("steps" in body) this.handleContinuous(body, frames);
+        else this.handle(body, performance.now() - started);
       }
     } catch (err) {
-      if ((err as Error).name !== "AbortError") {
+      if (generation === this.generation && (err as Error).name !== "AbortError") {
+        if (this.options.continuous) {
+          this.resetNext = true;
+          this.windowLandmarks = [];
+          this.emit({ dropped: this.state.dropped + frames.length });
+        }
         this.emit({ error: `Lỗi gọi API dự đoán: ${(err as Error).message}` });
       }
     } finally {
+      clearTimeout(timeout);
       if (this.inFlight === controller) this.inFlight = null;
-      if (this.running && this.timer) this.maybePredict();
+      if (this.running && this.timer && !this.state.draining) this.maybePredict();
     }
   }
 
@@ -626,16 +703,22 @@ export class Recognizer {
 
   private async predictStream(frames: Frame[], predict: boolean, signal: AbortSignal): Promise<StreamResponse | null> {
     if (!this.sessionId) {
-      let opened: { session_id: string; window: number; landmarks?: boolean; memory?: { exemplars: number } | null };
+      let opened;
       try {
         opened = await this.openStream(signal);
       } catch (err) {
         if (err instanceof HttpError && (err.status === 404 || err.status === 405)) throw new Error(OLD_SERVER);
         throw err;
       }
+      signal.throwIfAborted();
       this.emit({ memoryExemplars: opened.memory?.exemplars ?? null });
-      if (opened.landmarks !== true) {
+      if (opened.landmarks !== true || (this.options.continuous && !opened.continuous)) {
         void fetch(`${this.base}/api/stream/${encodeURIComponent(opened.session_id)}`, { method: "DELETE" }).catch(() => undefined);
+        if (this.options.continuous) {
+          this.stop();
+          this.emit({ error: "API chưa hỗ trợ nhận diện liên tục. Hãy cập nhật và khởi động lại server." });
+          return null;
+        }
         throw new Error(OLD_SERVER);
       }
       this.sessionId = opened.session_id;
@@ -649,10 +732,12 @@ export class Recognizer {
       landmarks: frames.map((frame) => frame.lm),
       timestamps: frames.map((frame) => frame.t),
       reset,
-      predict,
-      window: this.options.predictFrames,
-      min_frames: Math.min(this.options.minFrames, this.options.predictFrames),
-      fill: this.options.fill,
+      ...(!this.options.continuous && {
+        predict,
+        window: this.options.predictFrames,
+        min_frames: Math.min(this.options.minFrames, this.options.predictFrames),
+        fill: this.options.fill,
+      }),
       fps: this.options.captureFps,
       top_k: 3,
     };
@@ -663,6 +748,15 @@ export class Recognizer {
       if (err instanceof HttpError && err.status === 404) {
         this.sessionId = null;
         this.serverBuffered = 0;
+        if (this.options.continuous) {
+          this.windowLandmarks = [];
+          this.buffer = [...frames, ...this.buffer];
+          const lost = this.buffer.length - MAX_STREAM_FRAMES;
+          if (lost > 0) {
+            this.buffer.splice(0, lost);
+            this.emit({ dropped: this.state.dropped + lost });
+          }
+        }
         return null;
       }
       if ((err as Error).name !== "AbortError") this.resetNext ||= reset;
@@ -671,22 +765,70 @@ export class Recognizer {
   }
 
   private async openStream(signal: AbortSignal) {
-    type Opened = { session_id: string; window: number; landmarks?: boolean; memory?: { exemplars: number } | null };
+    type Opened = { session_id: string; continuous?: boolean; landmarks?: boolean; memory?: { exemplars: number } | null };
     this.openedWith = this.memory;
-    if (!this.memory) return this.post<Opened>("/api/stream", {}, signal);
+    const options = { continuous: this.options.continuous };
+    if (!this.memory) return this.post<Opened>("/api/stream", options, signal);
     try {
-      const opened = await this.post<Opened>("/api/stream", { memory: this.memory }, signal);
+      const opened = await this.post<Opened>("/api/stream", { ...options, memory: this.memory }, signal);
       this.emit({ memoryError: null });
       return opened;
     } catch (err) {
       if (!(err instanceof HttpError) || err.status !== 400) throw err;
-      const opened = await this.post<Opened>("/api/stream", {}, signal);
+      const opened = await this.post<Opened>("/api/stream", options, signal);
       this.emit({ memoryError: err.message });
       return opened;
     }
   }
 
-  private handle(response: StreamResponse, requestMs: number): void {
+  private handleContinuous(response: ContinuousResponse, frames: Frame[]): void {
+    this.serverBuffered = response.buffered;
+    let changed = false;
+    for (const [i, step] of response.steps.entries()) {
+      if (step.present) this.windowLandmarks.push(frames[i]);
+      for (const item of step.commits) {
+        const end = this.windowLandmarks.length - item.back;
+        this.voter.commit(item.label);
+        this.recordWindow({
+          word: item.label,
+          confidence: item.confidence,
+          memory: item.memory ?? undefined,
+          frames: this.windowLandmarks.slice(end - item.frames, end).map((frame) => frame.lm),
+        });
+        changed = true;
+      }
+      if (step.released) {
+        this.windowLandmarks = step.present ? [frames[i]] : [];
+        this.voter.release();
+      }
+      if (this.windowLandmarks.length > MAX_STREAM_FRAMES) this.windowLandmarks.shift();
+      if (!step.present) this.idleSince ??= step.timestamp;
+      if (frames.length && (step.released || this.windowLandmarks.length === 0)) {
+        this.checkSentenceGap(step.timestamp);
+      }
+      if (step.present) this.idleSince = null;
+    }
+    const { preview, steps } = response;
+    const last = steps[steps.length - 1];
+    const phase = !last.present ? "idle" : preview ? "signing" : "entering";
+    this.emit({
+      phase, prediction: preview, candidate: null, count: 0, error: null,
+      latencyMs: Math.max(0, Math.round(performance.now() - last.timestamp)),
+      ...(changed ? { lastCommitted: this.committedWindow?.word ?? null } : {}),
+    });
+    this.emitBuffered();
+    if (changed) this.emitWords();
+  }
+
+  private recordWindow(window: CommittedWindow): void {
+    this.committedWindow = window;
+    this.sentenceWindows.push(window);
+    this.events.onWordCommitted?.(window);
+    const extra = this.sentenceWindows.length - this.voter.sequence.length;
+    if (extra > 0) this.sentenceWindows.splice(0, extra);
+  }
+
+  private handle(response: WindowResponse, requestMs: number): void {
     const { idleHandFrames, minHandFrames } = this.options;
     const now = performance.now();
     const latencyMs = this.lastFrameAt !== null ? now - this.lastFrameAt : requestMs;
@@ -710,7 +852,7 @@ export class Recognizer {
     }
 
     const prediction = response as Prediction;
-    const hands = prediction.hand_frames ?? prediction.frames;
+    const hands = response.hand_frames;
     let phase: Phase;
     let committed: string | null = null;
 
@@ -739,14 +881,10 @@ export class Recognizer {
 
     if (committed) {
       const since = (this.windowLandmarks.at(-1)?.t ?? 0) - (this.options.predictFrames - 0.5) * this.frameMs;
-      this.committedWindow = {
+      this.recordWindow({
         word: committed, frames: this.windowLandmarks.filter((frame) => frame.t >= since).map((frame) => frame.lm),
         confidence: prediction.confidence, memory: prediction.memory,
-      };
-      this.sentenceWindows.push(this.committedWindow);
-      this.events.onWordCommitted?.(this.committedWindow);
-      const extra = this.sentenceWindows.length - this.voter.sequence.length;
-      if (extra > 0) this.sentenceWindows.splice(0, extra);
+      });
       this.resetWindow();
       this.emitBuffered();
       this.emitWords();

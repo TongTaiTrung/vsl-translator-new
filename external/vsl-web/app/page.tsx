@@ -43,6 +43,7 @@ interface Settings {
   mirrorPreview: boolean;
   mirrorData: boolean;
   debugCrop: boolean;
+  continuous: boolean;
   speed: Speed;
   turbo: boolean;
   turboLevel: TurboLevel;
@@ -64,6 +65,7 @@ const DEFAULT_SETTINGS: Settings = {
   mirrorPreview: true,
   mirrorData: DEFAULT_OPTIONS.mirrorData,
   debugCrop: false,
+  continuous: DEFAULT_OPTIONS.continuous,
   speed: "accurate",
   turbo: false,
   turboLevel: 4,
@@ -106,7 +108,7 @@ function loadSettings(): Settings {
     const turbo = saved.turbo === true;
     const turboLevel = TURBO_LEVELS.includes(saved.turboLevel) ? saved.turboLevel : DEFAULT_SETTINGS.turboLevel;
     return {
-      ...DEFAULT_SETTINGS, ...saved, speed, turbo, turboLevel, learnMode, groqKey, rememberKey: Boolean(groqKey),
+      ...DEFAULT_SETTINGS, ...saved, continuous: saved.continuous === true, speed, turbo, turboLevel, learnMode, groqKey, rememberKey: Boolean(groqKey),
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -334,6 +336,8 @@ export default function Home() {
     const { predictFrames, minFrames, strideFrames, minHandFrames } = preset;
     recognizerRef.current?.setOptions({
       apiUrl: settings.apiUrl,
+      continuous: settings.continuous,
+      captureFps: settings.continuous ? 30 : DEFAULT_OPTIONS.captureFps,
       predictFrames,
       minFrames,
       strideFrames,
@@ -549,6 +553,7 @@ export default function Home() {
   const front = (state?.facing ?? "user") === "user";
   const mirrorView = settings.mirrorPreview && front;
   const words = state?.words ?? [];
+  const canFinish = !state?.draining && (words.length > 0 || (settings.continuous && running && phase !== "starting" && !recording));
   const prediction = state?.prediction ?? null;
   const showCandidate = running && phase === "signing" && state?.candidate && state.count > 0;
   const bufferProgress = state && state.windowFrames > 0 ? Math.min(1, state.buffered / state.windowFrames) : 0;
@@ -568,8 +573,7 @@ export default function Home() {
     const recognizer = recognizerRef.current;
     if (!recognizer) return;
     if (recognizer.running) {
-      recognizer.stop();
-      void finishSentence(recognizer.finishSentence());
+      void recognizer.endSentence(true);
     } else {
       void recognizer.start();
     }
@@ -577,10 +581,7 @@ export default function Home() {
 
   const switchCamera = () => void recognizerRef.current?.switchCamera();
 
-  const endSentence = () => {
-    const recognizer = recognizerRef.current;
-    if (recognizer) void finishSentence(recognizer.finishSentence());
-  };
+  const endSentence = () => void recognizerRef.current?.endSentence();
 
   const copy = async (id: number, text: string) => {
     await navigator.clipboard.writeText(text);
@@ -696,14 +697,18 @@ export default function Home() {
                     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /></svg>
                     <i />
                   </span>
-                  <Swap value={phase}>{PHASE_TEXT[phase]}</Swap>
+                  <Swap value={state?.draining ? "draining" : phase}>
+                    {state?.draining ? "Đang chốt câu…" : settings.continuous && phase === "signing" ? "Ký liên tục" : PHASE_TEXT[phase]}
+                  </Swap>
                 </div>
                 {state?.latencyMs != null && (
                   <span
                     className={`hud-latency${state.captureFps != null && state.captureFps < 12 ? " slow" : ""}`}
-                    title={`Từ lúc chụp frame tới lúc có kết quả; MediaPipe ${state.delegate ?? ""} trên trình duyệt ${state.detectMs ?? "–"} ms/frame; thu ${state.captureFps ?? "–"} fps (chuẩn 15)`}
+                    title={`Từ lúc thu frame cuối tới khi nhận kết quả. MediaPipe ${state.delegate ?? ""} mất ${state.detectMs ?? "–"} ms/frame. Mục tiêu ${settings.continuous ? 30 : 15} fps.`}
                   >
                     {state.latencyMs} ms{state.captureFps != null ? ` · ${Math.round(state.captureFps)} fps` : ""}
+                    {settings.continuous && state.queued > 2 && ` · Chờ ${state.queued}`}
+                    {settings.continuous && state.dropped > 0 && ` · Bỏ ${state.dropped}`}
                   </span>
                 )}
                 {commit && (
@@ -774,19 +779,19 @@ export default function Home() {
                     <button
                       className="round-btn"
                       onClick={switchCamera}
-                      disabled={state?.switching || phase === "starting"}
+                      disabled={state?.draining || state?.switching || phase === "starting"}
                       aria-label={front ? "Chuyển sang camera sau" : "Chuyển sang camera trước"}
                     >
                       <Icon name="flip" />
                     </button>
                   )}
-                  <button className="round-btn" onClick={() => recognizerRef.current?.undo()} disabled={words.length === 0} aria-label="Xoá từ cuối">
+                  <button className="round-btn" onClick={() => recognizerRef.current?.undo()} disabled={state?.draining || words.length === 0} aria-label="Xoá từ cuối">
                     <Icon name="undo" />
                   </button>
-                  <button className="round-btn" onClick={endSentence} disabled={words.length === 0} aria-label="Kết thúc câu">
+                  <button className="round-btn" onClick={endSentence} disabled={!canFinish} aria-label="Kết thúc câu">
                     <Icon name="flag" />
                   </button>
-                  <button className="round-btn stop" onClick={toggle} aria-label="Dừng phiên dịch">
+                  <button className="round-btn stop" onClick={toggle} disabled={state?.draining} aria-label="Dừng phiên dịch">
                     <Icon name="stop" />
                   </button>
                 </div>
@@ -796,7 +801,7 @@ export default function Home() {
 
           <div className="controls">
             {running ? (
-              <button className="btn btn-stop" onClick={toggle} key="stop">
+              <button className="btn btn-stop" onClick={toggle} disabled={state?.draining} key="stop">
                 <span className="live-dot" aria-hidden="true" />
                 Dừng
               </button>
@@ -804,13 +809,13 @@ export default function Home() {
               <span aria-hidden="true" />
             )}
             <div className="controls-group">
-              <button className="btn btn-ghost" onClick={endSentence} disabled={words.length === 0}>
+              <button className="btn btn-ghost" onClick={endSentence} disabled={!canFinish}>
                 <Icon name="flag" /> Kết thúc câu
               </button>
-              <button className="btn btn-ghost" onClick={() => recognizerRef.current?.undo()} disabled={words.length === 0}>
+              <button className="btn btn-ghost" onClick={() => recognizerRef.current?.undo()} disabled={state?.draining || words.length === 0}>
                 <Icon name="undo" /> Xoá từ cuối
               </button>
-              <button className="btn btn-ghost" onClick={() => recognizerRef.current?.clear()} disabled={words.length === 0}>
+              <button className="btn btn-ghost" onClick={() => recognizerRef.current?.clear()} disabled={state?.draining || words.length === 0}>
                 <Icon name="trash" /> Xoá hết
               </button>
             </div>
@@ -995,74 +1000,83 @@ export default function Home() {
 
           <section className="group">
             <h3>Nhận diện</h3>
-            <fieldset className="segmented">
-              <legend>Tốc độ</legend>
-              <div
-                className={`segmented-track${settings.turbo ? " inactive" : ""}`}
-                style={{
-                  "--i": (Object.keys(SPEED_PRESETS) as Speed[]).indexOf(settings.speed),
-                  "--n": Object.keys(SPEED_PRESETS).length,
-                } as React.CSSProperties}
-              >
-                <span className="segmented-thumb" aria-hidden="true" />
-                {(Object.keys(SPEED_PRESETS) as Speed[]).map((key) => (
-                  <label key={key} className={settings.speed === key && !settings.turbo ? "selected" : ""}>
-                    <input
-                      type="radio" name="speed" value={key}
-                      checked={settings.speed === key}
-                      onChange={() => setSettings((prev) => ({ ...prev, speed: key, turbo: false }))}
-                      onClick={() => update("turbo", false)}
-                    />
-                    {SPEED_PRESETS[key].label.replace(/\s*\(.*\)/, "")}
-                  </label>
-                ))}
-              </div>
-              <Swap value={settings.speed} className={`help${settings.turbo ? " dimmed" : ""}`}>
-                {SPEED_PRESETS[settings.speed].hint}
-              </Swap>
-            </fieldset>
-            <div className={`turbo${settings.turbo ? " on" : ""}`}>
-              <Switch
-                label="Siêu tốc" hint="Nhanh hơn cả Rất nhanh, đổi lại dễ nhầm hơn."
-                checked={settings.turbo} onChange={(value) => update("turbo", value)}
-              />
-              <div className="turbo-panel" inert={!settings.turbo}>
-                <div className="turbo-panel-inner">
-                  <div className="turbo-panel-content">
-                    <Slider
-                      stops min={0} max={TURBO_LEVELS.length - 1} step={1}
-                      value={TURBO_LEVELS.indexOf(settings.turboLevel)}
-                      ariaLabel="Mức tăng tốc" valueText={TURBO_PRESETS[settings.turboLevel].label}
-                      onChange={(i) => update("turboLevel", TURBO_LEVELS[i])}
-                    />
-                    <div className="slider-labels" aria-hidden="true">
-                      {TURBO_LEVELS.map((level, i) => (
-                        <button
-                          key={level} type="button" tabIndex={-1}
-                          className={settings.turboLevel === level ? "selected" : ""}
-                          style={{ "--s": i / (TURBO_LEVELS.length - 1) } as React.CSSProperties}
-                          onClick={() => update("turboLevel", level)}
-                        >
-                          {TURBO_PRESETS[level].label}
-                        </button>
-                      ))}
+            <Switch
+              label="Nhận diện liên tục"
+              hint="Ký liền nhiều từ, không cần hạ tay giữa các từ. Hạ tay ít nhất 0,6 giây để lặp lại cùng một từ."
+              checked={settings.continuous}
+              disabled={state?.draining || Boolean(recording)}
+              onChange={(value) => update("continuous", value)}
+            />
+            {!settings.continuous && <>
+              <fieldset className="segmented">
+                <legend>Tốc độ</legend>
+                <div
+                  className={`segmented-track${settings.turbo ? " inactive" : ""}`}
+                  style={{
+                    "--i": (Object.keys(SPEED_PRESETS) as Speed[]).indexOf(settings.speed),
+                    "--n": Object.keys(SPEED_PRESETS).length,
+                  } as React.CSSProperties}
+                >
+                  <span className="segmented-thumb" aria-hidden="true" />
+                  {(Object.keys(SPEED_PRESETS) as Speed[]).map((key) => (
+                    <label key={key} className={settings.speed === key && !settings.turbo ? "selected" : ""}>
+                      <input
+                        type="radio" name="speed" value={key}
+                        checked={settings.speed === key}
+                        onChange={() => setSettings((prev) => ({ ...prev, speed: key, turbo: false }))}
+                        onClick={() => update("turbo", false)}
+                      />
+                      {SPEED_PRESETS[key].label.replace(/\s*\(.*\)/, "")}
+                    </label>
+                  ))}
+                </div>
+                <Swap value={settings.speed} className={`help${settings.turbo ? " dimmed" : ""}`}>
+                  {SPEED_PRESETS[settings.speed].hint}
+                </Swap>
+              </fieldset>
+              <div className={`turbo${settings.turbo ? " on" : ""}`}>
+                <Switch
+                  label="Siêu tốc" hint="Nhanh hơn cả Rất nhanh, đổi lại dễ nhầm hơn."
+                  checked={settings.turbo} onChange={(value) => update("turbo", value)}
+                />
+                <div className="turbo-panel" inert={!settings.turbo}>
+                  <div className="turbo-panel-inner">
+                    <div className="turbo-panel-content">
+                      <Slider
+                        stops min={0} max={TURBO_LEVELS.length - 1} step={1}
+                        value={TURBO_LEVELS.indexOf(settings.turboLevel)}
+                        ariaLabel="Mức tăng tốc" valueText={TURBO_PRESETS[settings.turboLevel].label}
+                        onChange={(i) => update("turboLevel", TURBO_LEVELS[i])}
+                      />
+                      <div className="slider-labels" aria-hidden="true">
+                        {TURBO_LEVELS.map((level, i) => (
+                          <button
+                            key={level} type="button" tabIndex={-1}
+                            className={settings.turboLevel === level ? "selected" : ""}
+                            style={{ "--s": i / (TURBO_LEVELS.length - 1) } as React.CSSProperties}
+                            onClick={() => update("turboLevel", level)}
+                          >
+                            {TURBO_PRESETS[level].label}
+                          </button>
+                        ))}
+                      </div>
+                      <Swap value={`turbo-${settings.turboLevel}`} className="help">
+                        {TURBO_PRESETS[settings.turboLevel].hint}
+                      </Swap>
                     </div>
-                    <Swap value={`turbo-${settings.turboLevel}`} className="help">
-                      {TURBO_PRESETS[settings.turboLevel].hint}
-                    </Swap>
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="grid2">
-              <label className="field">
+            </>}
+            <div className={settings.continuous ? undefined : "grid2"}>
+              {!settings.continuous && <label className="field">
                 <span>Số phiếu để chốt từ</span>
                 <input
                   type="number" min={1} max={6}
                   value={settings.minConsecutive}
                   onChange={(e) => update("minConsecutive", Math.max(1, Math.min(6, Number(e.target.value) || 1)))}
                 />
-              </label>
+              </label>}
               <label className="field">
                 <span>Hạ tay để kết thúc câu (giây)</span>
                 <input

@@ -73,6 +73,18 @@ class OpenVocabularyTests(unittest.TestCase):
         self.assertEqual(kept["label"], plain["label"])
         self.assertNotIn("selected", kept["registry"])
 
+    def test_personalized_windows_match_individual_predictions(self):
+        windows = [clip(40), clip(41), clip(42)]
+        memory = self.predictor.build_memory([Exemplar(CLASSES[i], windows[i]) for i in range(2)])
+        vocab = self.predictor.build_vocabulary([Exemplar("đi học", windows[-1])])
+        batch = self.predictor.predict_windows(windows, ensemble=memory, vocabulary=vocab)
+        for window, result in zip(windows, batch, strict=True):
+            single = self.predictor.predict_raw(window, ensemble=memory, vocabulary=vocab)
+            self.assertEqual(result["label"], single["label"])
+            self.assertEqual(result["memory"]["label"], single["memory"]["label"])
+            self.assertAlmostEqual(result["confidence"], single["confidence"], places=5)
+        self.assertEqual(batch[-1]["label"], "đi học")
+
     def test_new_label_cannot_shadow_a_class_and_known_labels_build_nothing(self):
         with self.assertRaises(ValueError):
             OpenVocabulary(self.predictor.registry, self.predictor.registry.encoder,

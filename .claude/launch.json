@@ -28,6 +28,12 @@
       "port": 8766
     },
     {
+      "name": "slides",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8790", "-d", "docs/bao-cao/slides"],
+      "port": 8790
+    },
+    {
       "name": "vsl-web-lan",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

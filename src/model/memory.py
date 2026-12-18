@@ -80,6 +80,7 @@ class MemoryEnsemble(nn.Module):
         self.register_buffer("onehot", nn.functional.one_hot(self.labels, n_classes).bool()
                              if kept else torch.zeros(0, n_classes, dtype=torch.bool, device=device))
         self.last_match: dict | None = None
+        self.last_matches: list[dict] = []
 
     def __len__(self) -> int:
         return int(self.labels.numel())
@@ -93,13 +94,15 @@ class MemoryEnsemble(nn.Module):
         logits, emb = self.ensemble.logits_and_embeddings(x)
         if len(self) == 0 or self.alpha == 0:
             self.last_match = None
+            self.last_matches = []
             return torch.softmax(logits, -1).mean(0)
         sim = self.class_similarity(emb)
         bonus = torch.where(sim > -1, torch.exp(-self.sharpness * (1 - sim)), torch.zeros_like(sim))
         probs = torch.softmax(logits + self.alpha * bonus, -1).mean(0)
-        mean_sim = sim.mean(0)[0]
-        best = int(mean_sim.argmax())
-        self.last_match = {"label": self.classes[best], "similarity": float(mean_sim[best])}
+        values, indices = sim.mean(0).max(dim=1)
+        self.last_matches = [{"label": self.classes[i], "similarity": value}
+                             for i, value in zip(indices.tolist(), values.tolist())]
+        self.last_match = self.last_matches[0]
         return probs
 
     def summary(self) -> dict:

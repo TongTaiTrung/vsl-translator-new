@@ -1,13 +1,16 @@
 """Continuous webcam translation: per-frame prediction, voting, word sequence, sentence (LLM).
 
-Usage: python -m src.app [--checkpoint runs/best/ensemble.pt] [--no-llm] [--fast]
+Usage: python -m src.app [--checkpoint runs/best/ensemble.pt] [--no-llm] [--fast | --continuous]
 """
 
 from __future__ import annotations
 
 import argparse
-import dataclasses
+import sys
 import textwrap
+import time
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -16,6 +19,9 @@ import numpy as np
 from src.app.sentence import DEFAULT_MODEL, GroqClient, SentenceComposer
 from src.app.voting import VoteConfig, WordVoter
 from src.features.camera import open_camera, parse_resolution
+from src.features.extract import extract
+from src.features.frame import frame_padding
+from src.model.checkpoints import RUNS_DIR
 from src.model.predict import StreamConfig, VSLPredictor
 
 
@@ -38,11 +44,26 @@ class RealtimeTranslator:
         return list(self.voter.sequence)
 
     def process(self, frame_bgr: np.ndarray, *, now: float | None = None) -> dict:
-        state = self.session.update_frame(frame_bgr, now=now)
+        return self.process_state(self.session.update_frame(frame_bgr, now=now))
+
+    def process_state(self, state: dict) -> dict:
         if state is self._last_state and self._snapshot is not None:
-            return {**self._snapshot, "committed": None, "sentence": self.composer.state()}
+            cached = {**self._snapshot, "committed": None, "sentence": self.composer.state()}
+            if "decoded" in cached:
+                cached["decoded"] = []
+            return cached
         self._last_state = state
 
+        committed = self._consume(state)
+        self._snapshot = {
+            **state,
+            "vote": self.voter.state(),
+            "words": self.words,
+            "committed": committed,
+        }
+        return {**self._snapshot, "sentence": self.composer.state()}
+
+    def _consume(self, state: dict) -> str | None:
         committed = None
         prediction = self.session.prediction
         if state["status"] == "idle":
@@ -58,13 +79,7 @@ class RealtimeTranslator:
             if self.reset_after_commit:
                 self.session.reset()
                 self._last_prediction = None
-        self._snapshot = {
-            **state,
-            "vote": self.voter.state(),
-            "words": self.words,
-            "committed": committed,
-        }
-        return {**self._snapshot, "sentence": self.composer.state()}
+        return committed
 
     def _vote(self, prediction: dict) -> str | None:
         return self.voter.vote(prediction["label"])
@@ -90,6 +105,87 @@ class RealtimeTranslator:
 
     def __exit__(self, *_exc) -> None:
         self.close()
+
+
+class ContinuousTranslator(RealtimeTranslator):
+    def __init__(self, predictor, *, stream_config=None, composer=None, session=None):
+        from src.model.continuous import ContinuousSession
+        if session is None:
+            session = ContinuousSession(predictor, stream_config)
+        super().__init__(predictor, session=session, composer=composer, reset_after_commit=False)
+
+    def _append(self, labels: list[str]) -> str | None:
+        if not labels:
+            return None
+        self.voter.sequence.extend(labels)
+        del self.voter.sequence[:-self.voter.config.max_words]
+        self.composer.submit(self.voter.sequence)
+        return labels[-1]
+
+    def _consume(self, state: dict) -> str | None:
+        return self._append(state["decoded"])
+
+    def flush(self) -> None:
+        self._append([item.label for item in self.session.decoder.flush()])
+
+
+class LivePreview:
+    def __init__(self, translator: ContinuousTranslator, capacity: int = 60):
+        if capacity < 1:
+            raise ValueError("Buffer capacity must be positive")
+        self.translator = translator
+        self.capacity = capacity
+        self.extractor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vsl-landmarks")
+        self.decoder = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vsl-decode")
+        self.pending = deque()
+        self.last_pose_result = self.last_hand_result = None
+        self.last_frame = None
+        self.timestamp_ms = -1
+        self.last_capture = None
+        self.dropped = 0
+        self.result = None
+
+    def _extract(self, frame, timestamp_ms):
+        pose, hands, _ = self.translator.session.landmarkers.detect(frame, timestamp_ms=timestamp_ms)
+        return extract(pose, hands), pose, hands
+
+    def _decode(self, features, now):
+        feature, pose, hands = features.result()
+        state = self.translator.session.update_features(feature, now=now)
+        return self.translator.process_state(state), pose, hands, now
+
+    def drain(self, *, wait=True):
+        decoded = []
+        while self.pending and (wait or self.pending[0].done()):
+            self.result, self.last_pose_result, self.last_hand_result, self.last_capture = self.pending.popleft().result()
+            decoded.extend(self.result["decoded"])
+        return decoded
+
+    def update(self, frame: np.ndarray, *, now: float | None = None) -> dict:
+        now = time.monotonic() if now is None else now
+        decoded = self.drain(wait=False)
+        if self.result is None:
+            self.result = dict(status="collecting", prediction=None, duration=0.0,
+                               words=self.translator.words, vote=self.translator.voter.state(), sentence=self.translator.composer.state())
+        if self.last_capture is not None and now - self.last_capture > 0.15:
+            self.last_pose_result = self.last_hand_result = None
+        if self.translator.session.config.mirror_data:
+            frame = cv2.flip(frame, 1)
+        self.last_frame = frame_padding(frame)
+        if len(self.pending) < self.capacity:
+            self.timestamp_ms = max(self.timestamp_ms + 1, round(now * 1000))
+            source = frame if frame.nbytes <= self.last_frame.nbytes else self.last_frame
+            features = self.extractor.submit(self._extract, source.copy(), self.timestamp_ms)
+            self.pending.append(self.decoder.submit(self._decode, features, now))
+        else:
+            self.dropped += 1
+        return {**self.result, "decoded": decoded, "committed": decoded[-1] if decoded else None,
+                "pending": len(self.pending), "dropped": self.dropped}
+
+    def close(self):
+        self.extractor.shutdown()
+        self.decoder.shutdown()
+        return self.drain()
 
 
 FONT_CANDIDATES = (
@@ -146,6 +242,10 @@ class Renderer:
         required = vote["early_required"] if vote.get("strong") and vote.get("early_required") \
             else vote["required"]
         bar = "■" * vote["count"] + "□" * max(required - vote["count"], 0)
+        if "decoded" in result:
+            bar = f' · Chờ {result.get("pending", 0)}'
+            if result.get("dropped"):
+                bar += f' · Bỏ {result["dropped"]}'
         sentence = result["sentence"]
         lines = [
             (f'Dự đoán: {title}   {bar}', self.font, (110, 230, 160) if vote["count"] else (240, 240, 240)),
@@ -174,10 +274,16 @@ class Renderer:
 
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Dịch VSL realtime: vote theo frame + ghép câu bằng LLM (Groq)")
+    parser.add_argument("--fusion", nargs="?", choices=("split", "blend"), const="split",
+                        help="split: 19 lớp tĩnh + 14 lớp động, blend: hỗ trợ model gốc")
+    parser.add_argument("--dynamic-checkpoint", type=Path, help="checkpoint nhánh động cho --fusion split")
+    parser.add_argument("--stroke-gate", action="store_true", help="giảm điểm tĩnh theo chuyển động khi chạy split")
+    parser.add_argument("--static-expert", type=Path, help="model chữ cái tĩnh (.npz)")
     parser.add_argument("--checkpoint", type=Path, default=None, help="mặc định: runs/best/ensemble.pt (run mới nhất)")
     parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument("--buffer-frames", type=int, default=60, help="số frame chờ tối đa trong --continuous")
     parser.add_argument("--resolution", type=parse_resolution, default=None,
-                        help="RỘNGxCAO cố định (vd. 1920x1080); mặc định: độ phân giải 16:9 lớn nhất camera hỗ trợ")
+                        help="RỘNGxCAO cố định (vd. 1920x1080); mặc định: 1280x720 với --continuous, 16:9 lớn nhất với chế độ khác")
     parser.add_argument("--mirror-data", action="store_true", help="phải giống MIRROR_DATA lúc thu dữ liệu")
     parser.add_argument("--no-mirror-preview", action="store_true")
     parser.add_argument("--min-consecutive", type=int, default=5, help="số frame liên tiếp để chốt một từ")
@@ -188,7 +294,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--no-llm", action="store_true", help="không gọi Groq, chỉ ghép nhãn thô")
     parser.add_argument("--display-size", type=int, default=640)
     fast = parser.add_argument_group("nhánh nhanh (--fast)")
-    fast.add_argument("--fast", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--continuous", action="store_true", help="nhận diện liên tục bằng cửa sổ đa độ dài và quy hoạch động")
+    mode.add_argument("--fast", action="store_true",
                       help="sàng lọc bằng 1 model, chốt sớm khi chắc chắn, ensemble xác nhận trước khi chốt")
     fast.add_argument("--fast-model", type=int, default=-1, help="chỉ số model sàng lọc (-1: model toàn bộ dữ liệu)")
     fast.add_argument("--early-window", type=float, default=1.0, help="giây; bắt đầu dự đoán sớm")
@@ -196,13 +304,41 @@ def parse_args(argv=None) -> argparse.Namespace:
     fast.add_argument("--strong-confidence", type=float, default=0.9)
     fast.add_argument("--strong-gap", type=float, default=0.5)
     fast.add_argument("--escalate", action="store_true", help="chạy cả ensemble mỗi khi model nhanh từ chối")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.buffer_frames < 1:
+        parser.error("--buffer-frames phải lớn hơn 0")
+    if args.dynamic_checkpoint:
+        if args.fusion == "blend":
+            parser.error("--dynamic-checkpoint không dùng với --fusion blend")
+        args.fusion = "split"
+    if args.stroke_gate and args.fusion != "split":
+        parser.error("--stroke-gate cần --fusion split")
+    if args.fusion == "split":
+        if args.checkpoint:
+            parser.error("Dùng --dynamic-checkpoint thay cho --checkpoint khi chạy --fusion split")
+        args.dynamic_checkpoint = args.dynamic_checkpoint or RUNS_DIR / "experiments/static/dynamic/ensemble.pt"
+    if args.fusion:
+        args.static_expert = args.static_expert or RUNS_DIR / "experiments/static/static.npz"
+    return args
+
+
+def load_predictor(args, device=None):
+    return VSLPredictor(args.dynamic_checkpoint or args.checkpoint, device=device,
+                        min_confidence=args.min_confidence, min_probability_gap=args.min_gap,
+                        static_expert=args.static_expert, split_expert=args.fusion == "split",
+                        stroke_gate=args.stroke_gate)
 
 
 def main(argv=None) -> None:
     args = parse_args(argv)
-    predictor = VSLPredictor(args.checkpoint, min_confidence=args.min_confidence,
-                             min_probability_gap=args.min_gap)
+    device = None
+    if args.continuous and sys.platform == "darwin":
+        import torch
+        torch.set_num_threads(1)
+        device = "cpu"
+    predictor = load_predictor(args, device=device)
+    if args.static_expert:
+        print(f"Fusion {args.fusion or 'blend'} | Nhánh tĩnh: {args.static_expert} | Stroke gate: {args.stroke_gate}")
     print(f"Model: {predictor.checkpoint_path} | {len(predictor.classes)} lớp: {', '.join(predictor.classes)}")
 
     client = None
@@ -219,15 +355,21 @@ def main(argv=None) -> None:
     renderer = Renderer(args.display_size, mirror_preview=not args.no_mirror_preview)
 
     try:
-        cap = open_camera(args.camera, args.resolution)
+        resolution = args.resolution or ((1280, 720) if args.continuous else None)
+        cap = open_camera(args.camera, resolution, fps=30 if args.continuous else None)
     except RuntimeError:
         composer.close()
         raise
     window = "VSL realtime translator"
     translator = None
+    preview = None
     try:
         vote_config = VoteConfig(min_consecutive=args.min_consecutive)
-        if args.fast:
+        if args.continuous:
+            translator = ContinuousTranslator(predictor, stream_config=stream_config, composer=composer)
+            preview = LivePreview(translator, capacity=args.buffer_frames)
+            print(f"Nhận diện liên tục: {translator.session.decoding}")
+        elif args.fast:
             from src.app.fast import FastConfig, FastRealtimeTranslator
             fast_config = FastConfig(
                 fast_model=args.fast_model, early_window_seconds=args.early_window,
@@ -250,20 +392,32 @@ def main(argv=None) -> None:
             if not has_frame:
                 print("Camera đã ngừng cung cấp hình ảnh.")
                 break
-            result = translator.process(frame)
+            result = preview.update(frame) if preview else translator.process(frame)
             if result["committed"]:
-                print(f'+ {result["committed"]}')
-            cv2.imshow(window, renderer(translator.session, result))
+                for label in result.get("decoded", [result["committed"]]):
+                    print(f"+ {label}")
+            cv2.imshow(window, renderer(preview or translator.session, result))
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):
                 break
+            if preview and key in (ord("r"), ord("R"), 8, 127):
+                preview.drain()
+                preview.result = None
             if key in (ord("r"), ord("R")):
                 translator.clear()
+                if preview:
+                    preview.dropped = 0
             elif key in (8, 127):
                 translator.undo()
     finally:
         cap.release()
+        if preview:
+            for label in preview.close():
+                print(f"+ {label}")
         if translator is not None:
+            if isinstance(translator, ContinuousTranslator):
+                translator.flush()
+                print("Chuỗi ký hiệu:", " · ".join(translator.words))
             final = translator.composer.state()
             translator.close()
             print("Kết quả:", final["sentence"] or "(trống)")

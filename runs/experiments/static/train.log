@@ -1,0 +1,67 @@
+Dữ liệu: N=630, T=30, D=434, lớp=14, mẫu/lớp: min 45 max 45 | nhóm cột: [(0, 61), (61, 137), (137, 257), (257, 347), (347, 363), (363, 381), (381, 383), (383, 422), (422, 434)] | thiết bị: mps
+Lớp có nét (train thêm mẫu âm đứng yên): age, bạn, cảm ơn, dấu huyền, dấu hỏi, dấu nặng, dấu sắc, dấu ă, gặp, ten_la, xin chào, địa chỉ
+
+=== Fold 1/5: train 507 | val 39 ===
+  [f1] ep   1 | train aug 0.402 clean 0.888 | val_loss 1.138 acc 0.872 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 2s
+  [f1] ep   5 | train aug 0.978 clean 0.998 | val_loss 0.083 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 6s
+  [f1] ep  10 | train aug 0.996 clean 1.000 | val_loss 0.073 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@10 | 11s
+  [f1] ep  15 | train aug 0.998 clean 1.000 | val_loss 0.091 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@11 | 16s
+  [f1] ep  20 | train aug 1.000 clean 1.000 | val_loss 0.102 acc 1.000 top5 1.000 | s=0.5 lr_x=0.50 | best 1.000@11 | 21s
+  [f1] early stop @ 21
+  -> best ep 11 | val acc 1.000 top5 1.000 loss 0.072 | s≈0.50
+
+=== Fold 2/5: train 507 | val 39 ===
+  [f2] ep   1 | train aug 0.428 clean 0.925 | val_loss 1.178 acc 0.897 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 1s
+  [f2] ep   5 | train aug 0.984 clean 1.000 | val_loss 0.078 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 5s
+  [f2] ep  10 | train aug 0.998 clean 1.000 | val_loss 0.070 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@10 | 10s
+  [f2] ep  15 | train aug 1.000 clean 1.000 | val_loss 0.072 acc 1.000 top5 1.000 | s=0.5 lr_x=0.68 | best 1.000@14 | 15s
+  [f2] ep  20 | train aug 1.000 clean 1.000 | val_loss 0.089 acc 1.000 top5 1.000 | s=0.5 lr_x=0.50 | best 1.000@14 | 21s
+  [f2] early stop @ 24
+  -> best ep 14 | val acc 1.000 top5 1.000 loss 0.070 | s≈0.50
+
+=== Fold 3/5: train 502 | val 39 ===
+  [f3] ep   1 | train aug 0.414 clean 0.873 | val_loss 1.208 acc 0.872 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 1s
+  [f3] ep   5 | train aug 0.990 clean 1.000 | val_loss 0.109 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 5s
+  [f3] ep  10 | train aug 1.000 clean 1.000 | val_loss 0.071 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@10 | 10s
+  [f3] ep  15 | train aug 1.000 clean 1.000 | val_loss 0.074 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@10 | 17s
+  [f3] ep  20 | train aug 1.000 clean 1.000 | val_loss 0.097 acc 1.000 top5 1.000 | s=0.5 lr_x=0.56 | best 1.000@10 | 26s
+  [f3] early stop @ 20
+  -> best ep 10 | val acc 1.000 top5 1.000 loss 0.071 | s≈0.50
+
+=== Fold 4/5: train 504 | val 39 ===
+  [f4] ep   1 | train aug 0.384 clean 0.851 | val_loss 1.333 acc 0.744 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 1s
+  [f4] ep   5 | train aug 0.984 clean 0.996 | val_loss 0.216 acc 0.949 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 6s
+  [f4] ep  10 | train aug 1.000 clean 1.000 | val_loss 0.199 acc 0.949 top5 1.000 | s=0.5 lr_x=1.00 | best 0.949@10 | 13s
+  [f4] ep  15 | train aug 0.996 clean 1.000 | val_loss 0.276 acc 0.974 top5 1.000 | s=0.5 lr_x=1.00 | best 0.974@14 | 18s
+  [f4] ep  20 | train aug 0.998 clean 1.000 | val_loss 0.288 acc 0.949 top5 0.949 | s=0.5 lr_x=0.52 | best 0.974@14 | 23s
+  [f4] early stop @ 24
+  -> best ep 14 | val acc 0.974 top5 1.000 loss 0.273 | s≈0.50
+
+=== Fold 5/5: train 500 | val 39 ===
+  [f5] ep   1 | train aug 0.380 clean 0.838 | val_loss 1.284 acc 0.718 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 1s
+  [f5] ep   5 | train aug 0.974 clean 0.998 | val_loss 0.130 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best nan@1 | 5s
+  [f5] ep  10 | train aug 1.000 clean 1.000 | val_loss 0.110 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@10 | 9s
+  [f5] ep  15 | train aug 1.000 clean 1.000 | val_loss 0.103 acc 1.000 top5 1.000 | s=0.5 lr_x=1.00 | best 1.000@13 | 17s
+  [f5] ep  20 | train aug 1.000 clean 1.000 | val_loss 0.111 acc 1.000 top5 1.000 | s=0.5 lr_x=0.50 | best 1.000@16 | 28s
+  [f5] ep  25 | train aug 1.000 clean 1.000 | val_loss 0.114 acc 1.000 top5 1.000 | s=0.5 lr_x=0.34 | best 1.000@16 | 39s
+  [f5] early stop @ 26
+  -> best ep 16 | val acc 1.000 top5 1.000 loss 0.097 | s≈0.50
+
+CV acc: 0.9949 ± 0.0103 | top5: 1.0000
+[cảnh báo] Temperature=1.000 chạm biên [1.0, 10.0]: hiệu chỉnh bị cắt, cần dữ liệu âm/hiệu chỉnh riêng để tin được.
+Temperature=1.000 (at_bound) | ngưỡng từ chối=0.20
+  ngưỡng | coverage | acc trên phần giữ lại
+   0.20  |  0.985   |  1.000
+   0.35  |  0.985   |  1.000
+   0.50  |  0.974   |  1.000
+   0.65  |  0.974   |  1.000
+   0.80  |  0.954   |  1.000
+   0.95  |  0.113   |  1.000
+  Lớp khó nhất (OOF acc): bạn=0.95, age=1.00, cảm ơn=1.00, dấu huyền=1.00, dấu hỏi=1.00, dấu nặng=1.00, dấu sắc=1.00, dấu ă=1.00
+  Nhầm lẫn nhiều nhất: bạn→dấu ă (1)
+  Đối thủ gần nhất: bạn→đ (2.4%), cảm ơn→age (1.7%), age→xin chào (1.2%), toi→bạn (1.2%), đ→bạn (0.8%), dấu hỏi→dấu ă (0.7%), dấu ă→dấu hỏi (0.7%), dấu huyền→ten_la (0.7%)
+
+=== Model toàn bộ dữ liệu: 25 epoch, s=0.50 ===
+  [full] ep  20 | train aug 1.000 | s=0.5
+
+Đã lưu: runs/experiments/static/dynamic/ensemble.pt

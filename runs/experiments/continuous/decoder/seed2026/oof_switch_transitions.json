@@ -1,0 +1,6942 @@
+{
+ "seed": 2026,
+ "fps": 30,
+ "checkpoint": "runs/best/ensemble.pt",
+ "full": false,
+ "workers": 2,
+ "config": {
+  "windows": [
+   6,
+   8,
+   12,
+   16,
+   22,
+   30,
+   38
+  ],
+  "stride": 2,
+  "lookahead": 4,
+  "early_confidence": 0.8,
+  "penalty": 3.0,
+  "adaptive": true,
+  "slow_after": 24,
+  "slow_confidence": 0.84,
+  "slow_lookahead": 16,
+  "fast_switch": true,
+  "pause_seconds": 0.1
+ },
+ "summary": {
+  "mixed": {
+   "adaptive": {
+    "streams": 30,
+    "signs": 150,
+    "exact": 27,
+    "matched": 148,
+    "deletions": 2,
+    "insertions": 1,
+    "wer": 0.02,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 710.0000000000003,
+    "median_after_end_ms": -200.0,
+    "p90_after_end_ms": 86.66666666666742,
+    "mean_compute_ms": 9.75048941488903,
+    "p95_compute_ms": 39.543043985031545,
+    "missed": {
+     "bạn": 2
+    },
+    "fast_signs": {
+     "signs": 90,
+     "matched": 89,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 606.6666666666667
+    },
+    "after_slow": {
+     "signs": 48,
+     "matched": 47,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow_interior": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 400.0
+    }
+   },
+   "fast_switch": {
+    "streams": 30,
+    "signs": 150,
+    "exact": 27,
+    "matched": 148,
+    "deletions": 2,
+    "insertions": 1,
+    "wer": 0.02,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 610.0000000000003,
+    "median_after_end_ms": -200.0,
+    "p90_after_end_ms": 10.00000000000038,
+    "mean_compute_ms": 9.852480517406722,
+    "p95_compute_ms": 38.96323361550455,
+    "missed": {
+     "bạn": 2
+    },
+    "fast_signs": {
+     "signs": 90,
+     "matched": 89,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 333.3333333333333
+    },
+    "after_slow": {
+     "signs": 48,
+     "matched": 47,
+     "median_ms": 200.0,
+     "p90_ms": 313.33333333333326
+    },
+    "after_slow_interior": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 300.0
+    }
+   },
+   "paired": {
+    "better": 0,
+    "worse": 0,
+    "same": 30
+   }
+  },
+  "interior": {
+   "adaptive": {
+    "streams": 30,
+    "signs": 150,
+    "exact": 26,
+    "matched": 146,
+    "deletions": 3,
+    "substitutions": 1,
+    "insertions": 2,
+    "wer": 0.04,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 833.3333333333334,
+    "median_after_end_ms": -216.66666666666669,
+    "p90_after_end_ms": 100.0,
+    "mean_compute_ms": 9.814773700252639,
+    "p95_compute_ms": 41.46068298723552,
+    "missed": {
+     "bạn": 2,
+     "dấu ă": 1,
+     "dấu hỏi": 1
+    },
+    "fast_signs": {
+     "signs": 90,
+     "matched": 89,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow": {
+     "signs": 60,
+     "matched": 60,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 333.3333333333333
+    },
+    "after_slow_interior": {
+     "signs": 60,
+     "matched": 60,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 333.3333333333333
+    }
+   },
+   "fast_switch": {
+    "streams": 30,
+    "signs": 150,
+    "exact": 26,
+    "matched": 146,
+    "deletions": 3,
+    "substitutions": 1,
+    "insertions": 2,
+    "wer": 0.04,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 833.3333333333334,
+    "median_after_end_ms": -233.33333333333334,
+    "p90_after_end_ms": 33.333333333333336,
+    "mean_compute_ms": 9.453578785609054,
+    "p95_compute_ms": 38.79668302834035,
+    "missed": {
+     "bạn": 2,
+     "dấu ă": 1,
+     "dấu hỏi": 1
+    },
+    "fast_signs": {
+     "signs": 90,
+     "matched": 89,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow": {
+     "signs": 60,
+     "matched": 60,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 300.0
+    },
+    "after_slow_interior": {
+     "signs": 60,
+     "matched": 60,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 300.0
+    }
+   },
+   "paired": {
+    "better": 0,
+    "worse": 0,
+    "same": 30
+   }
+  }
+ },
+ "held_out": {
+  "mixed": {
+   "adaptive": {
+    "streams": 18,
+    "signs": 90,
+    "exact": 16,
+    "matched": 89,
+    "deletions": 1,
+    "insertions": 1,
+    "wer": 0.022222222222222223,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 713.3333333333335,
+    "median_after_end_ms": -166.66666666666666,
+    "p90_after_end_ms": 53.33333333333362,
+    "mean_compute_ms": 9.404771338066125,
+    "p95_compute_ms": 36.92090810509395,
+    "missed": {
+     "bạn": 1
+    },
+    "fast_signs": {
+     "signs": 54,
+     "matched": 54,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 623.3333333333335
+    },
+    "after_slow": {
+     "signs": 29,
+     "matched": 29,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow_interior": {
+     "signs": 22,
+     "matched": 22,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 296.66666666666674
+    }
+   },
+   "fast_switch": {
+    "streams": 18,
+    "signs": 90,
+    "exact": 16,
+    "matched": 89,
+    "deletions": 1,
+    "insertions": 1,
+    "wer": 0.022222222222222223,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 640.0000000000001,
+    "median_after_end_ms": -166.66666666666666,
+    "p90_after_end_ms": 6.666666666666762,
+    "mean_compute_ms": 9.686247156424319,
+    "p95_compute_ms": 36.26700877211986,
+    "missed": {
+     "bạn": 1
+    },
+    "fast_signs": {
+     "signs": 54,
+     "matched": 54,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 506.6666666666672
+    },
+    "after_slow": {
+     "signs": 29,
+     "matched": 29,
+     "median_ms": 200.0,
+     "p90_ms": 333.3333333333333
+    },
+    "after_slow_interior": {
+     "signs": 22,
+     "matched": 22,
+     "median_ms": 200.0,
+     "p90_ms": 263.3333333333334
+    }
+   },
+   "paired": {
+    "better": 0,
+    "worse": 0,
+    "same": 18
+   }
+  },
+  "interior": {
+   "adaptive": {
+    "streams": 18,
+    "signs": 90,
+    "exact": 15,
+    "matched": 88,
+    "deletions": 2,
+    "insertions": 2,
+    "wer": 0.044444444444444446,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 833.3333333333334,
+    "median_after_end_ms": -200.0,
+    "p90_after_end_ms": 183.33333333333195,
+    "mean_compute_ms": 9.668093045871782,
+    "p95_compute_ms": 38.983695802744464,
+    "missed": {
+     "bạn": 1,
+     "dấu hỏi": 1
+    },
+    "fast_signs": {
+     "signs": 54,
+     "matched": 54,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 283.33333333333337
+    },
+    "after_slow_interior": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 283.33333333333337
+    }
+   },
+   "fast_switch": {
+    "streams": 18,
+    "signs": 90,
+    "exact": 15,
+    "matched": 88,
+    "deletions": 2,
+    "insertions": 2,
+    "wer": 0.044444444444444446,
+    "median_ms": 233.33333333333334,
+    "p90_ms": 833.3333333333334,
+    "median_after_end_ms": -233.33333333333334,
+    "p90_after_end_ms": -23.333333333333428,
+    "mean_compute_ms": 9.259348104685095,
+    "p95_compute_ms": 35.37828747648745,
+    "missed": {
+     "bạn": 1,
+     "dấu hỏi": 1
+    },
+    "fast_signs": {
+     "signs": 54,
+     "matched": 54,
+     "median_ms": 233.33333333333334,
+     "p90_ms": 833.3333333333334
+    },
+    "after_slow": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 216.66666666666669,
+     "p90_ms": 266.6666666666667
+    },
+    "after_slow_interior": {
+     "signs": 36,
+     "matched": 36,
+     "median_ms": 216.66666666666669,
+     "p90_ms": 266.6666666666667
+    }
+   },
+   "paired": {
+    "better": 0,
+    "worse": 0,
+    "same": 18
+   }
+  }
+ },
+ "rows": [
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "r/1",
+    "h/52",
+    "cảm ơn/11",
+    "h/7",
+    "cảm ơn/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "r",
+    "h",
+    "cảm ơn",
+    "h",
+    "cảm ơn"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "h",
+     67
+    ],
+    [
+     "cảm ơn",
+     90
+    ],
+    [
+     "h",
+     94
+    ],
+    [
+     "cảm ơn",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "r/1",
+    "h/52",
+    "cảm ơn/11",
+    "h/7",
+    "cảm ơn/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "r",
+    "h",
+    "cảm ơn",
+    "h",
+    "cảm ơn"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "h",
+     73
+    ],
+    [
+     "cảm ơn",
+     90
+    ],
+    [
+     "h",
+     94
+    ],
+    [
+     "cảm ơn",
+     160
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "r/1",
+    "h/52",
+    "cảm ơn/11",
+    "h/7",
+    "cảm ơn/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "r",
+    "h",
+    "cảm ơn",
+    "h",
+    "cảm ơn"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "h",
+     55
+    ],
+    [
+     "cảm ơn",
+     73
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "cảm ơn",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "r/1",
+    "h/52",
+    "cảm ơn/11",
+    "h/7",
+    "cảm ơn/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "r",
+    "h",
+    "cảm ơn",
+    "h",
+    "cảm ơn"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "h",
+     55
+    ],
+    [
+     "cảm ơn",
+     73
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "cảm ơn",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "g/1",
+    "dấu ă/4",
+    "dấu nặng/13",
+    "t/9",
+    "c/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "g",
+    "dấu ă",
+    "dấu nặng",
+    "t",
+    "c"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "dấu ă",
+     17
+    ],
+    [
+     "dấu nặng",
+     41
+    ],
+    [
+     "t",
+     79
+    ],
+    [
+     "c",
+     95
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "g/1",
+    "dấu ă/4",
+    "dấu nặng/13",
+    "t/9",
+    "c/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "g",
+    "dấu ă",
+    "dấu nặng",
+    "t",
+    "c"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "dấu ă",
+     17
+    ],
+    [
+     "dấu nặng",
+     41
+    ],
+    [
+     "t",
+     79
+    ],
+    [
+     "c",
+     95
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "g/1",
+    "dấu ă/4",
+    "dấu nặng/13",
+    "t/9",
+    "c/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "g",
+    "dấu ă",
+    "dấu nặng",
+    "t",
+    "c"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "dấu nặng",
+     85
+    ],
+    [
+     "t",
+     133
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "g/1",
+    "dấu ă/4",
+    "dấu nặng/13",
+    "t/9",
+    "c/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "g",
+    "dấu ă",
+    "dấu nặng",
+    "t",
+    "c"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "dấu nặng",
+     85
+    ],
+    [
+     "t",
+     133
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "bạn/2",
+    "i/13",
+    "h/50",
+    "đ/5",
+    "dấu ơ,ư/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "bạn",
+    "i",
+    "h",
+    "đ",
+    "dấu ơ,ư"
+   ],
+   "events": [
+    [
+     "bạn",
+     7
+    ],
+    [
+     "i",
+     29
+    ],
+    [
+     "h",
+     73
+    ],
+    [
+     "đ",
+     85
+    ],
+    [
+     "dấu ơ,ư",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "bạn/2",
+    "i/13",
+    "h/50",
+    "đ/5",
+    "dấu ơ,ư/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "bạn",
+    "i",
+    "h",
+    "đ",
+    "dấu ơ,ư"
+   ],
+   "events": [
+    [
+     "bạn",
+     7
+    ],
+    [
+     "i",
+     29
+    ],
+    [
+     "h",
+     73
+    ],
+    [
+     "đ",
+     85
+    ],
+    [
+     "dấu ơ,ư",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "bạn/2",
+    "i/13",
+    "h/50",
+    "đ/5",
+    "dấu ơ,ư/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "bạn",
+    "i",
+    "h",
+    "đ",
+    "dấu ơ,ư"
+   ],
+   "events": [
+    [
+     "bạn",
+     13
+    ],
+    [
+     "i",
+     53
+    ],
+    [
+     "h",
+     69
+    ],
+    [
+     "đ",
+     133
+    ],
+    [
+     "dấu ơ,ư",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "bạn/2",
+    "i/13",
+    "h/50",
+    "đ/5",
+    "dấu ơ,ư/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "bạn",
+    "i",
+    "h",
+    "đ",
+    "dấu ơ,ư"
+   ],
+   "events": [
+    [
+     "bạn",
+     13
+    ],
+    [
+     "i",
+     53
+    ],
+    [
+     "h",
+     69
+    ],
+    [
+     "đ",
+     133
+    ],
+    [
+     "dấu ơ,ư",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "m/13",
+    "dấu huyền/1",
+    "y/7",
+    "gặp/5",
+    "ten_la/8"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "m",
+    "dấu huyền",
+    "y",
+    "gặp",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu huyền",
+     55
+    ],
+    [
+     "y",
+     63
+    ],
+    [
+     "gặp",
+     129
+    ],
+    [
+     "ten_la",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "m/13",
+    "dấu huyền/1",
+    "y/7",
+    "gặp/5",
+    "ten_la/8"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "m",
+    "dấu huyền",
+    "y",
+    "gặp",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu huyền",
+     55
+    ],
+    [
+     "y",
+     63
+    ],
+    [
+     "gặp",
+     129
+    ],
+    [
+     "ten_la",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "m/13",
+    "dấu huyền/1",
+    "y/7",
+    "gặp/5",
+    "ten_la/8"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "m",
+    "dấu huyền",
+    "y",
+    "gặp",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu huyền",
+     55
+    ],
+    [
+     "y",
+     67
+    ],
+    [
+     "gặp",
+     133
+    ],
+    [
+     "ten_la",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "m/13",
+    "dấu huyền/1",
+    "y/7",
+    "gặp/5",
+    "ten_la/8"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "m",
+    "dấu huyền",
+    "y",
+    "gặp",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu huyền",
+     55
+    ],
+    [
+     "y",
+     67
+    ],
+    [
+     "gặp",
+     135
+    ],
+    [
+     "ten_la",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "u/2",
+    "gặp/13",
+    "c/2",
+    "a/15",
+    "dấu ă/18"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "u",
+    "gặp",
+    "c",
+    "a",
+    "dấu ă"
+   ],
+   "events": [
+    [
+     "u",
+     7
+    ],
+    [
+     "gặp",
+     41
+    ],
+    [
+     "c",
+     84
+    ],
+    [
+     "a",
+     92
+    ],
+    [
+     "dấu ă",
+     114
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "u/2",
+    "gặp/13",
+    "c/2",
+    "a/15",
+    "dấu ă/18"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "u",
+    "gặp",
+    "c",
+    "a",
+    "dấu ă"
+   ],
+   "events": [
+    [
+     "u",
+     7
+    ],
+    [
+     "gặp",
+     41
+    ],
+    [
+     "c",
+     84
+    ],
+    [
+     "a",
+     92
+    ],
+    [
+     "dấu ă",
+     114
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "u/2",
+    "gặp/13",
+    "c/2",
+    "a/15",
+    "dấu ă/18"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "u",
+    "gặp",
+    "c",
+    "a",
+    "dấu ă"
+   ],
+   "events": [
+    [
+     "u",
+     7
+    ],
+    [
+     "gặp",
+     65
+    ],
+    [
+     "c",
+     81
+    ],
+    [
+     "a",
+     131
+    ],
+    [
+     "dấu ă",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "u/2",
+    "gặp/13",
+    "c/2",
+    "a/15",
+    "dấu ă/18"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "u",
+    "gặp",
+    "c",
+    "a",
+    "dấu ă"
+   ],
+   "events": [
+    [
+     "u",
+     7
+    ],
+    [
+     "gặp",
+     56
+    ],
+    [
+     "c",
+     81
+    ],
+    [
+     "a",
+     129
+    ],
+    [
+     "dấu ă",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "a/9",
+    "o/2",
+    "bạn/13",
+    "dấu hỏi/17",
+    "h/6"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "a",
+    "o",
+    "bạn",
+    "dấu hỏi",
+    "h"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "o",
+     73
+    ],
+    [
+     "bạn",
+     77
+    ],
+    [
+     "dấu hỏi",
+     113
+    ],
+    [
+     "h",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "a/9",
+    "o/2",
+    "bạn/13",
+    "dấu hỏi/17",
+    "h/6"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "a",
+    "o",
+    "bạn",
+    "dấu hỏi",
+    "h"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "o",
+     67
+    ],
+    [
+     "bạn",
+     77
+    ],
+    [
+     "dấu hỏi",
+     113
+    ],
+    [
+     "h",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 0,
+   "keys": [
+    "a/9",
+    "o/2",
+    "bạn/13",
+    "dấu hỏi/17",
+    "h/6"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "a",
+    "o",
+    "bạn",
+    "dấu hỏi",
+    "h"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "o",
+     55
+    ],
+    [
+     "bạn",
+     86
+    ],
+    [
+     "dấu hỏi",
+     134
+    ],
+    [
+     "h",
+     142
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 0,
+   "keys": [
+    "a/9",
+    "o/2",
+    "bạn/13",
+    "dấu hỏi/17",
+    "h/6"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "a",
+    "o",
+    "bạn",
+    "dấu hỏi",
+    "h"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "o",
+     55
+    ],
+    [
+     "bạn",
+     86
+    ],
+    [
+     "dấu hỏi",
+     134
+    ],
+    [
+     "h",
+     142
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "l/1",
+    "h/56",
+    "n/0",
+    "xin chào/13",
+    "ten_la/7"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "l",
+    "h",
+    "n",
+    "xin chào",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     15
+    ],
+    [
+     "n",
+     41
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "ten_la",
+     93
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "l/1",
+    "h/56",
+    "n/0",
+    "xin chào/13",
+    "ten_la/7"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "l",
+    "h",
+    "n",
+    "xin chào",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     15
+    ],
+    [
+     "n",
+     41
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "ten_la",
+     93
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "l/1",
+    "h/56",
+    "n/0",
+    "xin chào/13",
+    "ten_la/7"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "l",
+    "h",
+    "n",
+    "xin chào",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     53
+    ],
+    [
+     "n",
+     77
+    ],
+    [
+     "xin chào",
+     139
+    ],
+    [
+     "ten_la",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "l/1",
+    "h/56",
+    "n/0",
+    "xin chào/13",
+    "ten_la/7"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "l",
+    "h",
+    "n",
+    "xin chào",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     53
+    ],
+    [
+     "n",
+     77
+    ],
+    [
+     "xin chào",
+     139
+    ],
+    [
+     "ten_la",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "h/59",
+    "m/50",
+    "dấu ă/6",
+    "đ/9",
+    "bạn/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "h",
+    "m",
+    "dấu ă",
+    "đ",
+    "bạn"
+   ],
+   "events": [
+    [
+     "h",
+     7
+    ],
+    [
+     "m",
+     31
+    ],
+    [
+     "dấu ă",
+     73
+    ],
+    [
+     "đ",
+     87
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "h/59",
+    "m/50",
+    "dấu ă/6",
+    "đ/9",
+    "bạn/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "h",
+    "m",
+    "dấu ă",
+    "đ",
+    "bạn"
+   ],
+   "events": [
+    [
+     "h",
+     7
+    ],
+    [
+     "m",
+     31
+    ],
+    [
+     "dấu ă",
+     73
+    ],
+    [
+     "đ",
+     87
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "h/59",
+    "m/50",
+    "dấu ă/6",
+    "đ/9",
+    "bạn/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "h",
+    "m",
+    "dấu ă",
+    "đ",
+    "bạn"
+   ],
+   "events": [
+    [
+     "h",
+     7
+    ],
+    [
+     "m",
+     55
+    ],
+    [
+     "dấu hỏi",
+     71
+    ],
+    [
+     "đ",
+     129
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "h/59",
+    "m/50",
+    "dấu ă/6",
+    "đ/9",
+    "bạn/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "h",
+    "m",
+    "dấu ă",
+    "đ",
+    "bạn"
+   ],
+   "events": [
+    [
+     "h",
+     7
+    ],
+    [
+     "m",
+     55
+    ],
+    [
+     "dấu hỏi",
+     71
+    ],
+    [
+     "đ",
+     129
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "t/12",
+    "e/3",
+    "m/12",
+    "cảm ơn/2",
+    "i/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "t",
+    "e",
+    "m",
+    "cảm ơn",
+    "i"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "e",
+     53
+    ],
+    [
+     "m",
+     69
+    ],
+    [
+     "cảm ơn",
+     130
+    ],
+    [
+     "i",
+     138
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "t/12",
+    "e/3",
+    "m/12",
+    "cảm ơn/2",
+    "i/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "t",
+    "e",
+    "m",
+    "cảm ơn",
+    "i"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "e",
+     53
+    ],
+    [
+     "m",
+     69
+    ],
+    [
+     "cảm ơn",
+     130
+    ],
+    [
+     "i",
+     138
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "t/12",
+    "e/3",
+    "m/12",
+    "cảm ơn/2",
+    "i/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "t",
+    "e",
+    "m",
+    "cảm ơn",
+    "i"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "e",
+     53
+    ],
+    [
+     "m",
+     71
+    ],
+    [
+     "cảm ơn",
+     136
+    ],
+    [
+     "i",
+     144
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "t/12",
+    "e/3",
+    "m/12",
+    "cảm ơn/2",
+    "i/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "t",
+    "e",
+    "m",
+    "cảm ơn",
+    "i"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "e",
+     53
+    ],
+    [
+     "m",
+     71
+    ],
+    [
+     "cảm ơn",
+     136
+    ],
+    [
+     "i",
+     144
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "k/1",
+    "t/6",
+    "dấu hỏi/10",
+    "u/4",
+    "g/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "k",
+    "t",
+    "dấu hỏi",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "t",
+     25
+    ],
+    [
+     "dấu hỏi",
+     83
+    ],
+    [
+     "u",
+     91
+    ],
+    [
+     "g",
+     109
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "k/1",
+    "t/6",
+    "dấu hỏi/10",
+    "u/4",
+    "g/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "k",
+    "t",
+    "dấu hỏi",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "t",
+     25
+    ],
+    [
+     "dấu hỏi",
+     87
+    ],
+    [
+     "u",
+     91
+    ],
+    [
+     "g",
+     109
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "k/1",
+    "t/6",
+    "dấu hỏi/10",
+    "u/4",
+    "g/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "k",
+    "t",
+    "dấu hỏi",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "t",
+     55
+    ],
+    [
+     "dấu hỏi",
+     71
+    ],
+    [
+     "u",
+     129
+    ],
+    [
+     "g",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "k/1",
+    "t/6",
+    "dấu hỏi/10",
+    "u/4",
+    "g/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "k",
+    "t",
+    "dấu hỏi",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "t",
+     55
+    ],
+    [
+     "dấu hỏi",
+     71
+    ],
+    [
+     "u",
+     129
+    ],
+    [
+     "g",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "bạn/7",
+    "r/10",
+    "u/8",
+    "bạn/19",
+    "h/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "bạn",
+    "r",
+    "u",
+    "bạn",
+    "h"
+   ],
+   "events": [
+    [
+     "bạn",
+     23
+    ],
+    [
+     "r",
+     73
+    ],
+    [
+     "u",
+     77
+    ],
+    [
+     "bạn",
+     111
+    ],
+    [
+     "h",
+     160
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "bạn/7",
+    "r/10",
+    "u/8",
+    "bạn/19",
+    "h/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "bạn",
+    "r",
+    "u",
+    "bạn",
+    "h"
+   ],
+   "events": [
+    [
+     "bạn",
+     23
+    ],
+    [
+     "r",
+     69
+    ],
+    [
+     "u",
+     77
+    ],
+    [
+     "bạn",
+     111
+    ],
+    [
+     "h",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "bạn/7",
+    "r/10",
+    "u/8",
+    "bạn/19",
+    "h/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "bạn",
+    "r",
+    "u",
+    "bạn",
+    "h"
+   ],
+   "events": [
+    [
+     "bạn",
+     17
+    ],
+    [
+     "r",
+     53
+    ],
+    [
+     "u",
+     69
+    ],
+    [
+     "bạn",
+     135
+    ],
+    [
+     "h",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "bạn/7",
+    "r/10",
+    "u/8",
+    "bạn/19",
+    "h/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "bạn",
+    "r",
+    "u",
+    "bạn",
+    "h"
+   ],
+   "events": [
+    [
+     "bạn",
+     17
+    ],
+    [
+     "r",
+     65
+    ],
+    [
+     "u",
+     69
+    ],
+    [
+     "bạn",
+     135
+    ],
+    [
+     "h",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "m/3",
+    "dấu ơ,ư/3",
+    "o/0",
+    "gặp/17",
+    "c/14"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "m",
+    "dấu ơ,ư",
+    "o",
+    "gặp",
+    "c"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu ơ,ư",
+     15
+    ],
+    [
+     "o",
+     33
+    ],
+    [
+     "gặp",
+     82
+    ],
+    [
+     "c",
+     92
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "m/3",
+    "dấu ơ,ư/3",
+    "o/0",
+    "gặp/17",
+    "c/14"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "m",
+    "dấu ơ,ư",
+    "o",
+    "gặp",
+    "c"
+   ],
+   "events": [
+    [
+     "m",
+     7
+    ],
+    [
+     "dấu ơ,ư",
+     15
+    ],
+    [
+     "o",
+     33
+    ],
+    [
+     "gặp",
+     82
+    ],
+    [
+     "c",
+     92
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 1,
+   "keys": [
+    "m/3",
+    "dấu ơ,ư/3",
+    "o/0",
+    "gặp/17",
+    "c/14"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "m",
+    "dấu ơ,ư",
+    "o",
+    "gặp",
+    "c"
+   ],
+   "events": [
+    [
+     "m",
+     9
+    ],
+    [
+     "dấu ơ,ư",
+     57
+    ],
+    [
+     "o",
+     69
+    ],
+    [
+     "gặp",
+     133
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 1,
+   "keys": [
+    "m/3",
+    "dấu ơ,ư/3",
+    "o/0",
+    "gặp/17",
+    "c/14"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "m",
+    "dấu ơ,ư",
+    "o",
+    "gặp",
+    "c"
+   ],
+   "events": [
+    [
+     "m",
+     9
+    ],
+    [
+     "dấu ơ,ư",
+     57
+    ],
+    [
+     "o",
+     69
+    ],
+    [
+     "gặp",
+     133
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "xin chào/8",
+    "dấu nặng/12",
+    "t/2",
+    "l/4",
+    "age/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "xin chào",
+    "dấu nặng",
+    "t",
+    "l",
+    "age"
+   ],
+   "events": [
+    [
+     "xin chào",
+     7
+    ],
+    [
+     "dấu nặng",
+     23
+    ],
+    [
+     "t",
+     69
+    ],
+    [
+     "l",
+     81
+    ],
+    [
+     "age",
+     151
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "xin chào/8",
+    "dấu nặng/12",
+    "t/2",
+    "l/4",
+    "age/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "xin chào",
+    "dấu nặng",
+    "t",
+    "l",
+    "age"
+   ],
+   "events": [
+    [
+     "xin chào",
+     7
+    ],
+    [
+     "dấu nặng",
+     23
+    ],
+    [
+     "t",
+     69
+    ],
+    [
+     "l",
+     81
+    ],
+    [
+     "age",
+     166
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "xin chào/8",
+    "dấu nặng/12",
+    "t/2",
+    "l/4",
+    "age/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "xin chào",
+    "dấu nặng",
+    "t",
+    "l",
+    "age"
+   ],
+   "events": [
+    [
+     "xin chào",
+     25
+    ],
+    [
+     "dấu nặng",
+     53
+    ],
+    [
+     "t",
+     67
+    ],
+    [
+     "l",
+     131
+    ],
+    [
+     "age",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "xin chào/8",
+    "dấu nặng/12",
+    "t/2",
+    "l/4",
+    "age/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "xin chào",
+    "dấu nặng",
+    "t",
+    "l",
+    "age"
+   ],
+   "events": [
+    [
+     "xin chào",
+     25
+    ],
+    [
+     "dấu nặng",
+     51
+    ],
+    [
+     "t",
+     67
+    ],
+    [
+     "l",
+     127
+    ],
+    [
+     "age",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "r/5",
+    "dấu ă/13",
+    "u/6",
+    "m/59",
+    "dấu nặng/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "r",
+    "dấu ă",
+    "u",
+    "m",
+    "dấu nặng"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "u",
+     63
+    ],
+    [
+     "m",
+     129
+    ],
+    [
+     "dấu nặng",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "r/5",
+    "dấu ă/13",
+    "u/6",
+    "m/59",
+    "dấu nặng/3"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "r",
+    "dấu ă",
+    "u",
+    "m",
+    "dấu nặng"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "u",
+     63
+    ],
+    [
+     "m",
+     129
+    ],
+    [
+     "dấu nặng",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "r/5",
+    "dấu ă/13",
+    "u/6",
+    "m/59",
+    "dấu nặng/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "r",
+    "dấu ă",
+    "u",
+    "m",
+    "dấu nặng"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "u",
+     71
+    ],
+    [
+     "m",
+     135
+    ],
+    [
+     "dấu nặng",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "r/5",
+    "dấu ă/13",
+    "u/6",
+    "m/59",
+    "dấu nặng/3"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "r",
+    "dấu ă",
+    "u",
+    "m",
+    "dấu nặng"
+   ],
+   "events": [
+    [
+     "r",
+     7
+    ],
+    [
+     "dấu ă",
+     55
+    ],
+    [
+     "u",
+     71
+    ],
+    [
+     "m",
+     135
+    ],
+    [
+     "dấu nặng",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "i/11",
+    "h/46",
+    "g/12",
+    "cảm ơn/12",
+    "ten_la/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "i",
+    "h",
+    "g",
+    "cảm ơn",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "h",
+     33
+    ],
+    [
+     "g",
+     85
+    ],
+    [
+     "cảm ơn",
+     93
+    ],
+    [
+     "ten_la",
+     125
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "i/11",
+    "h/46",
+    "g/12",
+    "cảm ơn/12",
+    "ten_la/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "i",
+    "h",
+    "g",
+    "cảm ơn",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "h",
+     33
+    ],
+    [
+     "g",
+     85
+    ],
+    [
+     "cảm ơn",
+     93
+    ],
+    [
+     "ten_la",
+     125
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "i/11",
+    "h/46",
+    "g/12",
+    "cảm ơn/12",
+    "ten_la/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "i",
+    "h",
+    "g",
+    "cảm ơn",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "h",
+     53
+    ],
+    [
+     "g",
+     63
+    ],
+    [
+     "cảm ơn",
+     131
+    ],
+    [
+     "ten_la",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "i/11",
+    "h/46",
+    "g/12",
+    "cảm ơn/12",
+    "ten_la/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "i",
+    "h",
+    "g",
+    "cảm ơn",
+    "ten_la"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "h",
+     53
+    ],
+    [
+     "g",
+     63
+    ],
+    [
+     "cảm ơn",
+     131
+    ],
+    [
+     "ten_la",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "n/2",
+    "gặp/19",
+    "r/14",
+    "u/3",
+    "g/5"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "n",
+    "gặp",
+    "r",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "n",
+     7
+    ],
+    [
+     "gặp",
+     69
+    ],
+    [
+     "r",
+     77
+    ],
+    [
+     "u",
+     93
+    ],
+    [
+     "g",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "n/2",
+    "gặp/19",
+    "r/14",
+    "u/3",
+    "g/5"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "n",
+    "gặp",
+    "r",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "n",
+     7
+    ],
+    [
+     "gặp",
+     67
+    ],
+    [
+     "r",
+     77
+    ],
+    [
+     "u",
+     93
+    ],
+    [
+     "g",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "n/2",
+    "gặp/19",
+    "r/14",
+    "u/3",
+    "g/5"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "n",
+    "gặp",
+    "r",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "n",
+     7
+    ],
+    [
+     "gặp",
+     55
+    ],
+    [
+     "r",
+     67
+    ],
+    [
+     "u",
+     133
+    ],
+    [
+     "g",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "n/2",
+    "gặp/19",
+    "r/14",
+    "u/3",
+    "g/5"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "n",
+    "gặp",
+    "r",
+    "u",
+    "g"
+   ],
+   "events": [
+    [
+     "n",
+     7
+    ],
+    [
+     "gặp",
+     55
+    ],
+    [
+     "r",
+     67
+    ],
+    [
+     "u",
+     135
+    ],
+    [
+     "g",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "y/14",
+    "k/10",
+    "e/4",
+    "toi/4",
+    "age/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "y",
+    "k",
+    "e",
+    "toi",
+    "age"
+   ],
+   "events": [
+    [
+     "y",
+     7
+    ],
+    [
+     "k",
+     15
+    ],
+    [
+     "e",
+     31
+    ],
+    [
+     "toi",
+     81
+    ],
+    [
+     "age",
+     111
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "y/14",
+    "k/10",
+    "e/4",
+    "toi/4",
+    "age/13"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "y",
+    "k",
+    "e",
+    "toi",
+    "age"
+   ],
+   "events": [
+    [
+     "y",
+     7
+    ],
+    [
+     "k",
+     15
+    ],
+    [
+     "e",
+     31
+    ],
+    [
+     "toi",
+     81
+    ],
+    [
+     "age",
+     111
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "y/14",
+    "k/10",
+    "e/4",
+    "toi/4",
+    "age/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "y",
+    "k",
+    "e",
+    "toi",
+    "age"
+   ],
+   "events": [
+    [
+     "y",
+     7
+    ],
+    [
+     "k",
+     51
+    ],
+    [
+     "e",
+     67
+    ],
+    [
+     "toi",
+     131
+    ],
+    [
+     "age",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "y/14",
+    "k/10",
+    "e/4",
+    "toi/4",
+    "age/13"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "y",
+    "k",
+    "e",
+    "toi",
+    "age"
+   ],
+   "events": [
+    [
+     "y",
+     7
+    ],
+    [
+     "k",
+     51
+    ],
+    [
+     "e",
+     67
+    ],
+    [
+     "toi",
+     131
+    ],
+    [
+     "age",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "xin chào/3",
+    "dấu hỏi/2",
+    "h/11",
+    "m/46",
+    "k/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "xin chào",
+    "dấu hỏi",
+    "h",
+    "m",
+    "k"
+   ],
+   "events": [
+    [
+     "xin chào",
+     7
+    ],
+    [
+     "dấu hỏi",
+     47
+    ],
+    [
+     "h",
+     71
+    ],
+    [
+     "m",
+     81
+    ],
+    [
+     "k",
+     166
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "xin chào/3",
+    "dấu hỏi/2",
+    "h/11",
+    "m/46",
+    "k/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "xin chào",
+    "dấu hỏi",
+    "h",
+    "m",
+    "k"
+   ],
+   "events": [
+    [
+     "xin chào",
+     7
+    ],
+    [
+     "dấu hỏi",
+     47
+    ],
+    [
+     "h",
+     71
+    ],
+    [
+     "m",
+     81
+    ],
+    [
+     "k",
+     151
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 2,
+   "keys": [
+    "xin chào/3",
+    "dấu hỏi/2",
+    "h/11",
+    "m/46",
+    "k/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "xin chào",
+    "dấu hỏi",
+    "h",
+    "m",
+    "k"
+   ],
+   "events": [
+    [
+     "xin chào",
+     15
+    ],
+    [
+     "dấu hỏi",
+     57
+    ],
+    [
+     "h",
+     69
+    ],
+    [
+     "m",
+     135
+    ],
+    [
+     "k",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 2,
+   "keys": [
+    "xin chào/3",
+    "dấu hỏi/2",
+    "h/11",
+    "m/46",
+    "k/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "xin chào",
+    "dấu hỏi",
+    "h",
+    "m",
+    "k"
+   ],
+   "events": [
+    [
+     "xin chào",
+     15
+    ],
+    [
+     "dấu hỏi",
+     57
+    ],
+    [
+     "h",
+     69
+    ],
+    [
+     "m",
+     135
+    ],
+    [
+     "k",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "i/8",
+    "dấu nặng/2",
+    "bạn/15",
+    "m/2",
+    "a/6"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "i",
+    "dấu nặng",
+    "bạn",
+    "m",
+    "a"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "dấu nặng",
+     77
+    ],
+    [
+     "m",
+     130
+    ],
+    [
+     "a",
+     138
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "i/8",
+    "dấu nặng/2",
+    "bạn/15",
+    "m/2",
+    "a/6"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "i",
+    "dấu nặng",
+    "bạn",
+    "m",
+    "a"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "dấu nặng",
+     77
+    ],
+    [
+     "m",
+     130
+    ],
+    [
+     "a",
+     138
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "i/8",
+    "dấu nặng/2",
+    "bạn/15",
+    "m/2",
+    "a/6"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "i",
+    "dấu nặng",
+    "bạn",
+    "m",
+    "a"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "dấu nặng",
+     55
+    ],
+    [
+     "m",
+     136
+    ],
+    [
+     "a",
+     144
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "i/8",
+    "dấu nặng/2",
+    "bạn/15",
+    "m/2",
+    "a/6"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "i",
+    "dấu nặng",
+    "bạn",
+    "m",
+    "a"
+   ],
+   "events": [
+    [
+     "i",
+     7
+    ],
+    [
+     "dấu nặng",
+     75
+    ],
+    [
+     "m",
+     136
+    ],
+    [
+     "a",
+     144
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "l/0",
+    "h/1",
+    "xin chào/1",
+    "n/14",
+    "xin chào/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "l",
+    "h",
+    "xin chào",
+    "n",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     17
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "n",
+     93
+    ],
+    [
+     "xin chào",
+     119
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "l/0",
+    "h/1",
+    "xin chào/1",
+    "n/14",
+    "xin chào/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "l",
+    "h",
+    "xin chào",
+    "n",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     17
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "n",
+     93
+    ],
+    [
+     "xin chào",
+     119
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "l/0",
+    "h/1",
+    "xin chào/1",
+    "n/14",
+    "xin chào/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "l",
+    "h",
+    "xin chào",
+    "n",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     53
+    ],
+    [
+     "xin chào",
+     89
+    ],
+    [
+     "n",
+     129
+    ],
+    [
+     "xin chào",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "l/0",
+    "h/1",
+    "xin chào/1",
+    "n/14",
+    "xin chào/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "l",
+    "h",
+    "xin chào",
+    "n",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "l",
+     7
+    ],
+    [
+     "h",
+     51
+    ],
+    [
+     "xin chào",
+     89
+    ],
+    [
+     "n",
+     129
+    ],
+    [
+     "xin chào",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "a/17",
+    "m/5",
+    "cảm ơn/0",
+    "r/7",
+    "c/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "a",
+    "m",
+    "cảm ơn",
+    "r",
+    "c"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "m",
+     73
+    ],
+    [
+     "xin chào",
+     77
+    ],
+    [
+     "cảm ơn",
+     89
+    ],
+    [
+     "r",
+     93
+    ],
+    [
+     "c",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "a/17",
+    "m/5",
+    "cảm ơn/0",
+    "r/7",
+    "c/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "a",
+    "m",
+    "cảm ơn",
+    "r",
+    "c"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "m",
+     67
+    ],
+    [
+     "xin chào",
+     77
+    ],
+    [
+     "cảm ơn",
+     89
+    ],
+    [
+     "r",
+     93
+    ],
+    [
+     "c",
+     141
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "a/17",
+    "m/5",
+    "cảm ơn/0",
+    "r/7",
+    "c/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "a",
+    "m",
+    "cảm ơn",
+    "r",
+    "c"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "m",
+     55
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "cảm ơn",
+     125
+    ],
+    [
+     "r",
+     135
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "a/17",
+    "m/5",
+    "cảm ơn/0",
+    "r/7",
+    "c/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "a",
+    "m",
+    "cảm ơn",
+    "r",
+    "c"
+   ],
+   "events": [
+    [
+     "a",
+     7
+    ],
+    [
+     "m",
+     57
+    ],
+    [
+     "xin chào",
+     83
+    ],
+    [
+     "cảm ơn",
+     125
+    ],
+    [
+     "r",
+     135
+    ],
+    [
+     "c",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "k/2",
+    "h/2",
+    "n/3",
+    "y/4",
+    "m/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "k",
+    "h",
+    "n",
+    "y",
+    "m"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "h",
+     15
+    ],
+    [
+     "n",
+     31
+    ],
+    [
+     "y",
+     81
+    ],
+    [
+     "m",
+     105
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "k/2",
+    "h/2",
+    "n/3",
+    "y/4",
+    "m/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "k",
+    "h",
+    "n",
+    "y",
+    "m"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "h",
+     15
+    ],
+    [
+     "n",
+     31
+    ],
+    [
+     "y",
+     81
+    ],
+    [
+     "m",
+     105
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "k/2",
+    "h/2",
+    "n/3",
+    "y/4",
+    "m/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "k",
+    "h",
+    "n",
+    "y",
+    "m"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "h",
+     55
+    ],
+    [
+     "n",
+     63
+    ],
+    [
+     "y",
+     129
+    ],
+    [
+     "m",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "k/2",
+    "h/2",
+    "n/3",
+    "y/4",
+    "m/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "k",
+    "h",
+    "n",
+    "y",
+    "m"
+   ],
+   "events": [
+    [
+     "k",
+     7
+    ],
+    [
+     "h",
+     51
+    ],
+    [
+     "n",
+     63
+    ],
+    [
+     "y",
+     129
+    ],
+    [
+     "m",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "dấu hỏi/7",
+    "dấu ă/12",
+    "u/7",
+    "o/3",
+    "xin chào/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "dấu hỏi",
+    "dấu ă",
+    "u",
+    "o",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     9
+    ],
+    [
+     "dấu ă",
+     29
+    ],
+    [
+     "u",
+     71
+    ],
+    [
+     "o",
+     83
+    ],
+    [
+     "xin chào",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "dấu hỏi/7",
+    "dấu ă/12",
+    "u/7",
+    "o/3",
+    "xin chào/11"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "dấu hỏi",
+    "dấu ă",
+    "u",
+    "o",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     9
+    ],
+    [
+     "dấu ă",
+     29
+    ],
+    [
+     "u",
+     71
+    ],
+    [
+     "o",
+     83
+    ],
+    [
+     "xin chào",
+     147
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "dấu hỏi/7",
+    "dấu ă/12",
+    "u/7",
+    "o/3",
+    "xin chào/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "dấu hỏi",
+    "dấu ă",
+    "u",
+    "o",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "dấu ă",
+     19
+    ],
+    [
+     "dấu hỏi",
+     35
+    ],
+    [
+     "u",
+     71
+    ],
+    [
+     "o",
+     135
+    ],
+    [
+     "xin chào",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "dấu hỏi/7",
+    "dấu ă/12",
+    "u/7",
+    "o/3",
+    "xin chào/11"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "dấu hỏi",
+    "dấu ă",
+    "u",
+    "o",
+    "xin chào"
+   ],
+   "events": [
+    [
+     "dấu ă",
+     19
+    ],
+    [
+     "dấu hỏi",
+     35
+    ],
+    [
+     "u",
+     73
+    ],
+    [
+     "o",
+     135
+    ],
+    [
+     "xin chào",
+     145
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "toi/2",
+    "age/2",
+    "t/4",
+    "đ/0",
+    "dấu hỏi/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "toi",
+    "age",
+    "t",
+    "đ",
+    "dấu hỏi"
+   ],
+   "events": [
+    [
+     "toi",
+     7
+    ],
+    [
+     "age",
+     53
+    ],
+    [
+     "t",
+     65
+    ],
+    [
+     "đ",
+     129
+    ],
+    [
+     "dấu hỏi",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "toi/2",
+    "age/2",
+    "t/4",
+    "đ/0",
+    "dấu hỏi/0"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "toi",
+    "age",
+    "t",
+    "đ",
+    "dấu hỏi"
+   ],
+   "events": [
+    [
+     "toi",
+     7
+    ],
+    [
+     "age",
+     53
+    ],
+    [
+     "t",
+     65
+    ],
+    [
+     "đ",
+     131
+    ],
+    [
+     "dấu hỏi",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 3,
+   "keys": [
+    "toi/2",
+    "age/2",
+    "t/4",
+    "đ/0",
+    "dấu hỏi/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "toi",
+    "age",
+    "t",
+    "đ",
+    "dấu hỏi"
+   ],
+   "events": [
+    [
+     "toi",
+     7
+    ],
+    [
+     "age",
+     53
+    ],
+    [
+     "t",
+     65
+    ],
+    [
+     "đ",
+     131
+    ],
+    [
+     "dấu hỏi",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 3,
+   "keys": [
+    "toi/2",
+    "age/2",
+    "t/4",
+    "đ/0",
+    "dấu hỏi/0"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "toi",
+    "age",
+    "t",
+    "đ",
+    "dấu hỏi"
+   ],
+   "events": [
+    [
+     "toi",
+     7
+    ],
+    [
+     "age",
+     53
+    ],
+    [
+     "t",
+     65
+    ],
+    [
+     "đ",
+     129
+    ],
+    [
+     "dấu hỏi",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "age/12",
+    "dấu sắc/1",
+    "dấu nặng/8",
+    "n/12",
+    "gặp/16"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "age",
+    "dấu sắc",
+    "dấu nặng",
+    "n",
+    "gặp"
+   ],
+   "events": [
+    [
+     "age",
+     7
+    ],
+    [
+     "dấu sắc",
+     39
+    ],
+    [
+     "dấu nặng",
+     83
+    ],
+    [
+     "n",
+     93
+    ],
+    [
+     "gặp",
+     111
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "age/12",
+    "dấu sắc/1",
+    "dấu nặng/8",
+    "n/12",
+    "gặp/16"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "age",
+    "dấu sắc",
+    "dấu nặng",
+    "n",
+    "gặp"
+   ],
+   "events": [
+    [
+     "age",
+     7
+    ],
+    [
+     "dấu sắc",
+     39
+    ],
+    [
+     "dấu nặng",
+     83
+    ],
+    [
+     "n",
+     93
+    ],
+    [
+     "gặp",
+     111
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "age/12",
+    "dấu sắc/1",
+    "dấu nặng/8",
+    "n/12",
+    "gặp/16"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "age",
+    "dấu sắc",
+    "dấu nặng",
+    "n",
+    "gặp"
+   ],
+   "events": [
+    [
+     "age",
+     21
+    ],
+    [
+     "dấu sắc",
+     53
+    ],
+    [
+     "dấu nặng",
+     95
+    ],
+    [
+     "n",
+     129
+    ],
+    [
+     "gặp",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "age/12",
+    "dấu sắc/1",
+    "dấu nặng/8",
+    "n/12",
+    "gặp/16"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "age",
+    "dấu sắc",
+    "dấu nặng",
+    "n",
+    "gặp"
+   ],
+   "events": [
+    [
+     "age",
+     21
+    ],
+    [
+     "dấu sắc",
+     53
+    ],
+    [
+     "dấu nặng",
+     95
+    ],
+    [
+     "n",
+     129
+    ],
+    [
+     "gặp",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/15",
+    "địa chỉ/11",
+    "dấu hỏi/19",
+    "địa chỉ/1",
+    "h/53"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "dấu hỏi",
+    "địa chỉ",
+    "dấu hỏi",
+    "địa chỉ",
+    "h"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     39
+    ],
+    [
+     "địa chỉ",
+     66
+    ],
+    [
+     "dấu hỏi",
+     82
+    ],
+    [
+     "địa chỉ",
+     98
+    ],
+    [
+     "h",
+     160
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/15",
+    "địa chỉ/11",
+    "dấu hỏi/19",
+    "địa chỉ/1",
+    "h/53"
+   ],
+   "length": "mixed",
+   "durations": [
+    60,
+    8,
+    12,
+    45,
+    8
+   ],
+   "starts": [
+    0,
+    61,
+    71,
+    89,
+    135
+   ],
+   "reference": [
+    "dấu hỏi",
+    "địa chỉ",
+    "dấu hỏi",
+    "địa chỉ",
+    "h"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     39
+    ],
+    [
+     "địa chỉ",
+     66
+    ],
+    [
+     "dấu hỏi",
+     82
+    ],
+    [
+     "địa chỉ",
+     98
+    ],
+    [
+     "h",
+     160
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/15",
+    "địa chỉ/11",
+    "dấu hỏi/19",
+    "địa chỉ/1",
+    "h/53"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "dấu hỏi",
+    "địa chỉ",
+    "dấu hỏi",
+    "địa chỉ",
+    "h"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     29
+    ],
+    [
+     "địa chỉ",
+     55
+    ],
+    [
+     "dấu hỏi",
+     103
+    ],
+    [
+     "địa chỉ",
+     132
+    ],
+    [
+     "h",
+     167
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/15",
+    "địa chỉ/11",
+    "dấu hỏi/19",
+    "địa chỉ/1",
+    "h/53"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "dấu hỏi",
+    "địa chỉ",
+    "dấu hỏi",
+    "địa chỉ",
+    "h"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     29
+    ],
+    [
+     "địa chỉ",
+     55
+    ],
+    [
+     "dấu hỏi",
+     103
+    ],
+    [
+     "địa chỉ",
+     132
+    ],
+    [
+     "h",
+     167
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/3",
+    "g/7",
+    "a/3",
+    "y/2",
+    "e/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "dấu hỏi",
+    "g",
+    "a",
+    "y",
+    "e"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     19
+    ],
+    [
+     "g",
+     27
+    ],
+    [
+     "a",
+     31
+    ],
+    [
+     "y",
+     79
+    ],
+    [
+     "e",
+     97
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/3",
+    "g/7",
+    "a/3",
+    "y/2",
+    "e/2"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    12,
+    45,
+    8,
+    60
+   ],
+   "starts": [
+    0,
+    10,
+    28,
+    74,
+    90
+   ],
+   "reference": [
+    "dấu hỏi",
+    "g",
+    "a",
+    "y",
+    "e"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     19
+    ],
+    [
+     "g",
+     27
+    ],
+    [
+     "a",
+     31
+    ],
+    [
+     "y",
+     81
+    ],
+    [
+     "e",
+     97
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/3",
+    "g/7",
+    "a/3",
+    "y/2",
+    "e/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "dấu hỏi",
+    "g",
+    "a",
+    "y",
+    "e"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     37
+    ],
+    [
+     "g",
+     51
+    ],
+    [
+     "a",
+     67
+    ],
+    [
+     "y",
+     131
+    ],
+    [
+     "e",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "dấu hỏi/3",
+    "g/7",
+    "a/3",
+    "y/2",
+    "e/2"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "dấu hỏi",
+    "g",
+    "a",
+    "y",
+    "e"
+   ],
+   "events": [
+    [
+     "dấu hỏi",
+     37
+    ],
+    [
+     "g",
+     51
+    ],
+    [
+     "a",
+     67
+    ],
+    [
+     "y",
+     131
+    ],
+    [
+     "e",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "t/14",
+    "dấu nặng/6",
+    "y/11",
+    "ten_la/14",
+    "h/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "t",
+    "dấu nặng",
+    "y",
+    "ten_la",
+    "h"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "dấu nặng",
+     23
+    ],
+    [
+     "y",
+     70
+    ],
+    [
+     "ten_la",
+     110
+    ],
+    [
+     "h",
+     146
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "t/14",
+    "dấu nặng/6",
+    "y/11",
+    "ten_la/14",
+    "h/4"
+   ],
+   "length": "mixed",
+   "durations": [
+    12,
+    45,
+    8,
+    60,
+    8
+   ],
+   "starts": [
+    0,
+    18,
+    64,
+    80,
+    141
+   ],
+   "reference": [
+    "t",
+    "dấu nặng",
+    "y",
+    "ten_la",
+    "h"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "dấu nặng",
+     23
+    ],
+    [
+     "y",
+     70
+    ],
+    [
+     "ten_la",
+     110
+    ],
+    [
+     "h",
+     146
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "t/14",
+    "dấu nặng/6",
+    "y/11",
+    "ten_la/14",
+    "h/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "t",
+    "dấu nặng",
+    "y",
+    "ten_la",
+    "h"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "dấu nặng",
+     52
+    ],
+    [
+     "y",
+     78
+    ],
+    [
+     "ten_la",
+     134
+    ],
+    [
+     "h",
+     142
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "t/14",
+    "dấu nặng/6",
+    "y/11",
+    "ten_la/14",
+    "h/4"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "t",
+    "dấu nặng",
+    "y",
+    "ten_la",
+    "h"
+   ],
+   "events": [
+    [
+     "t",
+     7
+    ],
+    [
+     "dấu nặng",
+     52
+    ],
+    [
+     "y",
+     78
+    ],
+    [
+     "ten_la",
+     134
+    ],
+    [
+     "h",
+     142
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "c/17",
+    "a/11",
+    "t/8",
+    "h/14",
+    "age/7"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "c",
+    "a",
+    "t",
+    "h",
+    "age"
+   ],
+   "events": [
+    [
+     "c",
+     7
+    ],
+    [
+     "a",
+     53
+    ],
+    [
+     "t",
+     71
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "age",
+     139
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "c/17",
+    "a/11",
+    "t/8",
+    "h/14",
+    "age/7"
+   ],
+   "length": "mixed",
+   "durations": [
+    45,
+    8,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    123,
+    133
+   ],
+   "reference": [
+    "c",
+    "a",
+    "t",
+    "h",
+    "age"
+   ],
+   "events": [
+    [
+     "c",
+     7
+    ],
+    [
+     "a",
+     53
+    ],
+    [
+     "t",
+     71
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "age",
+     139
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "c/17",
+    "a/11",
+    "t/8",
+    "h/14",
+    "age/7"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "c",
+    "a",
+    "t",
+    "h",
+    "age"
+   ],
+   "events": [
+    [
+     "c",
+     7
+    ],
+    [
+     "a",
+     53
+    ],
+    [
+     "t",
+     71
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "age",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "c/17",
+    "a/11",
+    "t/8",
+    "h/14",
+    "age/7"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    8,
+    60,
+    12,
+    8
+   ],
+   "starts": [
+    0,
+    46,
+    62,
+    124,
+    137
+   ],
+   "reference": [
+    "c",
+    "a",
+    "t",
+    "h",
+    "age"
+   ],
+   "events": [
+    [
+     "c",
+     7
+    ],
+    [
+     "a",
+     53
+    ],
+    [
+     "t",
+     71
+    ],
+    [
+     "h",
+     129
+    ],
+    [
+     "age",
+     162
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "g/4",
+    "y/3",
+    "dấu ơ,ư/1",
+    "i/9",
+    "h/12"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "g",
+    "y",
+    "dấu ơ,ư",
+    "i",
+    "h"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "y",
+     17
+    ],
+    [
+     "dấu ơ,ư",
+     83
+    ],
+    [
+     "i",
+     91
+    ],
+    [
+     "h",
+     107
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "g/4",
+    "y/3",
+    "dấu ơ,ư/1",
+    "i/9",
+    "h/12"
+   ],
+   "length": "mixed",
+   "durations": [
+    8,
+    60,
+    8,
+    12,
+    45
+   ],
+   "starts": [
+    0,
+    16,
+    77,
+    87,
+    105
+   ],
+   "reference": [
+    "g",
+    "y",
+    "dấu ơ,ư",
+    "i",
+    "h"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "y",
+     17
+    ],
+    [
+     "dấu ơ,ư",
+     83
+    ],
+    [
+     "i",
+     91
+    ],
+    [
+     "h",
+     107
+    ]
+   ]
+  },
+  {
+   "mode": "fast_switch",
+   "fold": 4,
+   "keys": [
+    "g/4",
+    "y/3",
+    "dấu ơ,ư/1",
+    "i/9",
+    "h/12"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "g",
+    "y",
+    "dấu ơ,ư",
+    "i",
+    "h"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "y",
+     53
+    ],
+    [
+     "dấu ơ,ư",
+     71
+    ],
+    [
+     "i",
+     133
+    ],
+    [
+     "h",
+     143
+    ]
+   ]
+  },
+  {
+   "mode": "adaptive",
+   "fold": 4,
+   "keys": [
+    "g/4",
+    "y/3",
+    "dấu ơ,ư/1",
+    "i/9",
+    "h/12"
+   ],
+   "length": "interior",
+   "durations": [
+    45,
+    12,
+    60,
+    8,
+    12
+   ],
+   "starts": [
+    0,
+    47,
+    67,
+    128,
+    138
+   ],
+   "reference": [
+    "g",
+    "y",
+    "dấu ơ,ư",
+    "i",
+    "h"
+   ],
+   "events": [
+    [
+     "g",
+     7
+    ],
+    [
+     "y",
+     53
+    ],
+    [
+     "dấu ơ,ư",
+     71
+    ],
+    [
+     "i",
+     133
+    ],
+    [
+     "h",
+     143
+    ]
+   ]
+  }
+ ]
+}

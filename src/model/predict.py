@@ -46,10 +46,16 @@ class StreamConfig:
 
 
 class VSLPredictor:
+    static_expert = None
 
     def __init__(self, checkpoint_path: str | Path | None = None, *, device=None,
                  min_confidence: float = 0.65, min_probability_gap: float = 0.08,
-                 allow_feature_version_mismatch: bool = False) -> None:
+                 allow_feature_version_mismatch: bool = False, static_expert: str | Path | None = None,
+                 split_expert: bool = False, stroke_gate: bool = False) -> None:
+        if split_expert and static_expert is None:
+            raise ValueError("Split inference requires a static expert")
+        if stroke_gate and not split_expert:
+            raise ValueError("Stroke gate requires split inference")
         if not 0 <= min_confidence <= 1:
             raise ValueError("min_confidence must be in [0, 1]")
         if not 0 <= min_probability_gap <= 1:
@@ -78,6 +84,17 @@ class VSLPredictor:
             )
         self.threshold = max(float(self.checkpoint["reject_threshold"]), min_confidence)
         self.min_probability_gap = min_probability_gap
+        self.split_expert = split_expert
+        if split_expert:
+            from src.model.static_expert import SplitExpert, StaticExpert
+            expert = StaticExpert.load(static_expert, None, self.feature_version)
+            self.static_expert = SplitExpert(expert, self.classes, use_stroke=stroke_gate)
+            self.classes = expert.classes
+            self.registry = None
+            return
+        if static_expert is not None:
+            from src.model.static_expert import StaticExpert
+            self.static_expert = StaticExpert.load(static_expert, self.classes, self.feature_version)
         self.registry = self._load_registry(self.checkpoint_path.with_name(REGISTRY_FILE))
 
     def _load_registry(self, path: Path):
@@ -119,14 +136,36 @@ class VSLPredictor:
         model = self.ensemble if ensemble is None else ensemble
         ranked = training.predict_topk(
             model, features, self.classes,
-            k=min(max(top_k, 2), len(self.classes)), reject_threshold=self.threshold,
+            k=min(max(top_k, 2), len(self.classes)), reject_threshold=self.threshold, static_expert=self.static_expert,
         )[0]
+        result = self._format_prediction(ranked, top_k)
+        match = getattr(model, "last_match", None)
+        if match is not None:
+            result["memory"] = dict(match)
+        return result if vocabulary is None else vocabulary.apply(features, result, top_k)
+
+    def predict_windows(self, windows: list[np.ndarray], *, top_k: int = 3, ensemble=None, vocabulary=None) -> list[dict]:
+        if not windows:
+            return []
+        if top_k < 1:
+            raise ValueError("top_k must be positive")
+        batch = np.stack([process_sequence(raw, target_len=self.target_len) for raw in windows])
+        model = self.ensemble if ensemble is None else ensemble
+        ranked = training.predict_topk(model, batch, self.classes,
+                                       k=min(max(top_k, 2), len(self.classes)), reject_threshold=self.threshold,
+                                       static_expert=self.static_expert)
+        results = [self._format_prediction(row, top_k) for row in ranked]
+        for result, match in zip(results, getattr(ensemble, "last_matches", ())):
+            result["memory"] = match
+        return results if vocabulary is None else vocabulary.apply_batch(batch, results, top_k)
+
+    def _format_prediction(self, ranked, top_k: int) -> dict:
         confident = ranked[0][0] != "unknown"
         candidates = ranked if confident else ranked[1:]
         confidence = float(candidates[0][1])
         gap = confidence - float(candidates[1][1]) if len(candidates) > 1 else 1.0
         accepted = confident and gap >= self.min_probability_gap
-        result = {
+        return {
             "label": str(candidates[0][0]) if accepted else None,
             "confidence": confidence,
             "probability_gap": gap,
@@ -134,10 +173,6 @@ class VSLPredictor:
             "rejection_reason": None if accepted else "ambiguous" if confident else "low_confidence",
             "top": [{"label": str(label), "confidence": float(score)} for label, score in candidates[:top_k]],
         }
-        match = getattr(model, "last_match", None)
-        if match is not None:
-            result["memory"] = dict(match)
-        return result if vocabulary is None else vocabulary.apply(features, result, top_k)
 
     def predict_raw(self, raw_features: np.ndarray, *, top_k: int = 3, ensemble=None, vocabulary=None) -> dict:
         features = np.asarray(raw_features, dtype=np.float32)
@@ -173,6 +208,8 @@ class VSLPredictor:
         return session
 
     def build_memory(self, exemplars, *, strength: float = 0.5, **kwargs):
+        if self.split_expert:
+            raise ValueError("Class memory requires a full-vocabulary checkpoint")
         from src.model.memory import MemoryEnsemble
         return MemoryEnsemble(self.ensemble, self.classes, list(exemplars), target_len=self.target_len,
                               strength=strength, **kwargs)

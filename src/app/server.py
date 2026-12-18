@@ -27,13 +27,15 @@ from src.features.extract import FEATURE_DIM, active_presence, extract
 from src.features.frame import frame_padding
 from src.features.landmarks import dict_to_results
 from src.features.schema import EXPECTED_FRAMES
+from src.model.continuous import ContinuousDecoder
 from src.model.memory import MAX_EXEMPLARS, MAX_FRAMES, Exemplar, check_exemplar_features
-from src.model.predict import VSLPredictor
+from src.model.predict import StreamConfig, VSLPredictor
 
 DEFAULT_FPS = 15.0
 MAX_TOP_K = 10
 MAX_STREAM_FRAMES = 60
 MIN_SAMPLE_HAND_FRAMES = 8
+RELEASE_MS = round(StreamConfig().no_hand_timeout * 1000)
 MAX_LABEL_LENGTH = 40
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -99,7 +101,7 @@ def landmarks_to_features(frames) -> np.ndarray:
 
 class StreamSession:
 
-    def __init__(self, factory, window: int) -> None:
+    def __init__(self, factory, window: int, decoder=None) -> None:
         self._factory = factory
         self._extractor = None
         self.window = window
@@ -110,6 +112,8 @@ class StreamSession:
         self.touched = time.monotonic()
         self.memory = None
         self.vocabulary = None
+        self.decoder = decoder
+        self.last_active_ms = None
 
     @property
     def extractor(self):
@@ -138,6 +142,27 @@ class StreamSession:
     def clear(self) -> None:
         self.features.clear()
         self.times.clear()
+        if self.decoder is not None:
+            self.decoder = ContinuousDecoder(self.decoder.predictor, self.decoder.config)
+            self.last_active_ms = None
+
+    def continuous_step(self, feature, timestamp: int, top_k: int) -> dict:
+        decoder = self.decoder
+        decoder.predict_options = dict(top_k=top_k, ensemble=self.memory, vocabulary=self.vocabulary)
+        present = feature is not None and bool(active_presence(feature).any())
+        released = feature is None or (self.last_active_ms is not None and timestamp - self.last_active_ms >= RELEASE_MS)
+        segments = []
+        if released:
+            segments.extend(decoder.flush())
+            self.last_active_ms = None
+        if present:
+            segments.extend(decoder.push(feature))
+            self.last_active_ms = timestamp
+        elif self.last_active_ms is not None:
+            segments.extend(decoder.pause((timestamp - self.last_active_ms) / 1000))
+        commits = [dict(label=s.label, confidence=s.confidence, memory=s.memory,
+                        frames=s.end - s.start, back=decoder.end - s.end) for s in segments]
+        return dict(present=present, released=released, timestamp=timestamp, commits=commits)
 
     def _interval(self, step: float) -> float:
         return float(np.median(np.diff(self.times))) if len(self.times) > 1 else step
@@ -178,13 +203,13 @@ class StreamStore:
             if now - session.touched > self.idle_s and not session.lock.locked():
                 self._sessions.pop(sid).close()
 
-    def open(self, memory=None, vocabulary=None) -> str | None:
+    def open(self, memory=None, vocabulary=None, decoder=None) -> str | None:
         with self._lock:
             self._sweep()
             if len(self._sessions) >= self.max_sessions:
                 return None
             sid = secrets.token_urlsafe(12)
-            self._sessions[sid] = StreamSession(self.factory, self.window)
+            self._sessions[sid] = StreamSession(self.factory, self.window, decoder)
             self._sessions[sid].memory = memory
             self._sessions[sid].vocabulary = vocabulary
             return sid
@@ -433,11 +458,15 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         if request.method == "OPTIONS":
             return "", 204
         body = request.get_json(silent=True) if request.content_length else None
+        continuous = body.get("continuous", False) if isinstance(body, dict) else False
+        if not isinstance(continuous, bool):
+            raise BadRequest("continuous phải là true/false")
         memory, vocabulary = build_memory(parse_memory(body.get("memory")) if isinstance(body, dict) else None)
-        sid = streams.open(memory, vocabulary)
+        decoder = ContinuousDecoder(predictor) if continuous else None
+        sid = streams.open(memory, vocabulary, decoder)
         if sid is None:
             return jsonify(error=f"Server đã đủ {streams.max_sessions} phiên, thử lại sau"), 503
-        return jsonify(session_id=sid, window=streams.window, binary=True, landmarks=True,
+        return jsonify(session_id=sid, window=streams.window, binary=True, landmarks=True, continuous=continuous,
                        memory=memory_summary(memory, vocabulary)), 201
 
     @app.route("/api/stream/<sid>/memory", methods=["POST", "OPTIONS"])
@@ -450,7 +479,8 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         session = streams.get(sid)
         if session is None:
             return jsonify(error="Phiên không tồn tại hoặc đã hết hạn"), 404
-        session.memory, session.vocabulary = memory, vocabulary
+        with session.lock:
+            session.memory, session.vocabulary = memory, vocabulary
         return jsonify(memory=memory_summary(memory, vocabulary))
 
     @app.route("/api/memory/sample", methods=["POST", "OPTIONS"])
@@ -483,6 +513,18 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
         return jsonify(ok=accepted, reason=None if accepted else "few_hands", warning=warning, label=label, new_label=is_new,
                        features=encode_features(features), frames=int(len(features)), hand_frames=hand_frames,
                        prediction=result)
+
+    @app.post("/api/stream/<sid>/flush")
+    def stream_flush(sid: str):
+        session = streams.get(sid)
+        if session is None:
+            return jsonify(error="Phiên không tồn tại hoặc đã hết hạn"), 404
+        with session.lock:
+            if session.decoder is None:
+                raise BadRequest("Chỉ phiên liên tục mới hỗ trợ flush")
+            with model_lock, torch.inference_mode():
+                step = session.continuous_step(None, session.last_timestamp, 3)
+            return jsonify(steps=[step], buffered=0, preview=None)
 
     @app.route("/api/stream/<sid>", methods=["POST", "DELETE", "OPTIONS"])
     def stream_frames(sid: str):
@@ -520,6 +562,16 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
             if given is None:
                 given = [session.extractor.extract(frame, timestamp_ms=timestamp_ms, mirror_data=mirror_data)
                          for frame, timestamp_ms in zip(decoded, times)]
+            if session.decoder is not None:
+                steps = []
+                with torch.inference_mode():
+                    for feature, timestamp in zip(given, times, strict=True):
+                        with model_lock:
+                            steps.append(session.continuous_step(feature, timestamp, top_k))
+                session.touched = time.monotonic()
+                return jsonify(steps=steps, buffered=len(session.decoder.frames),
+                               preview=session.decoder.preview if steps[-1]["present"] else None,
+                               elapsed_ms=round((time.perf_counter() - started) * 1000, 1))
             session.append(given, times, fps)
             session.touched = time.monotonic()
             recent, covered, buffered = session.recent(window_size, fps)
@@ -540,6 +592,7 @@ def create_app(predictor: VSLPredictor, *, expected_frames: int = EXPECTED_FRAME
 
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="API server dự đoán VSL từ 30 frame")
+    parser.add_argument("--static-expert", type=Path, help="model chữ cái tĩnh (.npz)")
     parser.add_argument("--checkpoint", type=Path, default=None, help="mặc định: runs/best/ensemble.pt (run mới nhất)")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
@@ -558,7 +611,7 @@ def main(argv=None) -> None:
     if args.torch_threads > 0:
         torch.set_num_threads(args.torch_threads)
     predictor = VSLPredictor(args.checkpoint, device=args.device, min_confidence=args.min_confidence,
-                             min_probability_gap=args.min_gap)
+                             min_probability_gap=args.min_gap, static_expert=args.static_expert)
     print(f"Model: {predictor.checkpoint_path} ({predictor.device}, {torch.get_num_threads()} luồng) | "
           f"{len(predictor.classes)} lớp: {', '.join(predictor.classes)}")
     if predictor.registry is None:

@@ -1,0 +1,392 @@
+{
+  "base": {
+    "clips": 451,
+    "correct": 444,
+    "rejected": 7,
+    "static_total": 256,
+    "static_correct": 255,
+    "motion_total": 180,
+    "motion_correct": 174,
+    "other_total": 15,
+    "other_correct": 15,
+    "pairs": 95,
+    "exact_pairs": 93,
+    "pairs_with_unexpected_label": 0,
+    "clean": {
+      "static": {
+        "first_ok_frames": 6915,
+        "n": 256,
+        "first_ok": 255,
+        "any_ok": 255,
+        "extra": 1,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 4597,
+        "n": 160,
+        "first_ok": 156,
+        "any_ok": 156,
+        "extra": 4,
+        "first_wrong": 4
+      },
+      "other": {
+        "first_ok_frames": 135,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "hard": {
+      "static": {
+        "first_ok_frames": 5517,
+        "n": 212,
+        "first_ok": 201,
+        "any_ok": 201,
+        "extra": 1,
+        "none": 10,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 4165,
+        "n": 154,
+        "first_ok": 135,
+        "any_ok": 135,
+        "extra": 2,
+        "none": 17,
+        "first_wrong": 2
+      },
+      "other": {
+        "first_ok_frames": 108,
+        "n": 5,
+        "first_ok": 4,
+        "any_ok": 4,
+        "extra": 0,
+        "none": 1
+      }
+    },
+    "fast": {
+      "static": {
+        "first_ok_frames": 3972,
+        "n": 256,
+        "first_ok": 255,
+        "any_ok": 255,
+        "extra": 1,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 3288,
+        "n": 160,
+        "first_ok": 150,
+        "any_ok": 155,
+        "extra": 10,
+        "first_wrong": 10
+      },
+      "other": {
+        "first_ok_frames": 83,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "still": {
+      "false_accept": 22,
+      "n": 160
+    }
+  },
+  "fusion": {
+    "clips": 451,
+    "correct": 444,
+    "rejected": 7,
+    "static_total": 256,
+    "static_correct": 255,
+    "motion_total": 180,
+    "motion_correct": 174,
+    "other_total": 15,
+    "other_correct": 15,
+    "pairs": 95,
+    "exact_pairs": 93,
+    "pairs_with_unexpected_label": 0,
+    "clean": {
+      "static": {
+        "first_ok_frames": 6910,
+        "n": 256,
+        "first_ok": 255,
+        "any_ok": 255,
+        "extra": 1,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 4597,
+        "n": 160,
+        "first_ok": 156,
+        "any_ok": 156,
+        "extra": 4,
+        "first_wrong": 4
+      },
+      "other": {
+        "first_ok_frames": 135,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "hard": {
+      "static": {
+        "first_ok_frames": 5497,
+        "n": 212,
+        "first_ok": 201,
+        "any_ok": 201,
+        "extra": 1,
+        "none": 10,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 4165,
+        "n": 154,
+        "first_ok": 135,
+        "any_ok": 135,
+        "extra": 2,
+        "none": 17,
+        "first_wrong": 2
+      },
+      "other": {
+        "first_ok_frames": 108,
+        "n": 5,
+        "first_ok": 4,
+        "any_ok": 4,
+        "extra": 0,
+        "none": 1
+      }
+    },
+    "fast": {
+      "static": {
+        "first_ok_frames": 3966,
+        "n": 256,
+        "first_ok": 255,
+        "any_ok": 255,
+        "extra": 1,
+        "first_wrong": 1
+      },
+      "motion": {
+        "first_ok_frames": 3288,
+        "n": 160,
+        "first_ok": 150,
+        "any_ok": 155,
+        "extra": 10,
+        "first_wrong": 10
+      },
+      "other": {
+        "first_ok_frames": 83,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "still": {
+      "false_accept": 22,
+      "n": 160
+    }
+  },
+  "split": {
+    "clips": 451,
+    "correct": 413,
+    "rejected": 38,
+    "static_total": 256,
+    "static_correct": 223,
+    "motion_total": 180,
+    "motion_correct": 175,
+    "other_total": 15,
+    "other_correct": 15,
+    "pairs": 95,
+    "exact_pairs": 75,
+    "pairs_with_unexpected_label": 4,
+    "clean": {
+      "static": {
+        "n": 256,
+        "none": 153,
+        "any_ok": 78,
+        "extra": 25,
+        "first_ok_frames": 2411,
+        "first_ok": 78,
+        "first_wrong": 25
+      },
+      "motion": {
+        "first_ok_frames": 4609,
+        "n": 160,
+        "first_ok": 157,
+        "any_ok": 157,
+        "extra": 2,
+        "none": 1,
+        "first_wrong": 2
+      },
+      "other": {
+        "first_ok_frames": 135,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "hard": {
+      "static": {
+        "first_ok_frames": 2691,
+        "n": 212,
+        "first_ok": 88,
+        "any_ok": 88,
+        "extra": 29,
+        "none": 95,
+        "first_wrong": 29
+      },
+      "motion": {
+        "first_ok_frames": 4142,
+        "n": 154,
+        "first_ok": 136,
+        "any_ok": 136,
+        "extra": 3,
+        "none": 15,
+        "first_wrong": 3
+      },
+      "other": {
+        "first_ok_frames": 113,
+        "n": 5,
+        "first_ok": 4,
+        "any_ok": 4,
+        "extra": 0,
+        "none": 1
+      }
+    },
+    "fast": {
+      "static": {
+        "first_ok_frames": 5393,
+        "n": 256,
+        "first_ok": 212,
+        "any_ok": 230,
+        "extra": 38,
+        "none": 21,
+        "first_wrong": 23
+      },
+      "motion": {
+        "n": 160,
+        "first_wrong": 13,
+        "any_ok": 158,
+        "extra": 16,
+        "first_ok_frames": 3237,
+        "first_ok": 147
+      },
+      "other": {
+        "first_ok_frames": 80,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "still": {
+      "false_accept": 40,
+      "n": 160
+    }
+  },
+  "learned": {
+    "clips": 451,
+    "correct": 417,
+    "rejected": 34,
+    "static_total": 256,
+    "static_correct": 229,
+    "motion_total": 180,
+    "motion_correct": 173,
+    "other_total": 15,
+    "other_correct": 15,
+    "pairs": 95,
+    "exact_pairs": 76,
+    "pairs_with_unexpected_label": 4,
+    "clean": {
+      "static": {
+        "first_ok_frames": 6492,
+        "n": 256,
+        "first_ok": 231,
+        "any_ok": 231,
+        "extra": 10,
+        "first_wrong": 10,
+        "none": 15
+      },
+      "motion": {
+        "first_ok_frames": 4629,
+        "n": 160,
+        "first_ok": 157,
+        "any_ok": 157,
+        "extra": 2,
+        "none": 1,
+        "first_wrong": 2
+      },
+      "other": {
+        "first_ok_frames": 135,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "hard": {
+      "static": {
+        "first_ok_frames": 5061,
+        "n": 212,
+        "first_ok": 178,
+        "any_ok": 178,
+        "extra": 10,
+        "none": 24,
+        "first_wrong": 10
+      },
+      "motion": {
+        "first_ok_frames": 4145,
+        "n": 154,
+        "first_ok": 135,
+        "any_ok": 135,
+        "extra": 3,
+        "none": 16,
+        "first_wrong": 3
+      },
+      "other": {
+        "first_ok_frames": 113,
+        "n": 5,
+        "first_ok": 4,
+        "any_ok": 4,
+        "extra": 0,
+        "none": 1
+      }
+    },
+    "fast": {
+      "static": {
+        "first_ok_frames": 3900,
+        "n": 256,
+        "first_ok": 228,
+        "any_ok": 238,
+        "extra": 21,
+        "first_wrong": 13,
+        "none": 15
+      },
+      "motion": {
+        "first_ok_frames": 3270,
+        "n": 160,
+        "first_ok": 147,
+        "any_ok": 158,
+        "extra": 16,
+        "first_wrong": 13
+      },
+      "other": {
+        "first_ok_frames": 80,
+        "n": 5,
+        "first_ok": 5,
+        "any_ok": 5,
+        "extra": 0
+      }
+    },
+    "still": {
+      "false_accept": 41,
+      "n": 160
+    }
+  }
+}
